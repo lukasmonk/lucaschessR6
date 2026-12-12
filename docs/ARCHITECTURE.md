@@ -17,21 +17,25 @@ In `bin/Code/PlayAgainstEngine/ManagerPlayAgainstEngine.py`, `player_has_moved()
 
 ### Custom Flow (`SERIOUS_ONLY = True`)
 
-When both `WITH_LIMIT_PWW` and `SERIOUS_ONLY` are enabled, `ManagerPlayAgainstEngine` delegates the per-move decision to `Code.PlayAgainstEngine.SeriousBlunders.assess(...)`:
+When both `WITH_LIMIT_PWW` and `SERIOUS_ONLY` are enabled, `ManagerPlayAgainstEngine` snapshots the move state into an immutable `ValidationRequest` and runs a two-phase pipeline:
 
 ```text
-Player move (FEN, UCI)
+Player move (FEN, UCI) on Qt main thread
   -> Fast Tutor MultiPV result (best_rm, user_rm)
-  -> Preliminary filter (mover POV):
+  -> Preliminary filter (SeriousBlunders.preliminary_check, < 1 ms on main thread):
        - Not avoidable mate AND (mate score present OR loss < SERIOUS_WARN) -> continue silently
-       - SERIOUS_WARN <= loss < SERIOUS_CHECK -> non-stopping warning in label2
-       - Avoidable mate OR loss >= SERIOUS_CHECK -> Stockfish 19 confirmation
-  -> Stockfish 19 deep confirmation (12 threads, 1024 MiB, MultiPV 3, 30s):
+       - SERIOUS_WARN <= loss < SERIOUS_CHECK -> log warning JSONL, show notice in label2, commit move immediately
+       - Avoidable mate OR loss >= SERIOUS_CHECK -> lock board/toolbar, show non-blocking progress dialog, start QThread
+  -> Background QThread (SeriousBlunderWorker -> SeriousBlunders.run_deep_validation):
+       - Stockfish 19 (Threads=12, Hash=1024 MiB, MultiPV=3, 30s/search, no fixed depth limit)
        - If played move not in MultiPV 3 -> second 30s search with root_moves=[played]
-       - Extract mover-POV cp/mate, durable material loss, opponent checks, ply-2 reply capture
-       - Classify: mate | material | attack | tactical_swing | warning
-  -> Write JSONL audit entry to <folder_userdata>/serious-blunders.jsonl
-  -> Return (stop_message, None) for stop decisions, or (None, notice) to continue
+       - Emits live stage updates to SeriousBlunderProgressDialog (indeterminate bar + elapsed timer)
+       - Handles cancellation, per-search timeout, and guaranteed Stockfish subprocess reaping
+       - Writes extended JSONL audit entry to <folder_userdata>/serious-blunders.jsonl
+  -> Queued completion callback on Qt main thread (_on_serious_validation_finished):
+       - Drops stale results if session_id, validation_id, or game state changed
+       - Guarantees at-most-once move commit via move_id tracking
+       - Applies notice or stop dialog + best-move arrow, restores UI, and calls _finish_player_move()
 ```
 
 ## Modified and Added Modules
@@ -41,13 +45,13 @@ All custom code is isolated under `bin/Code/PlayAgainstEngine/`:
 | File | Responsibility |
 |---|---|
 | `WPlayAgainstEngine.py` | Adds the **Stop only on confirmed serious blunders** checkbox and `Aviso cp` / `Validar cp` spinboxes inside the existing `gb_pww` group box. Persists `SERIOUS_ONLY`, `SERIOUS_WARN`, and `SERIOUS_CHECK` in `save_dic()` / `restore_dic()`, clamping `SERIOUS_CHECK >= SERIOUS_WARN + 1`. |
-| `ManagerPlayAgainstEngine.py` | Loads `self.serious_only` and `self.serious_thresholds`. Skips mandatory opening/book/line restrictions in `player_has_moved_mandatory()` when `serious_only` is active. Routes PWW evaluation to `SeriousBlunders.assess(...)` with the audit log located under `self.configuration.paths.folder_userdata()`. Keeps the original `elif` branch intact. |
-| `SeriousBlunders.py` | Standalone decision engine using `python-chess` (`chess`, `chess.engine`). Implements `material()`, `classification()`, `tactical_swing()`, `outcome()`, `_default_engine_path()`, and `assess()`. Guards Windows-only `subprocess.CREATE_NO_WINDOW` for cross-platform execution. |
+| `ManagerPlayAgainstEngine.py` | Loads `self.serious_only` and `self.serious_thresholds`. Skips mandatory opening/book/line restrictions when `serious_only` is active. Snapshots immutable `ValidationRequest`s, enforces per-game validation-in-progress guards and session/move identity checks, prevents conflicting actions while validating, cancels in-flight workers on game reset/close/resign/adjourn, and commits each move at most once on the main thread. Keeps the original `elif` branch intact. |
+| `SeriousBlunders.py` | Pure-Python (`python-chess`) decision engine. Provides `ValidationRequest`, `ValidationResult`, `preliminary_check()`, `run_deep_validation()`, `terminate_engine()`, and backward-compatible `assess()`. Preserves exact Stockfish 19 parameters, thresholds, classification, and pedagogical messages while adding extended JSONL audit metadata (`validation_id`, `started_at`, `completed_at`, `elapsed_seconds`, `search_count`, `search_durations`, `status`, `reason`, `error`). |
+| `SeriousBlundersAsync.py` | Qt integration module providing `SeriousBlunderWorker(QThread)` and `SeriousBlunderProgressDialog(QDialog)` with indeterminate progress bar, live analysis stage text, elapsed timer, and thread-safe cancellation. |
 
 ## Known Design Constraints & Technical Debt
 
-- **Synchronous UCI execution**: Confirmation runs synchronously on the turn and can block the GUI for 30s (or 60s if the restricted second search runs).
 - **Hardcoded confirmation profile**: Engine name (`"Stockfish 19"`), threads (`12`), hash (`1024 MiB`), MultiPV (`3`), time (`30s`), and classification thresholds are currently constants in `SeriousBlunders.py`.
 - **FEN-only search context**: Confirmation reconstructs the board from the current FEN without full repetition history.
-- **Mixed UI localization**: The custom checkbox label is in English while spinbox labels and feedback messages are in Spanish and not yet wrapped in `_()`.
+- **Mixed UI localization**: The custom checkbox label and progress dialog are in English while spinbox labels and feedback messages are in Spanish and not yet wrapped in `_()`.
 - **Threshold boundary sensitivity**: Because `tactical_swing()` checks `played["cp"] <= -200`, multi-threaded Stockfish 19 search variance near `-2.00` (e.g., `-1.93` on `11...Nxe4`) can classify a confirmed stop as `material` instead of `tactical_swing`.

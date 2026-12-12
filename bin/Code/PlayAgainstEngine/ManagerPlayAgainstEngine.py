@@ -195,9 +195,22 @@ class ManagerPlayAgainstEngine(Manager.Manager):
         self.is_engine_side_white = not is_white
 
         self.play_while_win = dic_var.get("WITH_LIMIT_PWW", False)
-        self.serious_only = self.play_while_win and dic_var.get("SERIOUS_ONLY",False)
-        self.serious_thresholds = (dic_var.get("SERIOUS_WARN",200),dic_var.get("SERIOUS_CHECK",300))
+        self.serious_only = self.play_while_win and dic_var.get("SERIOUS_ONLY", False)
+        self.serious_thresholds = (dic_var.get("SERIOUS_WARN", 200), dic_var.get("SERIOUS_CHECK", 300))
         self.limit_pww = dic_var.get("LIMIT_PWW", 90)
+
+        self._cancel_serious_validation("game_replaced")
+        import uuid
+
+        self._serious_session_id = uuid.uuid4().hex
+        self._serious_validation_in_progress = False
+        self._serious_active_validation_id = None
+        self._serious_worker = None
+        self._serious_progress_dialog = None
+        self._serious_pending_context = None
+        self._serious_committed_move_ids = set()
+        if not hasattr(self, "_serious_retiring_workers"):
+            self._serious_retiring_workers = []
 
         self.dic_times_prev_move = {}
 
@@ -629,6 +642,14 @@ class ManagerPlayAgainstEngine(Manager.Manager):
         return time_s
 
     def run_action(self, key: int):
+        if getattr(self, "_serious_validation_in_progress", False):
+            if key == TB_CANCEL:
+                self._cancel_serious_validation("game_closed")
+                self.finalizar()
+            elif key == TB_REINIT:
+                self.reiniciar(True)
+            return
+
         if key == TB_CANCEL:
             self.finalizar()
 
@@ -771,6 +792,7 @@ class ManagerPlayAgainstEngine(Manager.Manager):
         if si_pregunta:
             if not self.ask_question(_("Restart the game?")):
                 return
+        self._cancel_serious_validation("game_reset")
         self.crash_adjourn_end()
         if self.timed:
             self.main_window.stop_clock()
@@ -799,6 +821,7 @@ class ManagerPlayAgainstEngine(Manager.Manager):
 
     def adjourn(self):
         if self.ask_question(_("Do you want to adjourn the game?")):
+            self._cancel_serious_validation("game_adjourned")
             self.crash_adjourn_end()
             dic = self.save_state()
 
@@ -902,6 +925,7 @@ class ManagerPlayAgainstEngine(Manager.Manager):
             return True
 
         def close_comun():
+            self._cancel_serious_validation("game_closed")
             if self.timed:
                 self.main_window.stop_clock()
                 self.show_clocks()
@@ -940,6 +964,7 @@ class ManagerPlayAgainstEngine(Manager.Manager):
             if with_question:
                 if not self.ask_question(_("Do you want to resign?")):
                     return False  # no abandona
+            self._cancel_serious_validation("game_resigned")
             if self.timed:
                 self.main_window.stop_clock()
                 self.show_clocks()
@@ -1338,6 +1363,9 @@ class ManagerPlayAgainstEngine(Manager.Manager):
     def player_has_moved_dispatcher(self, from_sq: str, to_sq: str, promotion: str = ""):
         """Viene desde el board via Main, es previo, ya que si está pendiente el análisis, sólo se indica que ha
         elegido una jugada"""
+        if getattr(self, "_serious_validation_in_progress", False):
+            return False
+
         if self.rival_is_thinking:
             return self.check_premove(from_sq, to_sq)
 
@@ -1491,11 +1519,42 @@ class ManagerPlayAgainstEngine(Manager.Manager):
 
                 if self.play_while_win:
                     if self.serious_only:
+                        if getattr(self, "_serious_validation_in_progress", False):
+                            return False
                         from pathlib import Path
-                        from Code.PlayAgainstEngine.SeriousBlunders import assess
+                        from Code.PlayAgainstEngine import SeriousBlunders
+
+                        best_rm = self.mrm_tutor.best_rm_ordered()
                         log = Path(self.configuration.paths.folder_userdata()) / "serious-blunders.jsonl"
-                        self.game_over_message_pww, notice = assess(fen_base,a1h8,self.mrm_tutor.best_rm_ordered(),rm_user,*self.serious_thresholds,log)
-                        if not notice and not self.game_over_message_pww and Tutor.launch_tutor(self.mrm_tutor, rm_user, tp=MISTAKE):
+                        tutor_mistake_fallback = bool(Tutor.launch_tutor(self.mrm_tutor, rm_user, tp=MISTAKE))
+                        request = SeriousBlunders.ValidationRequest(
+                            fen=fen_base,
+                            played_uci=a1h8,
+                            player_is_white=self.is_human_side_white,
+                            tutor_best_uci=best_rm.movimiento(),
+                            tutor_best_cp=best_rm.puntos,
+                            tutor_best_mate=best_rm.mate,
+                            tutor_user_cp=rm_user.puntos,
+                            tutor_user_mate=rm_user.mate,
+                            warn_cp=self.serious_thresholds[0],
+                            investigate_cp=self.serious_thresholds[1],
+                            log_path=log,
+                            session_id=self._serious_session_id,
+                            move_id=len(self.game),
+                            tutor_mistake_fallback=tutor_mistake_fallback,
+                        )
+                        needs_deep, quick_result = SeriousBlunders.preliminary_check(request)
+                        if needs_deep:
+                            self._start_serious_validation(
+                                request,
+                                move,
+                                si_analisis,
+                                (best_rm.from_sq, best_rm.to_sq),
+                            )
+                            return True
+                        self.game_over_message_pww = quick_result.stop_message
+                        notice = quick_result.notice
+                        if not notice and not self.game_over_message_pww and tutor_mistake_fallback:
                             notice = "Aviso del Tutor: revisa las oportunidades tácticas. Puedes continuar."
                         if notice:
                             self.set_label2(notice)
@@ -1620,6 +1679,128 @@ class ManagerPlayAgainstEngine(Manager.Manager):
         self.enable_toolbar()
         QtCore.QTimer.singleShot(0, self.play_next_move)
         return True
+
+    def _start_serious_validation(self, request, move: Move.Move, si_analisis: bool, best_from_to: tuple[str, str]):
+        from Code.PlayAgainstEngine.SeriousBlundersAsync import (
+            SeriousBlunderProgressDialog,
+            SeriousBlunderWorker,
+        )
+
+        self._serious_validation_in_progress = True
+        self._serious_active_validation_id = request.validation_id
+        self._serious_pending_context = {
+            "move": move,
+            "si_analisis": si_analisis,
+            "best_from_to": best_from_to,
+            "tutor_mistake_fallback": request.tutor_mistake_fallback,
+        }
+
+        # Lock board and toolbar to prevent additional moves or conflicting actions
+        self.human_is_playing = False
+        self.board.disable_all()
+        self.disable_toolbar()
+        self.main_window.pensando_tutor(True)
+
+        dialog = SeriousBlunderProgressDialog(self.main_window)
+        self._serious_progress_dialog = dialog
+
+        worker = SeriousBlunderWorker(request, parent=self.main_window)
+        self._serious_worker = worker
+
+        worker.stage_changed.connect(dialog.set_stage, QtCore.Qt.ConnectionType.QueuedConnection)
+        worker.validation_finished.connect(
+            self._on_serious_validation_finished,
+            QtCore.Qt.ConnectionType.QueuedConnection,
+        )
+        dialog.cancel_requested.connect(self._on_serious_validation_cancel_requested)
+
+        dialog.show()
+        worker.start()
+
+    def _on_serious_validation_cancel_requested(self):
+        worker = getattr(self, "_serious_worker", None)
+        if worker is not None:
+            worker.request_cancel("user_cancelled")
+
+    def _on_serious_validation_finished(self, result):
+        dialog = getattr(self, "_serious_progress_dialog", None)
+        self._serious_progress_dialog = None
+        if dialog is not None:
+            dialog.close_and_cleanup()
+
+        worker = getattr(self, "_serious_worker", None)
+        if worker is not None and worker.request.validation_id == result.validation_id:
+            self._serious_worker = None
+            self._retire_serious_worker(worker)
+
+        is_stale = (
+            result.session_id != getattr(self, "_serious_session_id", None)
+            or result.validation_id != getattr(self, "_serious_active_validation_id", None)
+            or self.state == ST_ENDGAME
+        )
+        if is_stale:
+            return
+
+        self._serious_validation_in_progress = False
+        self._serious_active_validation_id = None
+        ctx = self._serious_pending_context
+        self._serious_pending_context = None
+
+        if ctx is None:
+            self.main_window.pensando_tutor(False)
+            self.enable_toolbar()
+            return
+
+        if result.move_id in self._serious_committed_move_ids:
+            self.main_window.pensando_tutor(False)
+            self.enable_toolbar()
+            return
+        self._serious_committed_move_ids.add(result.move_id)
+
+        self.game_over_message_pww = result.stop_message
+        notice = result.notice
+        if not notice and not self.game_over_message_pww and ctx["tutor_mistake_fallback"]:
+            notice = "Aviso del Tutor: revisa las oportunidades tácticas. Puedes continuar."
+        if notice:
+            self.set_label2(notice)
+        if self.game_over_message_pww:
+            self.board.put_arrow_scvar([ctx["best_from_to"]])
+
+        self._finish_player_move(ctx["move"], ctx["si_analisis"])
+
+    def _cancel_serious_validation(self, reason: str = "cancelled"):
+        dialog = getattr(self, "_serious_progress_dialog", None)
+        self._serious_progress_dialog = None
+        if dialog is not None:
+            dialog.close_and_cleanup()
+
+        worker = getattr(self, "_serious_worker", None)
+        self._serious_worker = None
+        self._serious_validation_in_progress = False
+        self._serious_active_validation_id = None
+        self._serious_pending_context = None
+
+        if worker is not None:
+            worker.request_cancel(reason)
+            self._retire_serious_worker(worker)
+            if hasattr(self, "main_window") and self.main_window is not None:
+                self.main_window.pensando_tutor(False)
+
+    def _retire_serious_worker(self, worker):
+        if not hasattr(self, "_serious_retiring_workers"):
+            self._serious_retiring_workers = []
+        if worker.isRunning():
+            self._serious_retiring_workers.append(worker)
+
+            def _cleanup(w=worker):
+                if w in self._serious_retiring_workers:
+                    self._serious_retiring_workers.remove(w)
+                w.deleteLater()
+
+            worker.finished.connect(_cleanup)
+            worker.wait(1000)
+        else:
+            worker.deleteLater()
 
     def play_rival(self):
         self.board.remove_arrows()
