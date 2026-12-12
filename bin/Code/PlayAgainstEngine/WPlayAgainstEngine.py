@@ -315,6 +315,11 @@ class WPlayAgainstEngine(LCDialog.LCDialog):
         self.ed_limit_pww = Controles.ED(self).type_integer_positive(90).set_font(font).relative_width(50)
 
         ly = Colocacion.H().control(lb).control(self.ed_limit_pww).relleno()
+        self.serious = Controles.CHB(self, "Stop only on confirmed serious blunders", False)
+        self.warn_cp = Controles.SB(self, 200, 1, 9999)
+        self.check_cp = Controles.SB(self, 300, 2, 10000)
+        custom = Colocacion.H().control(self.serious).control(Controles.LB(self,"Aviso cp")).control(self.warn_cp).control(Controles.LB(self,"Validar cp")).control(self.check_cp)
+        ly = Colocacion.V().otro(ly).otro(custom)
         self.gb_pww = Controles.GB(self, _("Play as long as you make no mistakes"), ly)
         self.gb_pww.to_connect(self.gb_pww_pressed)
         self.configuration.set_property(self.gb_pww, "1")
@@ -1502,6 +1507,9 @@ class WPlayAgainstEngine(LCDialog.LCDialog):
         dic["TAKEBACK"] = self.chbTakeback.isChecked()
 
         dic["WITH_LIMIT_PWW"] = self.gb_pww.isChecked()
+        dic["SERIOUS_ONLY"] = self.serious.isChecked()
+        dic["SERIOUS_WARN"] = self.warn_cp.value()
+        dic["SERIOUS_CHECK"] = max(self.warn_cp.value()+1,self.check_cp.value())
         dic["LIMIT_PWW"] = self.ed_limit_pww.text_to_integer()
 
         # Tiempo
@@ -1600,6 +1608,9 @@ class WPlayAgainstEngine(LCDialog.LCDialog):
             self.gb_pww.setChecked(False)
         else:
             self.gb_pww.setChecked(dic.get("WITH_LIMIT_PWW", False))
+        self.serious.setChecked(dic.get("SERIOUS_ONLY", False))
+        self.warn_cp.setValue(dic.get("SERIOUS_WARN",200))
+        self.check_cp.setValue(dic.get("SERIOUS_CHECK",300))
         self.ed_limit_pww.set_integer(dic.get("LIMIT_PWW", 90))
         self.cbThoughtOp.set_value(dic.get("THOUGHTOP", -1))
         self.cbThoughtTt.set_value(dic.get("THOUGHTTT", -1))

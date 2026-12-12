@@ -195,6 +195,8 @@ class ManagerPlayAgainstEngine(Manager.Manager):
         self.is_engine_side_white = not is_white
 
         self.play_while_win = dic_var.get("WITH_LIMIT_PWW", False)
+        self.serious_only = self.play_while_win and dic_var.get("SERIOUS_ONLY",False)
+        self.serious_thresholds = (dic_var.get("SERIOUS_WARN",200),dic_var.get("SERIOUS_CHECK",300))
         self.limit_pww = dic_var.get("LIMIT_PWW", 90)
 
         self.dic_times_prev_move = {}
@@ -1364,6 +1366,8 @@ class ManagerPlayAgainstEngine(Manager.Manager):
         return self.player_has_moved(move)
 
     def player_has_moved_mandatory(self, move: Move.Move) -> bool:
+        if self.serious_only:
+            return True
         a1h8 = move.movimiento()
         is_choosed = False
         fen_base = self.last_fen()
@@ -1486,7 +1490,16 @@ class ManagerPlayAgainstEngine(Manager.Manager):
                 self.set_summary("POINTSUSER", points_user)
 
                 if self.play_while_win:
-                    if Tutor.launch_tutor(self.mrm_tutor, rm_user, tp=MISTAKE):
+                    if self.serious_only:
+                        from pathlib import Path
+                        from Code.PlayAgainstEngine.SeriousBlunders import assess
+                        log = Path(self.configuration.paths.folder_userdata()) / "serious-blunders.jsonl"
+                        self.game_over_message_pww, notice = assess(fen_base,a1h8,self.mrm_tutor.best_rm_ordered(),rm_user,*self.serious_thresholds,log)
+                        if not notice and not self.game_over_message_pww and Tutor.launch_tutor(self.mrm_tutor, rm_user, tp=MISTAKE):
+                            notice = "Aviso del Tutor: revisa las oportunidades tácticas. Puedes continuar."
+                        if notice:
+                            self.set_label2(notice)
+                    elif Tutor.launch_tutor(self.mrm_tutor, rm_user, tp=MISTAKE):
                         self.game_over_message_pww = _("You have made a bad move.")
                     else:
                         cpws_lost = self.pww_centipawns_lost(self.mrm_tutor, rm_user)
