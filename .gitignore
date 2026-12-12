@@ -1,2 +1,21 @@
+# User data and personal profiles (never commit)
 UserData/
+serious-blunders.jsonl
 
+# Local virtual environments
+.venv/
+venv/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local macOS dev runtime (upstream ships win32 and linux only)
+bin/OS/darwin/
+
+# Local logs and OS/editor noise
+*.log
+.DS_Store
+.idea/
+.vscode/
