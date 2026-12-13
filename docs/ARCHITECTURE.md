@@ -23,19 +23,21 @@ When both `WITH_LIMIT_PWW` and `SERIOUS_ONLY` are enabled, `ManagerPlayAgainstEn
 Player move (FEN, UCI) on Qt main thread
   -> Fast Tutor MultiPV result (best_rm, user_rm)
   -> Preliminary filter (SeriousBlunders.preliminary_check, < 1 ms on main thread):
-       - Not avoidable mate AND (mate score present OR loss < SERIOUS_WARN) -> continue silently
-       - SERIOUS_WARN <= loss < SERIOUS_CHECK -> log warning JSONL, show notice in label2, commit move immediately
-       - Avoidable mate OR loss >= SERIOUS_CHECK -> lock board/toolbar, show non-blocking progress dialog, start QThread
+       - Computes lightweight tactical indicators when 50 cp <= loss < SERIOUS_CHECK and played != best
+       - Normal / continue moves -> log lightweight JSONL diagnostic record, commit move immediately
+       - Warning-only moves -> log warning JSONL, show notice in label2, commit move immediately
+       - Avoidable mate, loss >= SERIOUS_CHECK, or tactical-indicator escalation -> lock board/toolbar, show non-blocking progress dialog, start QThread
   -> Background QThread (SeriousBlunderWorker -> SeriousBlunders.run_deep_validation):
        - Stockfish 19 (Threads=12, Hash=1024 MiB, MultiPV=3, 30s/search, no fixed depth limit)
        - If played move not in MultiPV 3 -> second 30s search with root_moves=[played]
+       - Evaluates mate, material, attack, tactical_swing, and incremental_tactical_loss (multi-ply / non-capturing forks / inferior-position blunders)
        - Emits live stage updates to SeriousBlunderProgressDialog (indeterminate bar + elapsed timer)
        - Handles cancellation, per-search timeout, and guaranteed Stockfish subprocess reaping
        - Writes extended JSONL audit entry to <folder_userdata>/serious-blunders.jsonl
   -> Queued completion callback on Qt main thread (_on_serious_validation_finished):
        - Drops stale results if session_id, validation_id, or game state changed
        - Guarantees at-most-once move commit via move_id tracking
-       - Applies notice or stop dialog + best-move arrow, restores UI, and calls _finish_player_move()
+       - Applies notice or stop dialog + best-move arrow, restores UI, and calls _finish_player_move() using the snapshotted mrm_tutor so move.analysis and original NAGs are always preserved
 ```
 
 ## Modified and Added Modules

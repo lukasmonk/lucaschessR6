@@ -14,6 +14,10 @@ LUCAS_CHESS_ROOT="$PWD" .venv/bin/python "$HANDOFF/tests/test_tactical_swing.py"
 # Async Qt worker, lifecycle, concurrency, audit schema, and 8...Bg4 / 11...Nxe4 / 16...Bxe5 tests (~2s)
 .venv/bin/python tests/test_serious_blunders_async.py
 
+# Fabian vs Zkr regression suite (10...c6 through 17...Be6, Tutor underestimation, NAG preservation)
+.venv/bin/python tests/test_fabian_zkr_regressions.py
+.venv/bin/python tests/test_fabian_zkr_regressions.py --real --engine /opt/homebrew/bin/stockfish
+
 # Real Stockfish 19 regression tests (~2 minutes)
 LUCAS_CHESS_ROOT="$PWD" STOCKFISH19="/opt/homebrew/bin/stockfish" \
   .venv/bin/python "$HANDOFF/tests/test_tactical_swing.py" --real
@@ -25,14 +29,16 @@ LUCAS_CHESS_ROOT="$PWD" STOCKFISH19="/opt/homebrew/bin/stockfish" \
 $env:LUCAS_CHESS_ROOT = (Get-Location).Path
 $handoff = "<path-to-LucasChessCustom-Handoff>"
 
-# Fast unit/policy and async Qt tests
+# Fast unit/policy, async Qt, and Fabian vs Zkr tests
 python "$handoff\tests\test_policy.py"
 python "$handoff\tests\test_tactical_swing.py"
 python tests\test_serious_blunders_async.py
+python tests\test_fabian_zkr_regressions.py
 
-# Real Stockfish 19 regression tests (~2 minutes)
+# Real Stockfish 19 regression tests (~3 minutes total)
 $env:STOCKFISH19 = "$PWD\bin\OS\win32\Engines\stockfish\stockfish-windows-x86-64-universal.exe"
 python "$handoff\tests\test_tactical_swing.py" --real
+python tests\test_fabian_zkr_regressions.py --real --engine "$env:STOCKFISH19"
 ```
 
 ## Validation Status: macOS vs. Windows

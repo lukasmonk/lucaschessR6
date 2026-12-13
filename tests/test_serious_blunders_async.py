@@ -76,8 +76,12 @@ def test_normal_moves_skip_deep_search():
             assert quick.notice is None
             assert quick.status == "skipped"
             assert not popen_mock.called
-            assert not log.exists()
-    print("[PASS] normal moves skip deep search")
+            assert log.exists()
+            rec = json.loads(log.read_text(encoding="utf-8").splitlines()[-1])
+            assert rec["final_decision"] == "continue"
+            assert rec["deep_validation_requested"] is False
+            assert rec["search_count"] == 0
+    print("[PASS] normal moves skip deep search and log diagnostic record")
 
 
 def test_regressions_bg4_nxe4_bxe5_and_audit_schema():
@@ -346,7 +350,10 @@ def test_duplicate_guard_stale_results_and_single_commit(app: QtWidgets.QApplica
     mgr.set_label2 = lambda msg: mgr.label2_calls.append(msg)
     mgr.disable_toolbar = MagicMock()
     mgr.enable_toolbar = MagicMock()
-    mgr._finish_player_move = lambda move, si_analisis: (mgr.finish_calls.append((move, si_analisis)), True)[1]
+    mgr._finish_player_move = lambda move, si_analisis, mrm_tutor=None: (
+        mgr.finish_calls.append((move, si_analisis)),
+        True,
+    )[1]
 
     # 1. Duplicate move blocked while validation is in progress
     mgr._serious_validation_in_progress = True

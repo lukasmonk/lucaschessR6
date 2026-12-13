@@ -15,8 +15,9 @@ The mode must allow reasonable plans and minor inaccuracies while using Stockfis
 2. **Per-Move Evaluation & NAG Preservation**
    - Preserve original move evaluations and NAGs (`!`, `!!`, `?!`, `?`, `??`).
    - Evaluate loss strictly per move from the mover's perspective, with no reference to the first analyzed move and no cumulative penalty across turns.
-3. **Configurable Preliminary Thresholds**
+3. **Configurable Preliminary Thresholds & Tactical Indicators**
    - Default thresholds: `0–199 cp` continue silently; `200–299 cp` show a non-stopping warning; `>= 300 cp` (or an avoidable mate detected by the Tutor) trigger deep Stockfish 19 confirmation.
+   - Lightweight tactical indicators (newly hanging pieces, removed defenders, opponent forks/check-forks, discovered attacks, king exposure, forcing 1-ply material loss) can escalate suspicious moves below `SERIOUS_CHECK` (when Tutor loss is at least `50 cp` for critical indicators or `100 cp` for general indicators and the played move is not the Tutor's best move) to Stockfish confirmation. Indicators never stop a game by themselves.
    - Persist `SERIOUS_ONLY`, `SERIOUS_WARN`, and `SERIOUS_CHECK` in the profile, enforcing `SERIOUS_CHECK >= SERIOUS_WARN + 1` on save.
    - If confirmation is inconclusive or fails, allow play to continue with a notice.
 4. **Confirmed Stop Conditions (Stockfish 19)**
@@ -24,9 +25,11 @@ The mode must allow reasonable plans and minor inaccuracies while using Stockfis
    - **Decisive material loss (`material`)**: Confirmed loss `>= SERIOUS_CHECK`, resulting eval `<= -150 cp`, and `>= 3` points of durable material loss along the principal variation (also compared against the best alternative).
    - **Decisive attack (`attack`)**: Confirmed loss `>= SERIOUS_CHECK`, evaluation drops from `>= -100 cp` to `<= -450 cp`, and the opponent delivers `>= 2` checks in the variation.
    - **Confirmed tactical swing (`tactical_swing`)**: Best alternative `>= +200 cp`, played move `<= -200 cp`, confirmed loss `>= 400 cp`, and the opponent's immediate reply captures a knight, bishop, rook, or queen. When both `material` and `tactical_swing` match, `tactical_swing` takes precedence.
-5. **Pedagogical Feedback & Audit Logging**
-   - Present a clear explanation of what was played, the best alternative, the evaluation swing, the opponent's refutation line, and what to check before moving.
-   - Append a structured JSONL audit record (timestamp, FEN, move, Tutor scores, deep candidates, depth, captures, decision, message) to `UserData/serious-blunders.jsonl`.
+   - **Incremental multi-ply tactical blunder (`tactical_blunder`)**: Confirmed incremental loss `>= max(SERIOUS_CHECK, 350)` leaving the player `<= -200 cp` even from an already-inferior position, backed by Stockfish PV evidence of a forcing fork (including non-capturing checks like `18.Nc7+`), delayed forced piece capture (`>= 2` pts durable incremental loss and `>= 400 cp` loss), or an inferior-position king attack (`>= 2` checks, `>= 2` pts durable loss, `>= 450 cp` loss). Compensated sacrifices and still-winning positions (`> -200 cp`) never stop.
+5. **Pedagogical Feedback & Per-Move Audit Logging**
+   - Present a clear explanation of what was played, the best alternative, the evaluation swing, the opponent's refutation line (including fork motifs when present), and what to check before moving.
+   - Append a structured JSONL audit record for **every evaluated player move** (including `continue` moves that skip deep search) to `UserData/serious-blunders.jsonl`.
+   - Preserve original Lucas Chess NAGs (`!!`, `!`, `!?`, `?!`, `?`, `??`), numerical evaluations, and PGN color coding independently of the serious-blunder stopping policy across both sync and async move completion.
 6. **Non-Interference**
    - Do not alter opening repertoires, training progress, unrelated engines, Analyzer profiles, or Analysis Bar configuration.
 
