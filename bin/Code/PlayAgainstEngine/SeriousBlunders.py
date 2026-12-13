@@ -106,6 +106,34 @@ def tactical_swing(best, played, loss):
     )
 
 
+def incremental_tactical_loss(best, played, cp_loss, investigate):
+    """Identify new, preventable multi-ply tactical losses even from inferior positions.
+
+    Compares Stockfish's confirmed best and played continuations from the same position.
+    Never triggers when the resulting position is still favorable/compensated (> -200 cp).
+    """
+    if cp_loss is None or played["cp"] is None or best["cp"] is None:
+        return False, None
+    if played["cp"] > -200:
+        return False, None
+    if cp_loss < max(investigate, 350):
+        return False, None
+
+    incremental_material_gap = best["material"] - played["material"]
+    durable_material_gap = min(played["durable_loss"], incremental_material_gap)
+
+    if played.get("first_reply_fork") is not None and durable_material_gap >= 2:
+        return True, "fork_refutation"
+
+    if len(played.get("opponent_piece_captures", [])) > 0 and durable_material_gap >= 2 and cp_loss >= 400:
+        return True, "delayed_material_loss"
+
+    if best["cp"] < -100 and cp_loss >= 450 and played["checks"] >= 2 and durable_material_gap >= 2:
+        return True, "inferior_position_attack"
+
+    return False, None
+
+
 def _hanging_squares(board: chess.Board, side: bool) -> set[int]:
     """Return squares of non-pawn pieces of `side` that are undefended or attacked by a lesser piece."""
     opp = not side
@@ -318,29 +346,51 @@ def detect_tactical_indicators(
 
 def outcome(board, info):
     side = board.turn
+    opp = not side
     score = info["score"].pov(side)
     line = info["pv"][:12]
     position = board.copy()
     balances = []
     reply_capture = None
+    first_reply_check = False
+    first_reply_fork = None
     captures = []
+    opponent_piece_captures = []
     checks = 0
     for index, move in enumerate(line):
+        move_san = position.san(move)
+        is_opp_turn = position.turn != side
+        is_check = position.gives_check(move)
         if position.is_capture(move):
             captured = position.piece_type_at(move.to_square) or chess.PAWN
-            capture = dict(move=position.san(move), square=chess.square_name(move.to_square),
-                           piece=chess.piece_name(captured), by_opponent=position.turn != side)
+            capture = dict(move=move_san, square=chess.square_name(move.to_square),
+                           piece=chess.piece_name(captured), by_opponent=is_opp_turn)
             captures.append(capture)
             if index == 1 and captured in MAJOR_AND_MINOR:
                 reply_capture = capture
-        if position.turn != side and position.gives_check(move):
+            if is_opp_turn and captured in MAJOR_AND_MINOR:
+                opponent_piece_captures.append(capture)
+        if is_opp_turn and is_check:
             checks += 1
+            if index == 1:
+                first_reply_check = True
         position.push(move)
+        if index == 1 and is_opp_turn:
+            targets = _fork_targets_after_reply(position, move, opp, side)
+            if targets:
+                first_reply_fork = dict(
+                    move=move_san,
+                    square=chess.square_name(move.to_square),
+                    targets=targets,
+                    is_check=is_check,
+                )
         balances.append(material(position, side))
     durable_loss = material(board, side) - max(balances[-3:])
 
     return dict(cp=score.score(), mate=score.mate(), material=material(position, side), durable_loss=durable_loss,
                 checks=checks, captures=captures, reply_capture=reply_capture,
+                first_reply_check=first_reply_check, first_reply_fork=first_reply_fork,
+                opponent_piece_captures=opponent_piece_captures,
                 move=board.san(line[0]), line=board.variation_san(line), depth=info["depth"])
 
 
@@ -792,6 +842,14 @@ def run_deep_validation(
                                     decision = "attack"
                                 if tactical_swing(a, b, cp_loss):
                                     decision = "tactical_swing"
+                                tactical_subreason = None
+                                if decision == "warning":
+                                    is_inc_blunder, tactical_subreason = incremental_tactical_loss(
+                                        a, b, cp_loss, request.investigate_cp
+                                    )
+                                    if is_inc_blunder:
+                                        decision = "tactical_blunder"
+                                        audit["tactical_subreason"] = tactical_subreason
 
                                 def fmt(v):
                                     return f'M{v["mate"]:+}' if v["mate"] is not None else f'{v["cp"]/100:+.2f}'
@@ -817,16 +875,38 @@ def run_deep_validation(
                                         'Antes de mover, calcula todas las capturas y recapturas de ambos lados '
                                         'y comprueba qué pieza pierde un defensor.'
                                     )
+                                elif decision == "tactical_blunder":
+                                    fork = b.get("first_reply_fork")
+                                    if fork is not None:
+                                        message += (
+                                            f'Error táctico grave confirmado. {fork["move"]} crea un ataque doble '
+                                            'con pérdida decisiva de material en la variante. Antes de mover, '
+                                            'revisa jaques, horquillas y piezas indefensas.'
+                                        )
+                                    else:
+                                        message += (
+                                            "Error táctico grave confirmado. La variante forzada provoca una pérdida "
+                                            "decisiva de material en varias jugadas. Revisa jaques, capturas y "
+                                            "defensores antes de mover."
+                                        )
                                 elif decision == "attack":
                                     message += (
                                         "Tu rey queda bajo un ataque decisivo. Sigue los jaques de la variante "
                                         "y comprueba las salidas del rey antes de mover."
                                     )
                                 elif decision == "material":
-                                    message += (
-                                        "La continuación rival obtiene material decisivo y te deja inferior. "
-                                        "Revisa capturas y recapturas hasta que termine el intercambio."
-                                    )
+                                    fork = b.get("first_reply_fork")
+                                    if fork is not None:
+                                        message += (
+                                            f'La continuación rival inicia con {fork["move"]} (ataque doble) y '
+                                            "obtiene material decisivo dejándote inferior. Revisa jaques, horquillas "
+                                            "y recapturas hasta que termine el intercambio."
+                                        )
+                                    else:
+                                        message += (
+                                            "La continuación rival obtiene material decisivo y te deja inferior. "
+                                            "Revisa capturas y recapturas hasta que termine el intercambio."
+                                        )
                                 else:
                                     message += "Puedes continuar."
                 finally:
@@ -857,7 +937,13 @@ def run_deep_validation(
 
     completed_iso = datetime.now().isoformat()
     elapsed = round(time.monotonic() - started_mono, 3)
-    is_stop = status == "completed" and decision in ("material", "mate", "attack", "tactical_swing")
+    is_stop = status == "completed" and decision in (
+        "material",
+        "mate",
+        "attack",
+        "tactical_swing",
+        "tactical_blunder",
+    )
     if status != "completed":
         final_decision = "inconclusive"
         classification_reason = status
