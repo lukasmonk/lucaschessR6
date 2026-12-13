@@ -14,12 +14,21 @@ import chess
 import chess.engine
 
 VALUES = {chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3, chess.ROOK: 5, chess.QUEEN: 9}
+MAJOR_AND_MINOR = (chess.KNIGHT, chess.BISHOP, chess.ROOK, chess.QUEEN)
 
 DEFAULT_THREADS = 12
 DEFAULT_HASH_MIB = 1024
 DEFAULT_MULTIPV = 3
 DEFAULT_SECONDS_PER_SEARCH = 30
 DEFAULT_SEARCH_TIMEOUT_MARGIN = 15.0
+
+# Minimum Tutor centipawn loss required before lightweight tactical indicators
+# can escalate a move below investigate_cp to deep Stockfish 19 confirmation.
+CRITICAL_TACTICAL_INDICATORS = frozenset(
+    {"fork_threat", "hanging_piece", "removed_defender", "discovered_attack", "forcing_material_loss"}
+)
+TACTICAL_ESCALATION_CRITICAL_MIN_CP = 50
+TACTICAL_ESCALATION_GENERAL_MIN_CP = 100
 
 
 @dataclass(frozen=True)
@@ -40,6 +49,8 @@ class ValidationRequest:
     validation_id: str = ""
     session_id: str = ""
     move_id: int = 0
+    move_number: int | None = None
+    assigned_nag: int | None = None
     engine_path: Path | None = None
     threads: int = DEFAULT_THREADS
     hash_mib: int = DEFAULT_HASH_MIB
@@ -95,6 +106,216 @@ def tactical_swing(best, played, loss):
     )
 
 
+def _hanging_squares(board: chess.Board, side: bool) -> set[int]:
+    """Return squares of non-pawn pieces of `side` that are undefended or attacked by a lesser piece."""
+    opp = not side
+    hanging: set[int] = set()
+    for ptype in MAJOR_AND_MINOR:
+        pval = VALUES[ptype]
+        for sq in board.pieces(ptype, side):
+            attackers = board.attackers(opp, sq)
+            if not attackers:
+                continue
+            defenders = board.attackers(side, sq)
+            if not defenders:
+                hanging.add(sq)
+                continue
+            min_attacker = min(
+                VALUES.get(board.piece_type_at(a_sq), 10) for a_sq in attackers
+            )
+            if min_attacker < pval:
+                hanging.add(sq)
+    return hanging
+
+
+def _captured_value(board: chess.Board, move: chess.Move) -> int:
+    if not board.is_capture(move):
+        return 0
+    if board.is_en_passant(move):
+        return VALUES[chess.PAWN]
+    captured = board.piece_type_at(move.to_square)
+    return VALUES.get(captured, 0)
+
+
+def _fork_targets_after_reply(board: chess.Board, reply: chess.Move, opp: bool, mover: bool) -> list[str]:
+    """Inspect targets attacked by `reply` after it has been pushed on `board`."""
+    attacker_sq = reply.to_square
+    attacker_piece = board.piece_type_at(attacker_sq)
+    if attacker_piece is None:
+        return []
+    attacker_val = VALUES.get(attacker_piece, 10)
+
+    # Ignore forks where the forking piece can be immediately captured cheaply
+    # unless the move is a check and the capturing piece is not a pawn/lower-value piece
+    # Wait: if the opponent's forking square is attacked by a lesser piece or undefended
+    # and the mover can simply take it with a non-king piece (e.g., 17...Rf7 18.Nc7+ Rxc7),
+    # it is not a genuine winning fork.
+    mover_attackers = board.attackers(mover, attacker_sq)
+    if mover_attackers:
+        if not board.is_attacked_by(opp, attacker_sq):
+            return []
+        min_mover_att = min(VALUES.get(board.piece_type_at(sq), 10) for sq in mover_attackers)
+        if min_mover_att <= attacker_val and not board.is_check():
+            return []
+        # Even with check, if a rook/minor/pawn can capture an undefended or lesser-defended knight, check above caught undefended.
+        # If mover has a strictly lower-value attacker (e.g. pawn takes knight), not a real fork.
+        if min_mover_att < attacker_val:
+            return []
+
+    attacked = board.attacks(attacker_sq)
+    targets: list[tuple[int, str]] = []
+    has_royal_or_major = False
+    for sq in attacked:
+        piece = board.piece_at(sq)
+        if piece is None or piece.color != mover:
+            continue
+        if piece.piece_type == chess.KING:
+            has_royal_or_major = True
+            targets.append((100, f"king@{chess.square_name(sq)}"))
+        elif piece.piece_type in (chess.QUEEN, chess.ROOK):
+            has_royal_or_major = True
+            targets.append((VALUES[piece.piece_type], f"{chess.piece_name(piece.piece_type)}@{chess.square_name(sq)}"))
+        elif piece.piece_type in (chess.KNIGHT, chess.BISHOP):
+            if not board.is_attacked_by(mover, sq) or attacker_val < VALUES[piece.piece_type]:
+                targets.append((VALUES[piece.piece_type], f"{chess.piece_name(piece.piece_type)}@{chess.square_name(sq)}"))
+
+    if len(targets) >= 2 and has_royal_or_major:
+        targets.sort(key=lambda item: (-item[0], item[1]))
+        return [label for _, label in targets]
+    return []
+
+
+def _max_opponent_winning_capture(board: chess.Board, mover: bool) -> int:
+    best_gain = 0
+    for m in board.legal_moves:
+        if not board.is_capture(m):
+            continue
+        victim = board.piece_type_at(m.to_square)
+        if victim not in MAJOR_AND_MINOR:
+            continue
+        v_val = VALUES[victim]
+        a_val = VALUES.get(board.piece_type_at(m.from_square), 10)
+        if not board.is_attacked_by(mover, m.to_square):
+            gain = v_val
+        elif v_val > a_val:
+            gain = v_val - a_val
+        else:
+            gain = 0
+        if gain > best_gain:
+            best_gain = gain
+    return best_gain
+
+
+def _has_opponent_fork(board: chess.Board, opp: bool, mover: bool) -> tuple[bool, bool]:
+    """Return (has_fork, has_check_fork) for opponent's immediate legal replies."""
+    has_fork = False
+    has_check_fork = False
+    for m in board.legal_moves:
+        is_check = board.gives_check(m)
+        if not is_check and board.is_attacked_by(mover, m.to_square):
+            continue
+        board.push(m)
+        targets = _fork_targets_after_reply(board, m, opp, mover)
+        board.pop()
+        if targets:
+            has_fork = True
+            if is_check:
+                has_check_fork = True
+                break
+    return has_fork, has_check_fork
+
+
+def detect_tactical_indicators(
+    board_before: chess.Board,
+    played_move: chess.Move,
+    best_move: chess.Move | None = None,
+) -> list[str]:
+    """Detect lightweight, high-signal tactical indicators introduced by `played_move`.
+
+    Indicators are used only to escalate suspicious moves to Stockfish 19 confirmation;
+    they never stop a game on their own.
+    """
+    mover = board_before.turn
+    opp = not mover
+
+    board_after = board_before.copy()
+    board_after.push(played_move)
+
+    best_after: chess.Board | None = None
+    if best_move is not None and best_move != played_move and best_move in board_before.legal_moves:
+        best_after = board_before.copy()
+        best_after.push(best_move)
+
+    indicators: list[str] = []
+
+    def add(name: str):
+        if name not in indicators:
+            indicators.append(name)
+
+    # 1. Newly hanging pieces & removed defenders
+    hang_before = _hanging_squares(board_before, mover)
+    hang_after = _hanging_squares(board_after, mover)
+    moved_piece = board_before.piece_type_at(played_move.from_square)
+    moved_val = VALUES.get(moved_piece, 0)
+    cap_val = _captured_value(board_before, played_move)
+
+    if played_move.to_square in hang_after and moved_piece in MAJOR_AND_MINOR:
+        if cap_val < moved_val:
+            add("hanging_piece")
+
+    newly_hanging_other = {sq for sq in (hang_after - hang_before) if sq != played_move.to_square}
+    if newly_hanging_other:
+        add("hanging_piece")
+        add("removed_defender")
+
+    # 2. Opponent forcing checks, forks, discovered attacks, and king exposure
+    opp_checks_after = 0
+    best_checks = sum(1 for m in best_after.legal_moves if best_after.gives_check(m)) if best_after is not None else 0
+
+    mover_majors = list(board_after.pieces(chess.QUEEN, mover)) + list(board_after.pieces(chess.ROOK, mover))
+    slider_attacked_before_reply = {
+        sq: len(board_after.attackers(opp, sq)) for sq in mover_majors
+    }
+
+    for m in board_after.legal_moves:
+        is_check = board_after.gives_check(m)
+        if is_check:
+            opp_checks_after += 1
+
+        if is_check or not board_after.is_attacked_by(mover, m.to_square):
+            board_after.push(m)
+            targets = _fork_targets_after_reply(board_after, m, opp, mover)
+            if targets:
+                add("fork_threat")
+                if is_check:
+                    add("forcing_check")
+            if is_check and mover_majors:
+                for sq in mover_majors:
+                    if board_after.piece_at(sq) is not None and len(board_after.attackers(opp, sq)) > slider_attacked_before_reply[sq]:
+                        # Check if attack came from a square other than the moved piece (discovered attack)
+                        other_attackers = [a for a in board_after.attackers(opp, sq) if a != m.to_square]
+                        if other_attackers:
+                            add("discovered_attack")
+            board_after.pop()
+
+    # Suppress fork_threat if best_move allowed the exact same fork threat
+    if "fork_threat" in indicators and best_after is not None:
+        best_has_fork, _ = _has_opponent_fork(best_after, opp, mover)
+        if best_has_fork:
+            indicators = [i for i in indicators if i not in ("fork_threat", "forcing_check")]
+
+    if opp_checks_after >= 2 and (best_after is None or opp_checks_after > best_checks):
+        add("king_exposure")
+
+    # 3. Forcing material loss (1-ply winning capture not already present after best_move)
+    max_cap_after = _max_opponent_winning_capture(board_after, mover)
+    max_cap_best = _max_opponent_winning_capture(best_after, mover) if best_after is not None else 0
+    if max_cap_after >= 2 and max_cap_after > max_cap_best:
+        add("forcing_material_loss")
+
+    return indicators
+
+
 def outcome(board, info):
     side = board.turn
     score = info["score"].pov(side)
@@ -110,7 +331,7 @@ def outcome(board, info):
             capture = dict(move=position.san(move), square=chess.square_name(move.to_square),
                            piece=chess.piece_name(captured), by_opponent=position.turn != side)
             captures.append(capture)
-            if index == 1 and captured in (chess.KNIGHT, chess.BISHOP, chess.ROOK, chess.QUEEN):
+            if index == 1 and captured in MAJOR_AND_MINOR:
                 reply_capture = capture
         if position.turn != side and position.gives_check(move):
             checks += 1
@@ -184,38 +405,135 @@ def _append_audit(log_path: Path, audit: dict) -> bool:
         return False
 
 
-def _base_audit(request: ValidationRequest, san: str, started_iso: str) -> dict:
+def _base_audit(
+    request: ValidationRequest,
+    board: chess.Board,
+    san: str,
+    started_iso: str,
+    tactical_indicators: list[str] | None = None,
+    preliminary_decision: str = "investigate",
+    preliminary_reason: str = "tutor_threshold",
+    deep_validation_requested: bool = False,
+) -> dict:
+    tutor_loss_cp = (
+        None
+        if (request.tutor_best_mate or request.tutor_user_mate)
+        else (request.tutor_best_cp - request.tutor_user_cp)
+    )
     return dict(
         validation_id=request.validation_id,
+        session_id=request.session_id,
+        move_id=request.move_id,
+        move_number=request.move_number if request.move_number is not None else board.fullmove_number,
         time=started_iso,
         started_at=started_iso,
         fen=request.fen,
         move=san,
+        uci=request.played_uci,
+        player_color="white" if request.player_is_white else "black",
         tutor_best=request.tutor_best_uci,
         tutor_cp=[request.tutor_best_cp, request.tutor_user_cp],
         tutor_mates=[request.tutor_best_mate, request.tutor_user_mate],
+        tutor_loss_cp=tutor_loss_cp,
+        assigned_nag=request.assigned_nag,
         warning=request.warn_cp,
         investigate=request.investigate_cp,
+        preliminary_decision=preliminary_decision,
+        preliminary_reason=preliminary_reason,
+        tactical_indicators=list(tactical_indicators or []),
+        deep_validation_requested=deep_validation_requested,
         search_count=0,
         search_durations=[],
     )
 
 
-def preliminary_check(request: ValidationRequest) -> tuple[bool, ValidationResult | None]:
-    """Run the fast Tutor-only filter on the main thread.
+def _should_escalate_from_indicators(
+    indicators: list[str],
+    loss: int,
+    played_uci: str,
+    tutor_best_uci: str,
+    warn_cp: int,
+) -> bool:
+    if not indicators or played_uci == tutor_best_uci:
+        return False
+    if any(ind in CRITICAL_TACTICAL_INDICATORS for ind in indicators):
+        return loss >= TACTICAL_ESCALATION_CRITICAL_MIN_CP
+    return loss >= min(warn_cp, TACTICAL_ESCALATION_GENERAL_MIN_CP)
 
+
+def preliminary_check(request: ValidationRequest) -> tuple[bool, ValidationResult | None]:
+    """Run the fast Tutor + lightweight tactical filter on the main thread.
+
+    Every evaluated player move is audited to ``request.log_path`` (lightweight JSONL).
     Returns ``(True, None)`` when deep Stockfish 19 confirmation is required.
-    Returns ``(False, ValidationResult)`` when the move can be resolved immediately
-    without spawning a background engine search.
+    Returns ``(False, ValidationResult)`` when the move resolves without deep search.
     """
     started_dt = datetime.now()
     started_mono = time.monotonic()
     board = chess.Board(request.fen)
-    san = board.san(board.parse_uci(request.played_uci))
+    played_move = board.parse_uci(request.played_uci)
+    san = board.san(played_move)
+    best_move = None
+    if request.tutor_best_uci:
+        try:
+            candidate = board.parse_uci(request.tutor_best_uci)
+            if candidate in board.legal_moves:
+                best_move = candidate
+        except ValueError:
+            best_move = None
+
     new_mate = request.tutor_user_mate < 0 and request.tutor_best_mate >= 0
     loss = request.tutor_best_cp - request.tutor_user_cp
+    has_mate = bool(request.tutor_best_mate or request.tutor_user_mate)
 
-    if not new_mate and (request.tutor_best_mate or request.tutor_user_mate or loss < request.warn_cp):
+    # Only compute lightweight tactical indicators when we haven't already triggered
+    # deep validation and there is a non-mate, non-best-move loss worth inspecting.
+    tactical_indicators: list[str] = []
+    if (
+        not new_mate
+        and not has_mate
+        and loss < request.investigate_cp
+        and loss >= TACTICAL_ESCALATION_CRITICAL_MIN_CP
+        and request.played_uci != request.tutor_best_uci
+    ):
+        tactical_indicators = detect_tactical_indicators(board, played_move, best_move)
+
+    if new_mate:
+        return True, None
+    if not has_mate and loss >= request.investigate_cp:
+        return True, None
+    if not has_mate and _should_escalate_from_indicators(
+        tactical_indicators, loss, request.played_uci, request.tutor_best_uci, request.warn_cp
+    ):
+        return True, None
+
+    completed_iso = datetime.now().isoformat()
+    elapsed = round(time.monotonic() - started_mono, 3)
+
+    if has_mate or loss < request.warn_cp:
+        prelim_reason = "tutor_mate_present" if has_mate else "below_warning_threshold"
+        audit = _base_audit(
+            request,
+            board,
+            san,
+            started_dt.isoformat(),
+            tactical_indicators=tactical_indicators,
+            preliminary_decision="continue",
+            preliminary_reason=prelim_reason,
+            deep_validation_requested=False,
+        )
+        audit.update(
+            time=completed_iso,
+            completed_at=completed_iso,
+            elapsed_seconds=elapsed,
+            status="skipped",
+            decision="continue",
+            final_decision="continue",
+            classification_reason=prelim_reason,
+            classification_source="preliminary_tutor",
+            message="",
+        )
+        _append_audit(request.log_path, audit)
         return False, ValidationResult(
             validation_id=request.validation_id,
             session_id=request.session_id,
@@ -224,22 +542,29 @@ def preliminary_check(request: ValidationRequest) -> tuple[bool, ValidationResul
             notice=None,
             decision="continue",
             status="skipped",
-            audit={},
+            audit=audit,
         )
 
-    if new_mate or loss >= request.investigate_cp:
-        return True, None
-
-    completed_iso = datetime.now().isoformat()
-    elapsed = round(time.monotonic() - started_mono, 3)
     message = f"Aviso: {san}. El Tutor estima una pérdida de {loss} cp."
-    audit = _base_audit(request, san, started_dt.isoformat())
+    audit = _base_audit(
+        request,
+        board,
+        san,
+        started_dt.isoformat(),
+        tactical_indicators=tactical_indicators,
+        preliminary_decision="warning",
+        preliminary_reason="tutor_warning_range",
+        deep_validation_requested=False,
+    )
     audit.update(
         time=completed_iso,
         completed_at=completed_iso,
         elapsed_seconds=elapsed,
         status="completed",
         decision="warning",
+        final_decision="warning",
+        classification_reason="tutor_warning",
+        classification_source="preliminary_tutor",
         message=message,
     )
     if not _append_audit(request.log_path, audit):
@@ -300,13 +625,42 @@ def run_deep_validation(
     board = chess.Board(request.fen)
     played_move = board.parse_uci(request.played_uci)
     san = board.san(played_move)
-    audit = _base_audit(request, san, started_iso)
+    best_move = None
+    if request.tutor_best_uci:
+        try:
+            candidate = board.parse_uci(request.tutor_best_uci)
+            if candidate in board.legal_moves:
+                best_move = candidate
+        except ValueError:
+            best_move = None
+
+    new_mate = request.tutor_user_mate < 0 and request.tutor_best_mate >= 0
+    tutor_loss = request.tutor_best_cp - request.tutor_user_cp
+    tactical_indicators = detect_tactical_indicators(board, played_move, best_move)
+    if new_mate:
+        prelim_reason = "tutor_mate"
+    elif tutor_loss >= request.investigate_cp:
+        prelim_reason = "tutor_threshold"
+    else:
+        prelim_reason = "tactical_indicator"
+
+    audit = _base_audit(
+        request,
+        board,
+        san,
+        started_iso,
+        tactical_indicators=tactical_indicators,
+        preliminary_decision="investigate",
+        preliminary_reason=prelim_reason,
+        deep_validation_requested=True,
+    )
 
     search_durations: list[float] = []
     decision = "warning"
     message = "Validación inconclusa. Puedes continuar."
     status = "completed"
     reason: str | None = None
+    classification_source = "stockfish_confirmation"
 
     search_timeout = (
         request.search_timeout
@@ -343,6 +697,7 @@ def run_deep_validation(
         if is_cancelled():
             status = "cancelled"
             reason = get_cancel_reason()
+            classification_source = "cancelled_fallback"
             message = "Validación cancelada. Puedes continuar."
         else:
             emit_stage("Starting Stockfish 19...")
@@ -358,6 +713,7 @@ def run_deep_validation(
                         terminate_engine(engine)
                         status = "cancelled"
                         reason = get_cancel_reason()
+                        classification_source = "cancelled_fallback"
                         message = "Validación cancelada. Puedes continuar."
                     else:
                         if engine.id.get("name") != "Stockfish 19":
@@ -378,6 +734,7 @@ def run_deep_validation(
                         if is_cancelled():
                             status = "cancelled"
                             reason = get_cancel_reason()
+                            classification_source = "cancelled_fallback"
                             message = "Validación cancelada. Puedes continuar."
                         else:
                             selected = next((i for i in infos if i["pv"][0].uci() == request.played_uci), None)
@@ -395,6 +752,7 @@ def run_deep_validation(
                             if is_cancelled():
                                 status = "cancelled"
                                 reason = get_cancel_reason()
+                                classification_source = "cancelled_fallback"
                                 message = "Validación cancelada. Puedes continuar."
                             else:
                                 emit_stage("Finalizing validation...")
@@ -478,23 +836,41 @@ def run_deep_validation(
     except TimeoutError as exc:
         status = "timeout"
         reason = str(exc)
+        classification_source = "timeout_fallback"
         decision, message = "warning", "Validación inconclusa. Puedes continuar."
     except Exception as exc:
         if is_cancelled():
             status = "cancelled"
             reason = get_cancel_reason()
+            classification_source = "cancelled_fallback"
             decision, message = "warning", "Validación cancelada. Puedes continuar."
         elif timed_out.is_set():
             status = "timeout"
             reason = f"Search timed out after {search_timeout:.1f}s"
+            classification_source = "timeout_fallback"
             decision, message = "warning", "Validación inconclusa. Puedes continuar."
         else:
             status = "error"
             audit["error"] = str(exc)
+            classification_source = "error_fallback"
             decision, message = "warning", "Validación inconclusa. Puedes continuar."
 
     completed_iso = datetime.now().isoformat()
     elapsed = round(time.monotonic() - started_mono, 3)
+    is_stop = status == "completed" and decision in ("material", "mate", "attack", "tactical_swing")
+    if status != "completed":
+        final_decision = "inconclusive"
+        classification_reason = status
+    elif is_stop:
+        final_decision = "stop"
+        classification_reason = decision
+    elif decision == "continue":
+        final_decision = "continue"
+        classification_reason = "below_warning_threshold"
+    else:
+        final_decision = "warning"
+        classification_reason = decision
+
     audit.update(
         time=completed_iso,
         completed_at=completed_iso,
@@ -503,6 +879,9 @@ def run_deep_validation(
         search_durations=search_durations,
         status=status,
         decision=decision,
+        final_decision=final_decision,
+        classification_reason=classification_reason,
+        classification_source=classification_source,
         message=message,
     )
     if reason is not None:
@@ -520,7 +899,6 @@ def run_deep_validation(
             audit=audit,
         )
 
-    is_stop = status == "completed" and decision in ("material", "mate", "attack", "tactical_swing")
     return ValidationResult(
         validation_id=request.validation_id,
         session_id=request.session_id,
