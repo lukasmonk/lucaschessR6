@@ -1525,6 +1525,7 @@ class ManagerPlayAgainstEngine(Manager.Manager):
                         from Code.PlayAgainstEngine import SeriousBlunders
 
                         best_rm = self.mrm_tutor.best_rm_ordered()
+                        assigned_nag, _ = self.mrm_tutor.set_nag_color(rm_user)
                         log = Path(self.configuration.paths.folder_userdata()) / "serious-blunders.jsonl"
                         tutor_mistake_fallback = bool(Tutor.launch_tutor(self.mrm_tutor, rm_user, tp=MISTAKE))
                         request = SeriousBlunders.ValidationRequest(
@@ -1541,6 +1542,7 @@ class ManagerPlayAgainstEngine(Manager.Manager):
                             log_path=log,
                             session_id=self._serious_session_id,
                             move_id=len(self.game),
+                            assigned_nag=assigned_nag,
                             tutor_mistake_fallback=tutor_mistake_fallback,
                         )
                         needs_deep, quick_result = SeriousBlunders.preliminary_check(request)
@@ -1550,6 +1552,7 @@ class ManagerPlayAgainstEngine(Manager.Manager):
                                 move,
                                 si_analisis,
                                 (best_rm.from_sq, best_rm.to_sq),
+                                mrm_tutor=self.mrm_tutor,
                             )
                             return True
                         self.game_over_message_pww = quick_result.stop_message
@@ -1645,7 +1648,7 @@ class ManagerPlayAgainstEngine(Manager.Manager):
 
         return self._finish_player_move(move, si_analisis)
 
-    def _finish_player_move(self, move: Move.Move, si_analisis: bool) -> bool:
+    def _finish_player_move(self, move: Move.Move, si_analisis: bool, mrm_tutor=None) -> bool:
         self.main_window.pensando_tutor(False)
         if self.timed:
             self.show_clocks()
@@ -1655,11 +1658,12 @@ class ManagerPlayAgainstEngine(Manager.Manager):
             move.set_clock_ms(self.tc_player.pending_time * 1000)
         self.set_summary("TIMEUSER", self.time_used_user)
 
-        if si_analisis:
-            rm, n_pos = self.mrm_tutor.search_rm(move.movimiento())
+        mrm_active = mrm_tutor if mrm_tutor is not None else self.mrm_tutor
+        if si_analisis and mrm_active is not None:
+            rm, n_pos = mrm_active.search_rm(move.movimiento())
             if rm:
-                move.analysis = self.mrm_tutor, n_pos
-                nag, color = self.mrm_tutor.set_nag_color(rm)
+                move.analysis = mrm_active, n_pos
+                nag, color = mrm_active.set_nag_color(rm)
                 move.add_nag(nag)
 
         self.move_the_pieces(move.list_piece_moves, False)
@@ -1680,7 +1684,14 @@ class ManagerPlayAgainstEngine(Manager.Manager):
         QtCore.QTimer.singleShot(0, self.play_next_move)
         return True
 
-    def _start_serious_validation(self, request, move: Move.Move, si_analisis: bool, best_from_to: tuple[str, str]):
+    def _start_serious_validation(
+        self,
+        request,
+        move: Move.Move,
+        si_analisis: bool,
+        best_from_to: tuple[str, str],
+        mrm_tutor=None,
+    ):
         from Code.PlayAgainstEngine.SeriousBlundersAsync import (
             SeriousBlunderProgressDialog,
             SeriousBlunderWorker,
@@ -1693,6 +1704,7 @@ class ManagerPlayAgainstEngine(Manager.Manager):
             "si_analisis": si_analisis,
             "best_from_to": best_from_to,
             "tutor_mistake_fallback": request.tutor_mistake_fallback,
+            "mrm_tutor": mrm_tutor,
         }
 
         # Lock board and toolbar to prevent additional moves or conflicting actions
@@ -1766,7 +1778,7 @@ class ManagerPlayAgainstEngine(Manager.Manager):
         if self.game_over_message_pww:
             self.board.put_arrow_scvar([ctx["best_from_to"]])
 
-        self._finish_player_move(ctx["move"], ctx["si_analisis"])
+        self._finish_player_move(ctx["move"], ctx["si_analisis"], mrm_tutor=ctx.get("mrm_tutor"))
 
     def _cancel_serious_validation(self, reason: str = "cancelled"):
         dialog = getattr(self, "_serious_progress_dialog", None)
