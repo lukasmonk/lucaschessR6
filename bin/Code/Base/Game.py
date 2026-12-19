@@ -4,6 +4,7 @@ from typing import Any
 
 import FasterCode
 
+import Code
 from Code.Base import Move, Position
 from Code.Base.Constantes import (
     ALL,
@@ -417,6 +418,8 @@ class Game:
             salta = 1
         else:
             salta = 0
+        if translated and Code.configuration.x_pgn_english:
+            translated = False
         for n, move in enumerate(self.li_moves):
             if n % 2 == salta:
                 resp += f" {movenum}. "

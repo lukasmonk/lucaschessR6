@@ -79,4 +79,9 @@ class AnastasiaMate(CheckTheme.CheckTheme):
                 if not ok:
                     return False
 
+        # Conservador: la posición final (tras el golpe) debe ser realmente mate
+        position.play_pv(last_pv)
+        if not position.is_mate():
+            return False
+
         return True

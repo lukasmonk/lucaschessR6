@@ -1,4 +1,4 @@
-from PySide6 import QtCore
+from PySide6 import QtCore, QtGui
 
 import Code
 from Code.Base.Constantes import (
@@ -53,6 +53,8 @@ class WSwissConfig(LCDialog.LCDialog):
         if not self.swiss.is_editable():
             li_acciones.append(None)
             li_acciones.append((_("Remove all seasons"), Iconos.Borrar(), self.remove_seasons))
+        li_acciones.append(None)
+        li_acciones.append((_("Help"), Iconos.AyudaGR(), self.help))
 
         self.tb = QTDialogs.LCTB(self, li_acciones)
 
@@ -440,6 +442,10 @@ class WSwissConfig(LCDialog.LCDialog):
     def finalize(self):
         self.save_video()
         self.accept()
+
+    def help(self):
+        help_path = Code.help_resource("Swiss")
+        QtGui.QDesktopServices.openUrl(QtCore.QUrl.fromLocalFile(help_path))
 
     def external_engines(self):
         w = WExternalEngines.WExternalEngines(self)

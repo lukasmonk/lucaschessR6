@@ -14,6 +14,7 @@ from Code.QT import (
     LCDialog,
     QTDialogs,
     QTMessages,
+    QTProgressBars,
     QTUtils,
     SelectFiles,
 )
@@ -647,14 +648,14 @@ class WSave(LCDialog.LCDialog):
             self.grid_labels.goto(n1, 0)
             self.grid_labels.refresh()
 
-    def grid_num_datos(self, grid):
+    def grid_num_datos(self, _grid):
         return len(self.li_labels)
 
-    def grid_setvalue(self, grid, row, obj_column, valor):
+    def grid_setvalue(self, _grid, row, obj_column, valor):
         col = 0 if obj_column.key == "ETIQUETA" else 1
         self.li_labels[row][col] = valor
 
-    def grid_dato(self, grid, row, obj_column):
+    def grid_dato(self, _grid, row, obj_column):
         if obj_column.key == "ETIQUETA":
             lb, value = self.li_labels[row]
             ctra = lb.upper()
@@ -762,7 +763,7 @@ class FileSavePGN:
             QTMessages.message_bold(self.owner, _X(_("Saved to %1"), self.file))
 
     def pb(self, total):
-        self._progress_bar = QTMessages.ProgressBarSimple(self.owner, self.file, "", total)
+        self._progress_bar = QTProgressBars.ProgressBarSimple(self.owner, self.file, "", total)
         self._pb_total = total
         self.pb_pos(0)
 

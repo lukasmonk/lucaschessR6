@@ -2,6 +2,8 @@ import os
 import shutil
 import time
 
+from PySide6 import QtCore, QtGui
+
 import Code
 from Code.Leagues import Leagues, WLeague, WLeagueConfig
 from Code.QT import Colocacion, Columnas, Grid, Iconos, LCDialog, QTDialogs, QTMessages
@@ -36,6 +38,8 @@ class WLeagues(LCDialog.LCDialog):
             None,
             (_("Remove"), Iconos.Borrar(), self.borrar),
             None,
+            (_("Help"), Iconos.AyudaGR(), self.help),
+            None,
         )
         tb = QTDialogs.LCTB(self, li_acciones)
 
@@ -54,6 +58,7 @@ class WLeagues(LCDialog.LCDialog):
         self.restore_video(with_tam=True, default_width=500, default_height=500)
 
         self.grid.gotop()
+        self.grid.setFocus()
 
     def play(self):
         row = self.grid.recno()
@@ -111,6 +116,10 @@ class WLeagues(LCDialog.LCDialog):
     def finalize(self):
         self.save_video()
         self.accept()
+
+    def help(self):
+        help_path = Code.help_resource("Leagues")
+        QtGui.QDesktopServices.openUrl(QtCore.QUrl.fromLocalFile(help_path))
 
     def get_league(self, row):
         filename, tmc, tmm = self.list_leagues[row]

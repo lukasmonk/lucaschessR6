@@ -2,7 +2,8 @@ import Code
 from Code.Base.Constantes import (
     GT_AGAINST_ENGINE,
     NOTATION_ALGEBRAIC,
-    NOTATION_DESCRIPTIVE,
+    NOTATION_DESCRIPTIVE_ENGLISH,
+    NOTATION_DESCRIPTIVE_SPANISH,
     NOTATION_LONGALGEBRAIC,
 )
 from Code.Engines import WConfEngines, WExternalEngines
@@ -48,7 +49,8 @@ class ManagerMenuConfig(ManagerMenu.ManagerMenu):
         menu_notation.opcion(
             "notation_longalgebraic", ac(NOTATION_LONGALGEBRAIC, _("Long algebraic")), Iconos.BoardLong()
         )
-        menu_notation.opcion("notation_descriptive", ac(NOTATION_DESCRIPTIVE, _("Descriptive")), Iconos.BoardOld())
+        menu_notation.opcion("notation_descriptive_english", ac(NOTATION_DESCRIPTIVE_ENGLISH, _("Descriptive")), Iconos.BoardOld())
+        menu_notation.opcion("notation_descriptive_spanish", ac(NOTATION_DESCRIPTIVE_SPANISH, _("Spanish descriptive")), Iconos.BoardOld())
         menu_notation.opcion(
             "notation_with_figurines",
             _("PGN with figurines"),
@@ -160,8 +162,10 @@ class ManagerMenuConfig(ManagerMenu.ManagerMenu):
                 self.manager.change_auto_rotate()
 
             elif resp.startswith("notation"):
-                if resp == "notation_descriptive":
-                    self.configuration.x_notation_style = NOTATION_DESCRIPTIVE
+                if resp == "notation_descriptive_english":
+                    self.configuration.x_notation_style = NOTATION_DESCRIPTIVE_ENGLISH
+                elif resp == "notation_descriptive_spanish":
+                    self.configuration.x_notation_style = NOTATION_DESCRIPTIVE_SPANISH
                 elif resp == "notation_algebraic":
                     self.configuration.x_notation_style = NOTATION_ALGEBRAIC
                 elif resp == "notation_longalgebraic":

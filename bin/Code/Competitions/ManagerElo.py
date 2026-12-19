@@ -187,6 +187,7 @@ class ManagerElo(Manager.Manager):
     opening: Opening.OpeningPol
     pte_tool_resigndraw: bool
     result: int | None
+    with_limit_depth: bool
 
     def valores(self):
         li = QTDialogs.list_irina()
@@ -294,10 +295,13 @@ class ManagerElo(Manager.Manager):
             depth = 2 if self.datos_motor.key in ("Rat", "Snake") else 1
             self.manager_rival = self.procesador.create_manager_engine(rival, 0, depth, 0)
             self.manager_rival.set_option("Personality", self.datos_motor.key)
+            self.with_limit_depth = True
 
         else:
             rival = self.configuration.engines.search(self.datos_motor.key)
-            self.manager_rival = self.procesador.create_manager_engine(rival, 0, self.datos_motor.depth, 0)
+            depth = self.datos_motor.depth or 0
+            self.with_limit_depth = depth > 0
+            self.manager_rival = self.procesador.create_manager_engine(rival, 0, depth, 0)
 
         self.pte_tool_resigndraw = True
 
@@ -472,6 +476,8 @@ class ManagerElo(Manager.Manager):
             if rm_rival is None:
                 factor_humanize = 0.5 if self.is_child_engine else 0.8
                 self.manager_rival.humanize(factor_humanize, self.game, 600, 600, 0)
+                if not self.with_limit_depth:
+                    self.manager_rival.update_time_run(180, 180, 0)
                 rm_rival = self.manager_rival.play_game(self.game)
 
             self.thinking(False)

@@ -3,6 +3,8 @@ import os
 import FasterCode
 from PySide6 import QtWidgets
 
+import Code
+
 from Code.Base import Game, Position
 from Code.Books import Books, WBooks
 from Code.Databases import DBgamesST, WDB_Summary
@@ -55,10 +57,11 @@ class TabEngine(QtWidgets.QWidget):
         # self.configuration.set_property(self.lb_analisis, "pgn")
 
         o_columns = Columnas.ListaColumnas()
+        delegado_pgn = Delegados.LinePGN() if self.with_figurines else None
         o_columns.nueva("PDT", "", 120, align_center=True)
         delegado = Delegados.EtiquetaPOS(True, with_lines=False) if self.with_figurines else None
         o_columns.nueva("SOL", "", 100, align_center=True, edicion=delegado)
-        o_columns.nueva("PGN", _("Solution"), 860)
+        o_columns.nueva("PGN", _("Solution"), 860, edicion = delegado_pgn)
 
         self.grid_analysis = Grid.Grid(self, o_columns, complete_row_select=True, header_heigh=4)
         self.grid_analysis.font_type(puntos=configuration.x_pgn_fontpoints)
@@ -142,16 +145,20 @@ class TabEngine(QtWidgets.QWidget):
         for rm in mrm.li_rm:
             game = Game.Game(self.position)
             game.read_pv(rm.pv)
-            pgn = game.pgn_base_raw(translated=False)
+            pgn = game.pgn_base_raw(translated=not Code.configuration.x_pgn_withfigurines)
             lit = pgn.split(" ")
             is_white = self.position.is_white
             if is_white:
                 pgn0 = lit[0].split(".")[-1]
                 pgn1 = " ".join(lit[1:])
             else:
+                # pgn0 = lit[0].split(".")[-1]
+                # pgn1 = " ".join(lit[1:])
                 pgn0 = lit[1]
                 pgn1 = " ".join(lit[2:])
 
+            pgn0 = lit[1]
+            pgn1 = " ".join(lit[2:])
             if self.with_figurines:
                 game.ms_sol = pgn0, is_white, None, None, None, None, False, False
             else:

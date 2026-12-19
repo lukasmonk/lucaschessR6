@@ -48,6 +48,16 @@ class Attraction(CheckTheme.CheckTheme):
         if rm.to_sq != a1h8_rival[2:4]:
             return False
 
+        # Conservador: tras la recaptura rival sobre to_sq, nuestra siguiente
+        # jugada debe recapturar en to_sq (recuperar la pieza sacrificada) o
+        # dar mate; una ganancia de material en otra parte del tablero no es
+        # atracción.
+        if rm.mate == 0:
+            if len(li_pv) < 3:
+                return False
+            if li_pv[2][2:4] != rm.to_sq:
+                return False
+
         # Que haya mate o mejora de material al final
         if self.dif_material(move.position_before, rm.pv) <= 0 and rm.mate == 0:
             return False

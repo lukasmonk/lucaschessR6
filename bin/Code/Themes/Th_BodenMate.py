@@ -28,8 +28,12 @@ class BodenMate(CheckTheme.CheckTheme):
         position_before: Position.Position = move.position_before
         position: Position.Position = position_before.copia()
         li_pv = rm.pv.split(" ")
-        for pos, pv in enumerate(li_pv):
+        for _pos, pv in enumerate(li_pv):
             position.play_pv(pv)
+
+        # Conservador: la posición final tras la PV debe ser realmente mate
+        if not position.is_mate():
+            return False
 
         last_pv = li_pv[-1]
         cr_bishop1 = last_pv[2:4]

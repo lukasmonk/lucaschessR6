@@ -12,6 +12,10 @@ from Code.QT import QTUtils
 class BoardEboardController:
     def __init__(self, board):
         self._board = board
+        self._dispatch_stableboard = None
+
+    def set_dispatch_stableboard(self, dispatch_stableboard):
+        self._dispatch_stableboard = dispatch_stableboard
 
     def try_eboard_takeback(self, side):
         board = self._board
@@ -66,6 +70,8 @@ class BoardEboardController:
                 return board.try_eboard_takeback(BLACK)
 
             elif quien == "stableBoard":
+                if self._dispatch_stableboard is not None:
+                    return self._dispatch_stableboard(a1h8)
                 return 1
 
             elif quien in ("stopSetupWTM", "stopSetupBTM"):

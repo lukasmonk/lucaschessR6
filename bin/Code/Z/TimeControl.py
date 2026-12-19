@@ -395,7 +395,30 @@ class TimeControl:
     # -- Serialización ---------------------------------------------------------
 
     def save(self) -> dict:
-        return Util.save_obj_dict(self)
+        dic = Util.save_obj_dict(self)
+
+        # time_init contains a monotonic-clock timestamp. Serializing it unchanged
+        # makes an adjourned clock include the time spent away when restored.
+        # Store a snapshot instead and leave the restored clock stopped.
+        if self.time_init:
+            elapsed = time.monotonic() - self.time_init
+            if self.time_mode == TIMEMODE_DELAY_SIMPLE:
+                elapsed = max(0.0, elapsed - self._delay_remaining)
+            pending = self.pending_time - elapsed
+        elif self.time_paused:
+            pending = self.pending_time - self.time_paused
+        else:
+            pending = self.pending_time
+
+        dic["pending_time"] = max(0.0, pending)
+        dic["time_init"] = None
+        dic["time_paused"] = 0.0
+        dic["time_previous"] = 0.0
+        return dic
 
     def restore(self, dic: dict) -> None:
         Util.restore_obj_dict(self, dic)
+        # Saved clocks are snapshots, never live monotonic timestamps.
+        self.time_init = None
+        self.time_paused = 0.0
+        self.time_previous = 0.0

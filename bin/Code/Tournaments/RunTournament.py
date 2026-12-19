@@ -1,5 +1,4 @@
 import os
-import sys
 
 from PySide6 import QtWidgets
 
@@ -58,11 +57,15 @@ class TournamentWorker(RunWorker.RunWorker):
 
     def _get_match(self):
         self.tgame: Tournament.GameTournament | None = self.get_game_queued.get_game()
-        if self.tgame:
-            self.engine_white, self.engine_black = self.tournament_work.get_engines(self.tgame)
-            self.time_engine_engine = self.tgame.minutos, self.tgame.seconds_per_move
-            self.initial_fen = self.tournament_work.fen_norman()
-
+        while self.tgame:
+            engines = self.tournament_work.get_engines(self.tgame)
+            if engines is not None:
+                self.engine_white, self.engine_black = engines
+                self.time_engine_engine = self.tgame.minutos, self.tgame.seconds_per_move
+                self.initial_fen = self.tournament_work.fen_norman()
+                break
+            # Partida huérfana (sus motores fueron eliminados durante el torneo): descartarla
+            self.tgame = self.get_game_queued.get_game()
         return self.tgame
 
     def add_tags_game(self, game: Game.Game):

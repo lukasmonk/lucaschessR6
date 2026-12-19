@@ -8,8 +8,11 @@ from Code.Z import Util
 
 
 class Adjournments:
-    def __init__(self):
-        self.file = Code.configuration.paths.file_adjournments()
+    def __init__(self, path_file = None):
+        if path_file is None:
+            self.file = Code.configuration.paths.file_adjournments()
+        else:
+            self.file = path_file  # Si queremos que no sea público como con Path2000
 
     def open(self):
         return UtilSQL.DictSQL(self.file)

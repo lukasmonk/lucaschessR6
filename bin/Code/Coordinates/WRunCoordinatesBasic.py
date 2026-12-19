@@ -13,7 +13,8 @@ class WRunCoordinatesBasic(LCDialog.LCDialog):
     square_object: str
     square_next: str
 
-    def __init__(self, owner, db_coordinates, is_white, config):
+    def __init__(self, owner, db_coordinates, is_white, config, minimum_score=None,
+                 time_limit=30, with_continue: bool=True):
 
         LCDialog.LCDialog.__init__(self, owner, _("Coordinates"), Iconos.Blocks(), "runcoordinatesbasic")
 
@@ -24,6 +25,10 @@ class WRunCoordinatesBasic(LCDialog.LCDialog):
         self.current_score = 0
         self.working = False
         self.time_ini = None
+        self.minimum_score = minimum_score
+        self.time_limit = time_limit
+        self.task_result = None
+        self.with_continue = with_continue
 
         conf_board = self.configuration.config_board("RUNCOORDINATESBASIC", self.configuration.size_base())
 
@@ -42,15 +47,14 @@ class WRunCoordinatesBasic(LCDialog.LCDialog):
         font = Controles.FontType(puntos=26, peso=500)
 
         lb_score_k = Controles.LB(self, _("Score")).set_font(font)
-        self.lb_score = Controles.LB(self).set_font(font)
+        self.lb_score = Controles.LB(self, self.score_text(0)).set_font(font)
 
-        li_acciones = (
-            (_("Close"), Iconos.MainMenu(), self.finalize),
-            None,
-            (_("Begin"), Iconos.Empezar(), self.begin),
-            (_("Continue"), Iconos.Pelicula_Seguir(), self.seguir),
-        )
-        self.tb = QTDialogs.LCTB(self, li_acciones)
+        self.tb = QTDialogs.LCTB(self)
+        self.tb.new(_("Close"), Iconos.MainMenu(), self.finalize)
+        self.tb.new(_("Begin"), Iconos.Empezar(), self.begin)
+        if self.with_continue:
+            self.tb.new(_("Continue"), Iconos.Pelicula_Seguir(), self.seguir)
+
         self.show_tb(self.finalize, self.begin)
 
         ly_info = Colocacion.G()
@@ -73,23 +77,37 @@ class WRunCoordinatesBasic(LCDialog.LCDialog):
         self.coordinates = CoordinatesBasic.CoordinatesBasic(self.is_white)
         self.coordinates.new_try()
         self.current_score = 0
-        self.lb_score.set_text("0")
+        self.task_result = None
+        self.lb_score.set_text(self.score_text(0))
         self.working = True
         self.time_ini = time.monotonic()
         QtCore.QTimer.singleShot(1000, self.comprueba_time)
+
+    def score_text(self, score):
+        if self.minimum_score is not None:
+            return f"{score} / {self.minimum_score}"
+        return str(score)
 
     def end_work(self):
         self.working = False
         self.coordinates.new_done(self.current_score)
         self.db_coordinates.save(self.coordinates)
-        QTMessages.message(self, "%s\n\n%s: %d\n" % (_("Ended"), _("Result"), self.coordinates.score))
+        if self.minimum_score is not None:
+            self.task_result = self.coordinates.score >= self.minimum_score
+            result = f"{self.coordinates.score} / {self.minimum_score}"
+        else:
+            result = str(self.coordinates.score)
+        QTMessages.message(self, f"{_('Ended')}\n\n{_('Result')}: {result}\n")
         self.board.pon_textos("", "", 1)
-        self.show_tb(self.finalize, self.seguir)
+        if self.with_continue:
+            self.show_tb(self.finalize, self.seguir)
+        else:
+            self.finalize()
 
     def comprueba_time(self):
         if self.working:
             dif_time = time.monotonic() - self.time_ini
-            if dif_time >= 30.0:
+            if dif_time >= self.time_limit:
                 self.end_work()
             else:
                 tm = 1000 if dif_time > 1.0 else dif_time * 1000
@@ -113,8 +131,11 @@ class WRunCoordinatesBasic(LCDialog.LCDialog):
         if self.working:
             if celda == self.square_object:
                 self.current_score += 1
-                self.lb_score.set_text("%d" % self.current_score)
-                self.go_next()
+                self.lb_score.set_text(self.score_text(self.current_score))
+                if self.minimum_score is not None and self.current_score >= self.minimum_score:
+                    self.end_work()
+                else:
+                    self.go_next()
             else:
                 QTMessages.message_error(self, f"{_('Error')}: {celda} ≠ {self.square_object}")
                 self.end_work()

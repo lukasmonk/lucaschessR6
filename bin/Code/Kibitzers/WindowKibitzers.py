@@ -4,6 +4,7 @@ import Code
 from Code.Base.Constantes import (
     KIB_CANDIDATES,
     KIB_DATABASES,
+    KIB_DB_SUMMARY,
     KIB_GAVIOTA,
     KIB_INDEXES,
     KIB_POLYGLOT,
@@ -292,10 +293,19 @@ class WKibitzers(LCDialog.LCDialog):
         )
         menu.separador()
 
+        submenu = menu.submenu(_("Database opening explorer"), Iconos.Arbol())
+        QTDialogs.menu_db(
+            submenu,
+            Code.configuration,
+            True,
+            indicador_previo="dbs_",
+        )
+        menu.separador()
+
         resp = menu.lanza()
         if resp:
             if isinstance(resp, str):
-                resp = ("database", resp)
+                resp = ("dbsummary", resp[4:]) if resp.startswith("dbs_") else ("database", resp)
 
             orden, extra = resp
 
@@ -312,6 +322,9 @@ class WKibitzers(LCDialog.LCDialog):
                 self.goto(num)
             elif orden == "database":
                 num = self.kibitzers.nuevo_database(extra)
+                self.goto(num)
+            elif orden == "dbsummary":
+                num = self.kibitzers.nuevo_db_summary(extra)
                 self.goto(num)
             elif orden in "installbook":
                 self.polyglot_install()
@@ -491,23 +504,23 @@ class WKibitzers(LCDialog.LCDialog):
         tipo = me.tipo
         self.liKibActual.append((_("Name"), me.name, "name"))
 
-        if tipo not in (KIB_POLYGLOT, KIB_GAVIOTA, KIB_INDEXES, KIB_DATABASES):
+        if tipo not in (KIB_POLYGLOT, KIB_GAVIOTA, KIB_INDEXES, KIB_DATABASES, KIB_DB_SUMMARY):
             self.liKibActual.append((_("Type"), me.ctipo(), "tipo"))
             self.liKibActual.append((_("Priority"), me.cpriority(), "prioridad"))
 
         self.liKibActual.append((_("Visible in menu"), str(me.visible), "visible"))
         self.liKibActual.append((_("Point of view"), me.cpointofview(), "pointofview"))
 
-        if tipo not in (KIB_POLYGLOT, KIB_GAVIOTA, KIB_INDEXES, KIB_DATABASES):
+        if tipo not in (KIB_POLYGLOT, KIB_GAVIOTA, KIB_INDEXES, KIB_DATABASES, KIB_DB_SUMMARY):
             self.liKibActual.append((_("Engine"), me.name, None))
 
-        if tipo not in (KIB_POLYGLOT, KIB_DATABASES):
+        if tipo not in (KIB_POLYGLOT, KIB_DATABASES, KIB_DB_SUMMARY):
             self.liKibActual.append((_("Author"), me.autor, None))
 
         if tipo not in (KIB_GAVIOTA, KIB_INDEXES):
             self.liKibActual.append((_("File"), me.path_exe, None))
 
-        if tipo not in (KIB_POLYGLOT, KIB_GAVIOTA, KIB_INDEXES, KIB_DATABASES):
+        if tipo not in (KIB_POLYGLOT, KIB_GAVIOTA, KIB_INDEXES, KIB_DATABASES, KIB_DB_SUMMARY):
             self.liKibActual.append((_("Information"), me.id_info, "info"))
             self.liKibActual.append((_("Fixed time in seconds"), me.max_time, "max_time"))
             self.liKibActual.append((_("Fixed depth"), me.max_depth, "max_depth"))

@@ -1,10 +1,36 @@
 from __future__ import annotations
 
+import gc
 import os
-import time
 import sqlite3
+import threading
+import time
 
 from PySide6.QtCore import QMutex, QMutexLocker, QThread, Signal
+
+# Un gc que arranca en este hilo destruiría los objetos de PySide (widgets, layouts,
+# diálogos) fuera del hilo de la interfaz y la aplicación moriría con un segfault,
+# así que mientras este hilo ejecuta Python se mantiene desactivada la recolección
+# automática y se vuelve a activar en este mismo hilo al terminar (el gc pendiente
+# lo hará después el hilo principal, que es donde debe ejecutarse).
+_gc_lock = threading.Lock()
+_gc_depth = 0
+
+
+def _gc_disable() -> None:
+    global _gc_depth
+    with _gc_lock:
+        _gc_depth += 1
+        if _gc_depth == 1:
+            gc.disable()
+
+
+def _gc_enable() -> None:
+    global _gc_depth
+    with _gc_lock:
+        _gc_depth -= 1
+        if _gc_depth == 0:
+            gc.enable()
 
 
 class RowidReader(QThread):
@@ -184,6 +210,7 @@ class RowidReader(QThread):
         cursor = None
         completed = False
 
+        _gc_disable()
         try:
             conexion = sqlite3.connect(self.path_file, timeout=self.connect_timeout)
             self._apply_pragmas(conexion)
@@ -232,21 +259,24 @@ class RowidReader(QThread):
         except Exception as e:  # noqa: BLE001
             self.error_occurred.emit(f"Unexpected error: {e!s}")
         finally:
-            if conexion is not None:
-                try:
-                    conexion.set_progress_handler(None, 0)
-                except Exception:  # noqa: BLE001
-                    pass
-            if cursor is not None:
-                try:
-                    cursor.close()
-                except Exception:  # noqa: BLE001
-                    pass
-            if conexion is not None:
-                try:
-                    conexion.close()
-                except Exception:  # noqa: BLE001
-                    pass
+            try:
+                if conexion is not None:
+                    try:
+                        conexion.set_progress_handler(None, 0)
+                    except Exception:  # noqa: BLE001
+                        pass
+                if cursor is not None:
+                    try:
+                        cursor.close()
+                    except Exception:  # noqa: BLE001
+                        pass
+                if conexion is not None:
+                    try:
+                        conexion.close()
+                    except Exception:  # noqa: BLE001
+                        pass
 
-            self._completed = completed
-            self.finished_reading.emit(completed)
+                self._completed = completed
+                self.finished_reading.emit(completed)
+            finally:
+                _gc_enable()

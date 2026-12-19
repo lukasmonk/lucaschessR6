@@ -38,6 +38,7 @@ from Code.QT import (
     LCDialog,
     QTDialogs,
     QTMessages,
+    QTProgressBars,
     QTUtils,
     ScreenUtils,
     SelectFiles,
@@ -342,7 +343,7 @@ class WLines(LCDialog.LCDialog):
             )
 
         mensaje = f"{_('Move')}  %d/{len(stfen)!s}"
-        tmp_bp = QTMessages.ProgressBarSimple(self, _("Mass analysis"), "", len(stfen))
+        tmp_bp = QTProgressBars.ProgressBarSimple(self, _("Mass analysis"), "", len(stfen))
         tmp_bp.setFixedWidth(450)
         tmp_bp.mostrar()
 
@@ -1440,7 +1441,7 @@ class WLines(LCDialog.LCDialog):
 
             um.final()
 
-            tmp_bp = QTMessages.ProgressBarSimple(self, _("Remove worst lines"), "", len(dic), width=460)
+            tmp_bp = QTProgressBars.ProgressBarSimple(self, _("Remove worst lines"), "", len(dic), width=460)
             tmp_bp.mostrar()
 
             for n, fen in enumerate(dic, 1):

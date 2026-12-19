@@ -17,13 +17,15 @@ from Code.GM import ManagerGM, WindowGM
 from Code.Leitner import WLeitner
 from Code.Mate15 import WMate15
 from Code.Memory import WindowMemoria
+from Code.PathTo2000 import Flow
 from Code.QT import Iconos, QTMessages
 from Code.Resistance import ManagerResistance, Resistance, WindowResistance
 from Code.Tactics import ManagerTactics, Tactics, WindowTactics
 from Code.TrainPositions import TrainPositions
 from Code.TurnOnLights import ManagerTurnOnLights, TurnOnLights, WindowTurnOnLights
 from Code.UnscrambleMoves import WindowUnscrambleMoves
-from Code.ZQT import WindowDailyTest, WindowHorses, WindowPotencia, WindowPuente, WindowVisualiza
+from Code.ZQT import WindowDailyTest, WindowHorses, WindowPuente, WindowVisualiza
+from Code.CalculatingPower import WCalculatingPower
 
 
 class TrainMenuRun:
@@ -98,6 +100,9 @@ class TrainMenuRun:
         elif resp == "unscramble_moves":
             WindowUnscrambleMoves.start_training(self.parent)
 
+        elif resp == "unscramble_moves_game":
+            WindowUnscrambleMoves.start_training(self.parent, "game")
+
         elif resp.startswith("map_"):
             nada, mapa = resp.split("_")
             self.procesador.training_map(mapa)
@@ -107,6 +112,9 @@ class TrainMenuRun:
 
         elif resp == "everest":
             self.everest()
+
+        elif resp == "path_to_2000":
+            self.path_to_2000()
 
         elif resp.startswith("tol_"):
             self.turn_on_lights(resp[4:])
@@ -190,7 +198,7 @@ class TrainMenuRun:
         WindowDailyTest.daily_test(self.procesador)
 
     def potencia(self):
-        WindowPotencia.windowPotencia(self.procesador)
+        WCalculatingPower.launch_calculating_power(self.procesador)
 
     def visualiza(self):
         WindowVisualiza.window_visualiza(self.procesador)
@@ -224,6 +232,9 @@ class TrainMenuRun:
     def everest(self):
         WindowEverest.everest(self.procesador)
 
+    def path_to_2000(self):
+        Flow.launch_path_to_2000(self.parent)
+
     def turn_on_lights(self, name):
         one_line = False
         if name.startswith("uned_easy"):
@@ -256,7 +267,7 @@ class TrainMenuRun:
         else:
             return
 
-        resp = WindowTurnOnLights.window_turn_on_ligths(
+        resp = WindowTurnOnLights.window_turn_on_lights(
             self.procesador, name, title, icono, folder, li_tam_blocks, one_line
         )
         if resp:

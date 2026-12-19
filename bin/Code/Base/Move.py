@@ -231,7 +231,7 @@ class Move:
     def base_pgn_with_number(self):
         number = self.position_before.num_moves
         points = "." if self.is_white() else "..."
-        return f"{number}{points}{self.base_pgn()}"
+        return f"{number}{points} {self.pgn_translated()}"
 
     def add_nag(self, nag):
         """
@@ -263,6 +263,9 @@ class Move:
 
     def del_nags(self):
         self.li_nags = []
+
+    def has_nags(self) -> bool:
+        return bool(len(self.li_nags))
 
     def del_variations(self):
         self.variations.clear()

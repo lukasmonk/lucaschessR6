@@ -29,8 +29,6 @@ class WBDatabase(LCDialog.LCDialog):
         self.procesador = procesador
         self.configuration = Code.configuration
 
-        self.reiniciar = False  # lo usamos para cambiar de database
-
         self.db_games = DBgames.DBgames(file_database)
 
         self.game = None
@@ -199,14 +197,14 @@ class WBDatabase(LCDialog.LCDialog):
     def reinit(self):
         self.salvar()
         self.db_games.close()
-        self.reiniciar = True
-        self.accept()
+        self.close()
+        self.procesador.reinit_database()
 
     def reinit_sinsalvar(self, must_close=True):
         if must_close:
             self.db_games.close()
-        self.reiniciar = True
-        self.accept()
+        self.close()
+        self.procesador.reinit_database()
 
     def dropEvent(self, event):
         mime_data = event.mimeData()

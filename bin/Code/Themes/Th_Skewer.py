@@ -56,6 +56,14 @@ class Skewer(CheckTheme.CheckTheme):
         if li_pv[2] != move.to_sq + sq_detras:
             return False
 
+        # Conservador (skewer clásico): la pieza que huye por delante debe valer
+        # al menos lo mismo que la que queda detrás; si vale menos, lo que se
+        # aprovecha es una captura al descubierta corriente, no un skewer.
+        pz_delantera = line_attacked_sq_pz[0][1]
+        pz_detras = line_attacked_sq_pz[1][1]
+        if self.pz_value(pz_delantera) < self.pz_value(pz_detras):
+            return False
+
         # Que haya una diferencia positiva de material
         if self.dif_material(move.position_before, rm.pv) <= 0:
             return False

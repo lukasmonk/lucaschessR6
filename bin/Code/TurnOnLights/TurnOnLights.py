@@ -14,7 +14,7 @@ QUALIFICATIONS = (
     ("Candidate Master", "3", 3.1, 1.6),
     ("Amateur", "2", 4.2, 2.0),
     ("Beginner", "1", 5.5, 3.0),
-    ("Future beginner", "0", 99.0, 99.0),
+    ("Rookie", "0", 99.0, 99.0),
 )
 
 
@@ -31,6 +31,11 @@ def qualification(seconds, think_mode):
                     txt, ico = xtxt, xico
                     break
     return _F(txt), ico
+
+
+def _block_sizes_for_positions(num_positions):
+    block_size = num_positions // 6
+    return [block_size, 2 * block_size, 3 * block_size, num_positions]
 
 
 class TolBlock:
@@ -166,7 +171,8 @@ class TolLevel:
         theme_blocks = []
         li = range(len(theme.lines))
         while li:
-            li1 = random.sample(li, self.lines_per_block)
+            block_size = min(self.lines_per_block, len(li))
+            li1 = random.sample(li, block_size)
             li = [x for x in li if x not in li1]
             tol_block = TolBlock()
             for i in li1:
@@ -195,6 +201,12 @@ class TolLevel:
 
     def get_theme_block(self, num_theme, num_block):
         return self.themes_blocks[num_theme][num_block]
+
+
+class TolThemeFromLines:
+    def __init__(self, name, lines):
+        self.name = name
+        self.lines = lines
 
 
 class TolTheme:
@@ -341,8 +353,7 @@ class TurnOnLightsOneLine(TurnOnLights):
 
     def set_num_pos(self, num_pos):
         self.num_pos = num_pos
-        k = num_pos // 6
-        self.li_tam_blocks = [k, 2 * k, 3 * k, num_pos]
+        self.li_tam_blocks = _block_sizes_for_positions(num_pos)
 
     def recupera(self):
         filepath = Util.opj(Code.configuration.paths.folder_results(), f"{self.name}.tol")
@@ -389,6 +400,38 @@ class TurnOnLightsOneLine(TurnOnLights):
         self.last_date = self.hoy()
         self.work_level = 0
         write_tol(self)
+
+
+def create_task_turn_on_lights(name, title, tactics):
+    lines = []
+    for record_id, fen, game_save, event in tactics:
+        game = Game.Game()
+        game.restore(game_save)
+        line = TolLine()
+        line.fen = fen
+        line.label = event
+        line.pv = game.pv()
+        line.limoves = line.pv.split(" ")
+        line.num_moves = len(line.limoves)
+        line.num_moves = int(len(line.limoves) / 2)
+        if len(line.limoves) % 2 == 1:
+            line.num_moves += 1
+        lines.append(line)
+
+    if len(lines) not in (12, 18, 24):
+        raise ValueError("Turn on the lights task requires 12, 18 or 24 tactics")
+
+    tol = TurnOnLights(name, title, None, _block_sizes_for_positions(len(lines)))
+    tol.calculation_mode = True
+    theme = TolThemeFromLines(title, lines)
+    tol.themes = [theme]
+    tol.levels = []
+    for work_level, lines_per_block in enumerate(tol.li_tam_blocks):
+        level = TolLevel(lines_per_block, work_level)
+        level.set_theme_blocks(theme)
+        tol.levels.append(level)
+    tol.work_level = 0
+    return tol
 
 
 def read_tol(name, title, folder, li_tam_blocks):

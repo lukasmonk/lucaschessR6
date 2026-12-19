@@ -42,7 +42,16 @@ class ManagerTurnOnLights(Manager.Manager):
     penaltyError: float
     penaltyHelp: float
 
-    def start(self, num_theme, num_block, tol):
+    def start(
+            self,
+            num_theme,
+            num_block,
+            tol,
+            on_result=None,
+            on_close=None,
+            maximum_errors=None,
+            maximum_hints=None,
+    ):
 
         if hasattr(self, "reiniciando"):
             if self.reiniciando:
@@ -52,6 +61,11 @@ class ManagerTurnOnLights(Manager.Manager):
         self.num_theme = num_theme
         self.num_block = num_block
         self.tol = tol
+        self.on_result = on_result
+        self.on_close = on_close
+        self.maximum_errors = maximum_errors
+        self.maximum_hints = maximum_hints
+        self.task_result = None
         self.block = self.tol.get_block(self.num_theme, self.num_block)
         self.block.shuffle()
 
@@ -179,7 +193,15 @@ class ManagerTurnOnLights(Manager.Manager):
             self.total_time_used = 0.0
             TurnOnLights.write_tol(self.tol)
         self.main_window.active_information_pgn(False)
-        self.start(self.num_theme, self.num_block, self.tol)
+        self.start(
+            self.num_theme,
+            self.num_block,
+            self.tol,
+            on_result=self.on_result,
+            on_close=self.on_close,
+            maximum_errors=self.maximum_errors,
+            maximum_hints=self.maximum_hints,
+        )
 
     def play_next_move(self):
         if self.state == ST_ENDGAME:
@@ -235,7 +257,7 @@ class ManagerTurnOnLights(Manager.Manager):
 
             num_moves = self.block.num_movements()
             ta = self.total_time_used + self.errores * self.penaltyError + self.hints * self.penaltyHelp
-            tm = ta / num_moves
+            tm: float = ta / num_moves
             self.block.new_result(tm, self.total_time_used, self.errores, self.hints)
             TurnOnLights.write_tol(self.tol)
             cat_block, ico = TurnOnLights.qualification(tm, self.calculation_mode)
@@ -280,25 +302,29 @@ class ManagerTurnOnLights(Manager.Manager):
                 else ""
             )
             mens = (
-                "<hr><center><big>"
-                + _("You have finished this block of positions")
-                + "<hr><table>"
-                + f'<tr><td align=right> {_("Time used")} </td><td> {self.total_time_used:0.2f}"</td></tr>'
-                + c_errores
-                + c_ayudas
-                + f'<tr><td align=right> {_("Time assigned")}: </td><td> {ta:0.2f}" {txt_more_time}</td></tr>'
-                + "<tr><td align=right> %s: </td><td> %d</td></tr>" % (_("Total moves"), num_moves)
-                + f'<tr><td align=right> {_("Average time")}: </td><td> {tm:0.2f}"</td></tr>'
-                + f"<tr><td align=right> {_('Block qualification')}: </td><td> {cat_block}</td></tr>"
-                + "<tr><td align=right> %s: </td><td> %s %s</td></tr>"
-                % (_("Level qualification"), cat_level, txt_more_cat)
-                + "<tr><td align=right> %s: </td><td> %s %s</td></tr>"
-                % (_("Global qualification"), cat_global, txt_more_global)
-                + "</table></center></big><hr>"
-                + txt_more_line
+                f"<hr><center><big>{_('You have finished this block of positions')}</big><hr><table>"
+                f'<tr><td align=right> {_("Time used")} </td><td> {self.total_time_used:0.2f}"</td></tr>'
+                f"{c_errores}"
+                f"{c_ayudas}"
+                f'<tr><td align=right> {_("Time assigned")}: </td><td> {ta:0.2f}" {txt_more_time}</td></tr>'
+                f'<tr><td align=right> {_("Total moves")}: </td><td> {num_moves}</td></tr>'
+                f'<tr><td align=right> {_("Average time")}: </td><td> {tm:0.2f}"</td></tr>'
+                f"<tr><td align=right> {_('Block qualification')}: </td><td> {cat_block}</td></tr>"
+                f"<tr><td align=right> {_('Level qualification')}: </td><td> {cat_level} {txt_more_cat}</td></tr>"
+                f"<tr><td align=right> {_('Global qualification')}: </td><td> {cat_global} {txt_more_global}</td></tr>"
+                f"</table></center><hr>"
+                f"{txt_more_line}"
             )
             self.pon_rotulos(None)
             QTMessages.message_bold(self.main_window, mens, _("Result"))
+            success = (
+                (self.maximum_errors is None or self.errores <= self.maximum_errors)
+                and (self.maximum_hints is None or self.hints <= self.maximum_hints)
+            )
+            self.task_result = success
+            if self.on_result is not None:
+                self.on_result(success)
+                self.on_result = None
             self.total_time_used = 0
 
         else:
@@ -369,6 +395,12 @@ class ManagerTurnOnLights(Manager.Manager):
 
     def end_game(self):
         self.procesador.start()
+        if self.task_result is None and self.on_result is not None:
+            self.on_result(None)
+            self.on_result = None
+        if self.on_close is not None:
+            self.on_close()
+            return
         self.procesador.show_turn_on_ligths(self.tol.name)
 
     def final_x(self):

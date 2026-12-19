@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- Fondo cuadrado -->
+  <rect x="8" y="8" width="240" height="240" rx="16" fill="#f7f4ef" stroke="#2c3e50" stroke-width="6" />
+
+  <!-- Marco interior sutil -->
+  <rect x="20" y="20" width="216" height="216" rx="8" fill="none" stroke="#c8b89d" stroke-width="2" stroke-dasharray="6 4" />
+
+  <!-- Hoja / Planilla de anotación PGN -->
+  <g transform="translate(52, 42)">
+    <!-- Sombra sutil de la hoja -->
+    <rect x="4" y="4" width="136" height="168" rx="6" fill="#d8ccb8" />
+    <!-- Hoja principal -->
+    <rect x="0" y="0" width="136" height="168" rx="6" fill="#ffffff" stroke="#2c3e50" stroke-width="3" />
+
+    <!-- Cabecera de la planilla (etiqueta PGN) -->
+    <path d="M 0 6 A 6 6 0 0 1 6 0 L 130 0 A 6 6 0 0 1 136 6 L 136 28 L 0 28 Z" fill="#2c3e50" />
+    <text x="68" y="19" fill="#f7f4ef" font-family="monospace, sans-serif" font-weight="700" font-size="14" text-anchor="middle" letter-spacing="2">PGN</text>
+
+    <!-- Líneas de renglón y columna divisoria -->
+    <g stroke="#e0d6c5" stroke-width="1.5">
+      <line x1="12" y1="56" x2="124" y2="56" />
+      <line x1="12" y1="84" x2="124" y2="84" />
+      <line x1="12" y1="112" x2="124" y2="112" />
+      <line x1="12" y1="140" x2="124" y2="140" />
+      <line x1="78" y1="34" x2="78" y2="156" stroke-dasharray="3 3" />
+    </g>
+
+    <!-- Movimientos anotados en notación algebraica -->
+    <g font-family="monospace, sans-serif" font-weight="700" font-size="13" fill="#2c3e50">
+      <!-- Jugada 1 -->
+      <text x="14" y="50" fill="#8c7a6b">1.</text>
+      <text x="34" y="50">e4</text>
+      <text x="86" y="50">e5</text>
+
+      <!-- Jugada 2 -->
+      <text x="14" y="78" fill="#8c7a6b">2.</text>
+      <text x="34" y="78">Nf3</text>
+      <text x="86" y="78">Nc6</text>
+
+      <!-- Jugada 3 (en curso / destacada) -->
+      <text x="14" y="106" fill="#8c7a6b">3.</text>
+      <text x="34" y="106" fill="#c0392b">Bb5</text>
+      <!-- Guion bajo de entrada activa -->
+      <line x1="86" y1="107" x2="112" y2="107" stroke="#c0392b" stroke-width="2.5" stroke-linecap="round" />
+    </g>
+  </g>
+
+  <!-- Pluma / Bolígrafo inclinado escribiendo -->
+  <g transform="translate(174, 146) rotate(38)">
+    <!-- Cuerpo del bolígrafo -->
+    <rect x="-7" y="-58" width="14" height="54" rx="2" fill="#2c3e50" stroke="#f7f4ef" stroke-width="1.5" />
+    <!-- Detalle metálico / anillo -->
+    <rect x="-7" y="-46" width="14" height="5" fill="#c8b89d" />
+    <!-- Clip lateral -->
+    <path d="M 7 -44 L 11 -44 L 11 -16" fill="none" stroke="#c8b89d" stroke-width="2" stroke-linecap="round" />
+    <!-- Punta cónica -->
+    <polygon points="-7,-4 7,-4 0,14" fill="#c0392b" />
+    <!-- Trazo fino de la punta -->
+    <circle cx="0" cy="14" r="1.5" fill="#2c3e50" />
+  </g>
+</svg>

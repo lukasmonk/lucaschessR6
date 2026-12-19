@@ -8,11 +8,11 @@ import Code
 from Code.Base import Position
 from Code.Base.Constantes import INFINITE_FLOAT
 from Code.Board import Board2
+from Code.CalculatingPower import CalculatingPower
 from Code.QT import Colocacion, Columnas, Controles, Grid, Iconos, LCDialog, QTMessages, ScreenUtils
 from Code.SQL import Base
 from Code.Translations import TrListas
 from Code.Z import Util
-from Code.ZQT import WindowPotencia
 
 
 class PuenteHistorico:
@@ -365,7 +365,7 @@ class WPuenteBase(LCDialog.LCDialog):
         self.ghistorico.refresh()
 
     def dame_otro(self):
-        game, dic_pgn, info, from_move, linea = WindowPotencia.lee_linea_mfn()
+        game, dic_pgn, info, from_move, linea = CalculatingPower.lee_linea_mfn()
         # Tenemos 10 num_moves validas from_sq jugada inicial
         to_move = min(len(game) - 1, from_move + 10) - self.nivel
         if to_move < from_move:

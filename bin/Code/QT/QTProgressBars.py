@@ -192,7 +192,8 @@ class ProgressBarWithTime(QtWidgets.QDialog):
             xmessage = QTMessages.time_message(previsto)
 
             lb_pt = _("Pending time")
-            self.lb_time.set_text(f"{lb_pt}: {xmessage}")
+            if not self._is_canceled:
+                self.lb_time.set_text(f"{lb_pt}: {xmessage}")
 
     def is_canceled(self):
         QTUtils.refresh_gui()
@@ -207,7 +208,7 @@ class ProgressBarWithTime(QtWidgets.QDialog):
 
 
 class ProgressBarSimple(QtWidgets.QProgressDialog):
-    # ~ bp = QTMessages.ProgressBarSimple( self, "me", 5 ).mostrar()
+    # ~ bp = QTProgressBars.ProgressBarSimple( self, "me", 5 ).mostrar()
     # ~ n = 0
     # ~ for n in range(5):
     # ~ prlk( n )
@@ -234,6 +235,12 @@ class ProgressBarSimple(QtWidgets.QProgressDialog):
         self.setAutoReset(False)
         if width:
             self.setFixedWidth(width)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        self.cerrar()
 
     def mostrar(self):
         if self.owner:
@@ -271,3 +278,4 @@ class ProgressBarSimple(QtWidgets.QProgressDialog):
 
     def inc(self):
         self.pon(self.actual + 1)
+

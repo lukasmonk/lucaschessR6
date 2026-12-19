@@ -10,6 +10,7 @@ from Code.Base.Constantes import (
     KIB_BESTMOVE_ONELINE,
     KIB_CANDIDATES,
     KIB_DATABASES,
+    KIB_DB_SUMMARY,
     KIB_GAVIOTA,
     KIB_INDEXES,
     KIB_POLYGLOT,
@@ -43,6 +44,7 @@ class Tipos:
             (KIB_POLYGLOT, _("Polyglot book"), Iconos.pmBook().scaledToWidth(16)),
             (KIB_GAVIOTA, _("Gaviota Tablebases"), Iconos.pmFinales().scaledToWidth(16)),
             (KIB_DATABASES, _("Databases"), Iconos.pmDatabase().scaledToWidth(16)),
+            (KIB_DB_SUMMARY, _("Database opening explorer"), Iconos.pmEstadisticas().scaledToWidth(16)),
         )
 
     def combo(self):
@@ -52,7 +54,7 @@ class Tipos:
         return [
             (label, key)
             for key, label, pm in self.li_tipos
-            if key not in (KIB_INDEXES, KIB_GAVIOTA, KIB_POLYGLOT, KIB_DATABASES)
+            if key not in (KIB_INDEXES, KIB_GAVIOTA, KIB_POLYGLOT, KIB_DATABASES, KIB_DB_SUMMARY)
         ]
 
     def texto(self, tipo):
@@ -115,7 +117,7 @@ class Kibitzer(Engines.Engine):
         return None
 
     def read_uci_options(self):
-        if self.tipo in (KIB_GAVIOTA, KIB_POLYGLOT):
+        if self.tipo in (KIB_GAVIOTA, KIB_POLYGLOT, KIB_DB_SUMMARY):
             return
         Engines.Engine.read_uci_options(self)
 
@@ -249,6 +251,18 @@ class Kibitzers:
         self.save()
         return len(self.lista) - 1
 
+    def nuevo_db_summary(self, path_database):
+        kib = Kibitzer()
+        kib.pon_huella(self.lista)
+        kib.name = f'{_("Database opening explorer")}: {os.path.basename(path_database)[:-5]}'
+        kib.path_exe = path_database
+        kib.key = kib.name
+        kib.tipo = KIB_DB_SUMMARY
+        kib.autor = ""
+        self.lista.append(kib)
+        self.save()
+        return len(self.lista) - 1
+
     def __len__(self):
         return len(self.lista)
 
@@ -277,6 +291,7 @@ class Kibitzers:
                 KIB_THREATS,
                 KIB_STOCKFISH,
                 KIB_DATABASES,
+                KIB_DB_SUMMARY,
             ) and not os.path.isfile(kib.path_exe):
                 continue
             li.append((kib.huella, kib.name, d_ico[kib.tipo]))

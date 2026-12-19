@@ -15,9 +15,9 @@ global_dic_engines_internal = None
 class ConfigEngines:
 
     def __init__(self, configuration):
-        self._dic_engines_internal: dict | None = None
-        self._dic_engines_external: dict | None = None
-        self._dic_engines: dict | None = None
+        self._dic_engines_internal: dict = {}
+        self._dic_engines_external: dict = {}
+        self._dic_engines: dict = {}
         self.configuration = configuration
         self.reset()
 

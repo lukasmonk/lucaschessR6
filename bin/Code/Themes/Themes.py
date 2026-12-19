@@ -1,15 +1,11 @@
 import colorsys
 import zlib
 
-import FasterCode
 from PySide6.QtCore import QByteArray, QSize
 from PySide6.QtGui import QColor, QPainter, QPixmap
 from PySide6.QtSvg import QSvgRenderer
 
 import Code
-from Code.Base import Move
-from Code.Base.Constantes import PZ_VALUES
-from Code.Engines import EngineResponse
 
 
 class Themes:
@@ -318,63 +314,3 @@ class Themes:
         for theme in move.li_themes:
             output.append(self.name(theme))
         return output
-
-
-class CheckTheme:
-    theme: str = ""
-    is_mate: bool = False
-
-    def check_move(self, move: Move.Move):
-        if self.is_theme(move):
-            move.add_theme(self.theme)
-            return self.theme
-
-    def is_theme(self, move: Move.Move) -> bool:
-        pass
-
-    @staticmethod
-    def is_best_move(
-        mrm: EngineResponse.MultiEngineResponse,
-        rm: EngineResponse.EngineResponse,
-        pos_rm: int,
-    ) -> bool:
-        if pos_rm:
-            rm_best = mrm.best_rm_ordered()
-            if rm_best.centipawns_abs() > rm.centipawns_abs():
-                return False
-        return True
-
-    @staticmethod
-    def is_lost(rm: EngineResponse.EngineResponse) -> bool:
-        if rm.centipawns_abs() < -100:
-            return True
-        return False
-
-    @staticmethod
-    def pz_value(pz) -> int:
-        return PZ_VALUES[pz.upper()]
-
-    @staticmethod
-    def cr_col_row(cr) -> tuple:
-        pos = FasterCode.a1_pos(cr)
-        row, col = FasterCode.pos_rc(pos)
-        return col, row
-
-    @staticmethod
-    def col_row_cr(col, row) -> str:
-        return FasterCode.pos_a1(FasterCode.rc_pos(row, col))
-
-    @staticmethod
-    def squares_round(cr) -> list:
-        pos = FasterCode.a1_pos(cr)
-        row, col = FasterCode.pos_rc(pos)
-        li = []
-        for dr in [-1, 0, 1]:
-            for dc in [-1, 0, 1]:
-                if dr == 0 and dc == 0:
-                    continue
-                xrow = row + dr
-                xcol = col + dc
-                if 0 <= xrow < 8 and 0 <= xcol < 8:
-                    li.append(FasterCode.pos_a1(FasterCode.rc_pos(xrow, xcol)))
-        return li

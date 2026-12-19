@@ -572,6 +572,15 @@ class ManagerSwiss(Manager.Manager):
         if not move:
             return False
 
+        if self.timed and self.tc_player.time_is_consumed():
+            # La bandera cayó antes de completar la jugada: se juzga ya, no cuando el motor responda
+            is_white = self.game.last_position.is_white
+            self.game.set_termination(TERMINATION_WIN_ON_TIME, RESULT_WIN_BLACK if is_white else RESULT_WIN_WHITE)
+            self.state = ST_ENDGAME  # necesario que esté antes de stop_clock para no entrar en bucle
+            self.stop_clock(True)
+            self.show_result()
+            return False
+
         time_s = self.stop_clock(True)
         move.set_time_ms(time_s * 1000)
         move.set_clock_ms(self.tc_player.pending_time * 1000)

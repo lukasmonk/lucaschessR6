@@ -14,6 +14,7 @@ from Code.Base.Constantes import (
     MIDDLEGAME,
     NOTATION_ALGEBRAIC,
     NOTATION_LONGALGEBRAIC,
+    NOTATION_DESCRIPTIVE_ENGLISH,
     OPENING,
     PZ_VALUES,
     WHITE,
@@ -382,13 +383,62 @@ class Position:
     def pgn(self, from_sq, to_sq, promotion=""):
         self.set_lce()
         promotion = promotion or ""
-        if Code.configuration.x_notation_style == NOTATION_ALGEBRAIC:
+        notation_style = Code.configuration.x_notation_style
+        if notation_style == NOTATION_ALGEBRAIC:
             return FasterCode.get_pgn(from_sq, to_sq, promotion)
 
-        if Code.configuration.x_notation_style == NOTATION_LONGALGEBRAIC:
+        if notation_style == NOTATION_LONGALGEBRAIC:
             return FasterCode.get_pgn_longalgebraic(from_sq, to_sq, promotion)
 
-        return FasterCode.get_pgn_descriptive(self.is_white, from_sq, to_sq, promotion)
+        notation = FasterCode.get_pgn_descriptive(self.is_white, from_sq, to_sq, promotion)
+        if notation_style == NOTATION_DESCRIPTIVE_ENGLISH:
+            return notation
+
+        if notation.startswith("O"):
+            return notation
+
+        notation, suffix = self._split_notation_suffix(notation)
+        notation = self._transform_descriptive_target(notation)
+        return f"{notation}{suffix}"
+
+    @staticmethod
+    def _split_notation_suffix(notation: str) -> tuple[str, str]:
+        # Si hay coronación ('='), capturamos desde '=' hasta el final (incluyendo '+' o '#' si van después)
+        for sep in ("=", "+"):
+            pos = notation.find(sep)
+            if pos != -1:
+                return notation[:pos], notation[pos:]
+        return notation, ""
+
+    @staticmethod
+    def _transform_descriptive_target(notation: str) -> str:
+        for sep, include_sep in (("-", False), ("x", True)):
+            pos = notation.find(sep)
+            if pos != -1:
+                prefix = notation[: pos + 1] if include_sep else notation[:pos]
+                reversed_target = notation[pos + 1:][::-1]
+                return f"{prefix}{reversed_target}"
+        return notation
+        # if "=" in notation:
+        #     pos = notation.find("=")
+        #     suffix = notation[pos:]
+        #     notation = notation[:pos]
+        # elif "+" in notation:
+        #     pos = notation.find("+")
+        #     suffix = notation[pos:]
+        #     notation = notation[:pos]
+        # else:
+        #     suffix = ""
+        # if "-" in notation:
+        #     pos = notation.find("-")
+        #     n2 = notation[pos+1:][::-1]
+        #     notation = f"{notation[:pos]}{n2}"
+        # if "x" in notation:
+        #     pos = notation.find("x")
+        #     n2 = notation[pos+1:][::-1]
+        #     notation = f"{notation[:pos+1]}{n2}"
+        #
+        # return notation + suffix
 
     def get_fenm2(self):
         self.set_lce()

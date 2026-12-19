@@ -24,14 +24,19 @@ dic_lines = {
 class CheckTheme:
     theme: str = ""
     is_mate: bool = False
+    uses_prev_move: bool = False
 
-    def check_move(self, move: Move.Move):
-        if self.is_theme(move):
+    def check_move(self, move: Move.Move, prev_move: Move.Move | None = None):
+        if self.uses_prev_move:
+            matched = self.is_theme(move, prev_move)
+        else:
+            matched = self.is_theme(move)
+        if matched:
             move.add_theme(self.theme)
             return self.theme
         return None
 
-    def is_theme(self, move: Move.Move) -> bool:
+    def is_theme(self, move: Move.Move, prev_move: Move.Move | None = None) -> bool:
         pass
 
     @staticmethod
@@ -106,7 +111,9 @@ class CheckTheme:
         return dic_lines[pz_upper][pos]
 
     def squares_controlled_by_piece(self, position: Position.Position, square: str, is_attacked: bool) -> list:
-        pz: str = position.get_pz(square)
+        pz: str|None = position.get_pz(square)
+        if pz is None:
+            return []
         is_white: bool = pz.isupper()
 
         posible_lines = self.lines_pz(pz, square)
@@ -173,7 +180,8 @@ class CheckTheme:
                     a1 = FasterCode.pos_a1(pos)
                     return a1, position.get_pz(a1)
 
-                return [pos_with_pz(pos) for pos in line]
+                line_to_king = line[: line.index(pos_other_king) + 1]
+                return [pos_with_pz(pos) for pos in line_to_king]
 
         return []
 
@@ -198,7 +206,7 @@ class CheckTheme:
     def line_attacked_sq_pz(self, position: Position.Position, square: str, square_other: str) -> list:
         # linea de ataque que pasa por dos casillas
         for line in self.all_lines_attacked_sq_pz(position, square):
-            for sq, pz in line:
+            for sq, _pz in line:
                 if sq == square_other:
                     return line
 

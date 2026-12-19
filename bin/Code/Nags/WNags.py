@@ -39,7 +39,7 @@ class WNags(LCDialog.LCDialog):
         o_columns.nueva("TITLE", "", 240)
 
         self.o_columnas = o_columns
-        self.grid = Grid.Grid(self, o_columns, is_editable=True, header_heigh=4)
+        self.grid = Grid.Grid(self, o_columns, is_editable=True, header_heigh=6)
         self.register_grid(self.grid)
 
         layout = Colocacion.V().control(tb).control(self.grid).margen(3)

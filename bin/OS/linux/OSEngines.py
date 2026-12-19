@@ -9,6 +9,7 @@ from Code.Z import Util
 
 
 def get_glibc() -> str:
+    # return "2.38"
     val = os.confstr("CS_GNU_LIBC_VERSION")
     return val.replace("glibc ", "").strip()
 
@@ -318,6 +319,8 @@ def read_engines(folder_engines):
     mas("jabba", "Richard Allbert", "1.0", "https://jabbachess.blogspot.com/", "Jabba-1.0", 2078)
 
     mas("k2", "Sergey Meus", "0.99", "https://github.com/serg-meus/k2", "K2-0.99", 2704, nodes_compatible=True)
+
+    mas("k30", "Lucas Monge", "1.0.1", "", "k30", 2400)
 
     mas(
         "laser",

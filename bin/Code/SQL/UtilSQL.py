@@ -835,6 +835,7 @@ class DictTextSQL:
 
     def zap(self) -> None:
         self.conexion.execute(f"DELETE FROM {self.tabla}")
+        self.conexion.commit()
         self.conexion.execute("VACUUM")
         self.conexion.commit()
         self.cache = {}

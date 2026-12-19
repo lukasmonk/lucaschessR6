@@ -480,6 +480,12 @@ class ManagerMicElo(Manager.Manager):
         if not move:
             return False
 
+        if self.tc_player.time_is_consumed():
+            # La bandera cayó antes de completar la jugada: se juzga ya, no cuando el motor responda
+            self.game.set_termination_time(self.game.last_position.is_white)
+            self.show_result()
+            return False
+
         time_s = self.stop_clock(True)
         move.set_time_ms(time_s * 1000)
         move.set_clock_ms(self.tc_player.pending_time * 1000)

@@ -227,6 +227,8 @@ class Worker(QtWidgets.QWidget):
 
     def crea_adjudicator(self):
         engine = Code.configuration.engines.search(self.run_worker.move_evaluator)
+        if engine is None:
+            return None  # el motor evaluador ya no existe en la configuración: sin árbitro
 
         run_engine_params = EngineRun.RunEngineParams()
         run_engine_params.update(engine, int(self.run_worker.adjudicator_time * 1000), 0, 0, 1)
@@ -556,12 +558,16 @@ class Worker(QtWidgets.QWidget):
         if self.state == ST_PAUSE:
             self.board.remove_movables()
             return True
+        tc = self.tc_white if is_white else self.tc_black
+        flag_fell = tc.time_is_consumed()  # antes de aplicar el incremento: respondió tras caer la bandera
         time_seconds = self.stop_clock(is_white)
-        clock_seconds = self.tc_white.pending_time if is_white else self.tc_black.pending_time
-        if rm is None:
+        if flag_fell:
+            self.game.set_termination_time(is_white)
+        if rm is None or self.game_finished():
             if not self.game_finished():
                 self.sudden_end(is_white)
             return True
+        clock_seconds = self.tc_white.pending_time if is_white else self.tc_black.pending_time
 
         from_sq = rm.from_sq
         to_sq = rm.to_sq
@@ -647,7 +653,7 @@ class Worker(QtWidgets.QWidget):
     def gui_dispatch(self, rm):
         if self.is_closed or self.state != ST_PLAYING:
             return False
-        if rm.pv:
+        if rm and rm.pv:
             p = Game.Game(self.game.last_position)
             p.read_pv(rm.pv)
             rm.is_white = self.game.last_position.is_white
@@ -705,6 +711,8 @@ class Worker(QtWidgets.QWidget):
             # next_control es impar para que la próxima vez pregunte al contrario
             # el análisis es desde el punto de vista del rival, que es el que le toca mover
             # como el escore se calcula en base al motor que acaba de mover, la evaluación es la contraria
+            if rm is None:
+                return 0  # árbitro caído: sin su voto, como si no lo hubiera
             return -rm.centipawns_abs()
 
         # Draw

@@ -19,7 +19,7 @@ from Code.QT import (
 )
 from Code.QT import QTUtils, FormLayout, Iconos
 from Code.SQL import UtilSQL
-from Code.Sound import Sound, TallerSonido
+from Code.Sound import TallerSonido
 from Code.Z import Util
 
 

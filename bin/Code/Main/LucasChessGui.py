@@ -75,7 +75,7 @@ def run_gui(procesador):
     if configuration.is_sounds_active():
         Code.runSound.preload_move_sounds()
 
-    nom_pieces_ori = configuration.dic_conf_boards_pk["BASE"]["o_base"]["x_nomPiezas"]
+    nom_pieces_ori = configuration.config_board("BASE", configuration.size_base()).nomPiezas()
     Code.all_pieces.save_all_png(nom_pieces_ori, 30)
 
     if user:

@@ -1,12 +1,12 @@
 import collections
 
-from PySide6 import QtCore, QtWidgets
+from PySide6 import QtCore, QtGui, QtWidgets
 
 import Code
 from Code.Base import Game
 from Code.Base.Constantes import RESULT_DRAW, RESULT_WIN_BLACK, RESULT_WIN_WHITE
 from Code.Databases import DBgames, WDB_GUtils
-from Code.QT import Colocacion, Columnas, Controles, Grid, Iconos, LCDialog, QTDialogs, QTMessages
+from Code.QT import Colocacion, Columnas, Controles, Grid, Iconos, LCDialog, QTDialogs, QTMessages, QTProgressBars
 from Code.SQL import UtilSQL
 from Code.Swiss import Swiss, SwissWork
 from Code.Z import XRun
@@ -321,6 +321,7 @@ class WSwiss(LCDialog.LCDialog):
         if ok:
             self.tb.new(_("Seasons"), Iconos.Season(), self.seasons)
         self.tb.new(_("Config"), Iconos.Configurar(), self.config)
+        self.tb.new(_("Help"), Iconos.AyudaGR(), self.help)
 
     def set_journey(self, pos):
         if 0 < pos <= self.max_journeys:
@@ -847,6 +848,10 @@ class WSwiss(LCDialog.LCDialog):
         self.save_video()
         self.accept()
 
+    def help(self):
+        help_path = Code.help_resource("Swiss")
+        QtGui.QDesktopServices.openUrl(QtCore.QUrl.fromLocalFile(help_path))
+
     def closeEvent(self, event):
         self.terminated = True
         if self.timer:
@@ -921,7 +926,7 @@ class WSwiss(LCDialog.LCDialog):
             dic_raw_games = self.season.dic_raw_games()
             total_games = len(dic_raw_games)
 
-        pb = QTMessages.ProgressBarSimple(self, _("Generating the list of games to save"), "", total_games, 500)
+        pb = QTProgressBars.ProgressBarSimple(self, _("Generating the list of games to save"), "", total_games, 500)
         pb.mostrar()
 
         li_games = []
@@ -949,7 +954,7 @@ class WSwiss(LCDialog.LCDialog):
                     pass
         pb.close()
 
-        pb = QTMessages.ProgressBarSimple(self, _("Save all games to a database"), "", len(li_games), 500)
+        pb = QTProgressBars.ProgressBarSimple(self, _("Save all games to a database"), "", len(li_games), 500)
         pb.mostrar()
         db = DBgames.DBgames(database)
         nsaved = 0

@@ -139,6 +139,7 @@ class ConjuntoPiezas:
 class AllPieces:
     def __init__(self):
         self.dicConjuntos = {}
+        self._dic_strip = {}
 
     def selecciona(self, name):
         if name in self.dicConjuntos:
@@ -153,6 +154,23 @@ class AllPieces:
     def icono(self, pieza, name, width=32):
         pm = self.pixmap(pieza, name, width)
         return QtGui.QIcon(pm)
+
+    def strip_pixmap(self, name, piezas, px):
+        key = (name, piezas, px)
+        pm = self._dic_strip.get(key)
+        if pm is not None:
+            return pm
+        pm = QtGui.QPixmap(len(piezas) * px, px)
+        pm.fill(QtCore.Qt.GlobalColor.transparent)
+        painter = QtGui.QPainter(pm)
+        for n, p in enumerate(piezas):
+            painter.drawPixmap(n * px, 0, self.pixmap(p, name, px))
+        painter.end()
+        self._dic_strip[key] = pm
+        return pm
+
+    def strip_icono(self, name, piezas, px):
+        return QtGui.QIcon(self.strip_pixmap(name, piezas, px))
 
     @staticmethod
     def pixmap(pieza, name, width):
@@ -172,7 +190,7 @@ class AllPieces:
 
     @staticmethod
     def save_all_png(name, px):
-        if is_only_board(name):
+        if not name or is_only_board(name):
             name = DEFAULT_PIECES
         folder_to_save = Code.configuration.paths.folder_pieces_png()
         for pieza, color in itertools.product("pnbrqk", "wb"):

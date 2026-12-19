@@ -26,7 +26,7 @@ from Code.CompetitionWithTutor import WCompetitionWithTutor
 from Code.Engines import EngineResponse
 from Code.Main import WindowSolve
 from Code.ManagerBase import Manager
-from Code.QT import Iconos, QTMessages, QTUtils
+from Code.QT import Iconos, QTMessages, QTProgressBars, QTUtils
 from Code.SQL import UtilSQL
 from Code.Translations import TrListas
 from Code.Tutor import Tutor
@@ -828,7 +828,7 @@ class ManagerTrainPositions(Manager.Manager):
 
         # Se crea el file con los puzzles
         nregs = len(li_base)
-        tmp_bp = QTMessages.ProgressBarSimple(self.main_window, name_tactic, _("Working..."), nregs)
+        tmp_bp = QTProgressBars.ProgressBarSimple(self.main_window, name_tactic, _("Working..."), nregs)
         tmp_bp.mostrar()
         with open(nom_fns, "wt", encoding="utf-8", errors="ignore") as q:
             for n in range(nregs):

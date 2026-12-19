@@ -36,7 +36,6 @@ from typing import Any
 
 from PySide6 import QtCore, QtGui, QtWidgets
 
-import Code
 from Code.QT import Colocacion, Controles, Iconos, QTDialogs, QTMessages, SelectFiles
 
 separador = (None, None)
@@ -400,20 +399,20 @@ class BotonFichero(QtWidgets.QPushButton):
     def set_filepath(self, txt):
         self.file = txt
         if txt:
-            txt = os.path.realpath(txt)
-            if self.is_relative:
-                txt = Code.relative_root(txt)
-            tam_txt = self.qm.boundingRect(txt).width()
-            tmax = self.width() - 10
-            if self.is_first_time:
-                self.is_first_time = False
-                tmax = self.minimum_width if self.minimum_width else tmax
+            self.setToolTip(txt)
+            basename = os.path.basename(txt)
+            # txt = os.path.realpath(txt)
+            # if self.is_relative:
+            #     txt = Code.relative_root(txt)
+            # tam_txt = self.qm.boundingRect(txt).width()
+            # tmax = self.width() - 10
+            # if self.is_first_time:
+            #     self.is_first_time = False
 
-            while tam_txt > tmax:
-                txt = txt[1:]
-                tam_txt = self.qm.boundingRect(txt).width()
-
-        self.setText(txt)
+            self.setText(basename)
+        else:
+            self.setToolTip("")
+            self.setText("")
 
 
 class LBotonFichero(QtWidgets.QHBoxLayout):

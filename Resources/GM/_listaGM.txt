@@ -1,498 +1,569 @@
-Abasov|Abasov, Nijat|97756|415|m|1995
-Abdumalik|Abdumalik, Zhansaya|183624|752|w|2000
-Abdusattorov|Abdusattorov,Nodirbek|428907|1657|m|2004
-Adams|Adams, Michael|662980|2994|m|1971
-Akobian|Akobian, Varuzhan|254220|1160|m|1983
-Akopian|Akopian, Vladimir|365743|1712|m|1971
-Alburt|Alburt, Lev|137565|641|m|1945
-Alekhine|Alekhine, Alexander|298396|1464|m|1892
-Alekseenko|Alekseenko, Kirill|147312|550|m|1997
-Alekseev|Alekseev, Evgeny|502886|2290|m|1985
-Alexandrova|Alexandrova, Olga|27101|124|w|1978
-Almasi|Almasi, Zoltan|375207|1771|m|1976
-Amin|Amin, Bassem|146292|572|m|1988
-Anand|Anand, Viswanathan|750121|3494|m|1969
-Anderssen|Anderssen, Adolf|85585|439|m|1818
-Andersson|Andersson, Ulf|504744|2574|m|1951
-Andreikin|Andreikin, Dmitry|777134|3359|m|1990
-Anton|Anton Guijarro, David|215297|845|m|1995
-Arakhamia|Arakhamia-Grant, Ketevan|273708|1190|w|1968
-Arakhamia-grant|Arakhamia-Grant, Ketevan|64398|262|w|1968
-Areshchenko|Areshchenko, Alexander|257295|1142|m|1986
-Aronian|Aronian, Levon|808080|3401|m|1982
-Artemiev|Artemiev, Vladislav|262895|1038|m|1998
+Abasov|Abasov, Nijat|118457|500|m|1995
+Abdumalik|Abdumalik, Zhansaya|193973|794|w|2000
+Abdusattorov|Abdusattorov,Nodirbek|707853|2728|m|2004
+Adams|Adams, Michael|748089|3365|m|1971
+Akobian|Akobian, Varuzhan|415689|1802|m|1983
+Akopian|Akopian, Vladimir|382030|1775|m|1971
+Alburt|Alburt, Lev|137279|640|m|1945
+Alekhine|Alekhine, Alexander|298330|1463|m|1892
+Alekseenko|Alekseenko, Kirill|124071|471|m|1997
+Alekseev|Alekseev, Evgeny|628402|2848|m|1985
+Alexandrova|Alexandrova, Olga|27015|124|w|1978
+Alinasab|Alinasab, Mobina|183507|694|w|2000
+Almasi|Almasi, Zoltan|374560|1765|m|1976
+Amin|Amin, Bassem|152739|605|m|1988
+Anand|Anand, Viswanathan|795155|3682|m|1969
+Anderssen|Anderssen, Adolf|85616|439|m|1818
+Andersson|Andersson, Ulf|514666|2616|m|1951
+Andreikin|Andreikin, Dmitry|1583748|6681|m|1990
+Anton|Anton Guijarro, David|196152|775|m|1995
+Arabidze|Arabidze, Meri|18559|70|w|1994
+Arakhamia|Arakhamia-Grant, Ketevan|308025|1332|w|1968
+Arakhamia-grant|Arakhamia-Grant, Ketevan|64739|263|w|1968
+Areshchenko|Areshchenko, Alexander|263414|1173|m|1986
+Aronian|Aronian, Levon|1113370|4645|m|1982
+Artemiev|Artemiev, Vladislav|173866|698|m|1998
+Aryan chopra|Aryan Chopra|61889|242|m|2001
 Ashley|Ashley, Maurice|69582|333|m|1966
-Assaubayeva|Assaubayeva, Bibisara|182569|746|w|2004
-Atalik|Atalik, Ekaterina|196719|821|w|1982
-Averbakh|Averbakh, Yuri L|169485|810|m|1922
-Avrukh|Avrukh, Boris|188391|889|m|1978
-Azarov|Azarov, Sergei|323854|1470|m|1983
-Azmaiparashvili|Azmaiparashvili, Zurab|234260|1118|m|1960
-Babiy|Babiy, Olga|167294|680|w|1989
-Bacrot|Bacrot, Etienne|657989|2956|m|1983
-Badelka|Badelka, Olga|193690|796|w|2002
-Baklan|Baklan, Vladimir|347419|1705|m|1978
-Balajayeva|Balajayeva, Khanim|72900|302|w|2001
-Balogh|Balogh, Csaba|295704|1404|m|1987
-Bareev|Bareev, Evgeny|330313|1576|m|1966
-Bartel|Bartel, Mateusz|584035|2488|m|1985
+Assaubayeva|Assaubayeva, Bibisara|341368|1417|w|2004
+Atalik|Atalik, Ekaterina|243375|1005|w|1982
+Atwell|Atwell, Rose|227799|887|w|2009
+Averbakh|Averbakh, Yuri L|169493|810|m|1922
+Avrukh|Avrukh, Boris|188374|889|m|1978
+Azarov|Azarov, Sergei|353346|1596|m|1983
+Azmaiparashvili|Azmaiparashvili, Zurab|233575|1111|m|1960
+Babiy|Babiy, Olga|203663|837|w|1989
+Bacrot|Bacrot, Etienne|1008515|4410|m|1983
+Badelka|Badelka, Olga|314345|1298|w|2002
+Baklan|Baklan, Vladimir|384618|1880|m|1978
+Balabayeva|Balabayeva, Xeniya|242544|998|w|2005
+Balajayeva|Balajayeva, Khanim|116489|494|w|2001
+Balogh|Balogh, Csaba|307051|1459|m|1987
+Bareev|Bareev, Evgeny|336472|1602|m|1966
+Bartel|Bartel, Mateusz|852738|3579|m|1985
 Batchimeg|Batchimeg, Tuvshintugs|51921|205|w|1986
-Batsiashvili|Batsiashvili, Nino|333010|1328|w|1987
-Bauer|Bauer, Christian|437848|1970|m|1977
-Becerrarivero|Becerra Rivero, Julio|119541|554|m|1973
-Beliavsky|Beliavsky, Alexander G|626171|2822|m|1953
-Benjamin|Benjamin, Joel|313985|1483|m|1964
-Benko|Benko, Pal|229694|1211|m|1928
+Batsiashvili|Batsiashvili, Nino|466638|1847|w|1987
+Bauer|Bauer, Christian|495715|2229|m|1977
+Becerrarivero|Becerra Rivero, Julio|121371|561|m|1973
+Beliavsky|Beliavsky, Alexander G|643710|2898|m|1953
+Benjamin|Benjamin, Joel|326264|1529|m|1964
+Benko|Benko, Pal|229399|1209|m|1928
 Berend|Berend, Elvira|4706|22|w|1965
-Berkes|Berkes, Ferenc|314474|1461|m|1985
-Bernstein|Bernstein, Ossip|48127|208|m|1882
-Beydullayeva|Beydullayeva, Govhar|80452|318|w|2003
-Bird|Bird, Henry|49201|216|m|1830
-Bisguier|Bisguier, Arthur Bernard|187279|961|m|1929
-Blackburne|Blackburne, Joseph|124433|590|m|1841
-Blatny|Blatny, Pavel|313086|1425|m|1968
-Bluebaum|Bluebaum, Matthias|251103|1002|m|1997
-Bodnaruk|Bodnaruk, Anastasia|422939|1711|w|1992
+Berkes|Berkes, Ferenc|351251|1640|m|1985
+Bernstein|Bernstein, Ossip|48140|208|m|1882
+Beydullayeva|Beydullayeva, Govhar|161918|641|w|2003
+Bird|Bird, Henry|49207|216|m|1830
+Bisguier|Bisguier, Arthur Bernard|187281|961|m|1929
+Bjerre|Bjerre, Jonas Buhl|397776|1630|m|2004
+Blackburne|Blackburne, Joseph|124457|590|m|1841
+Blatny|Blatny, Pavel|319833|1448|m|1968
+Bluebaum|Bluebaum, Matthias|160382|669|m|1997
+Bodnaruk|Bodnaruk, Anastasia|704932|2877|w|1992
 Bojkovic|Bojkovic, Natasa|83099|392|w|1971
-Boleslavsky|Boleslavsky, Isaak|125352|623|m|1919
-Bologan|Bologan, Viktor|534075|2307|m|1971
-Botvinnik|Botvinnik, Mikhail|178570|816|m|1911
-Bronstein|Bronstein, David I|344880|1757|m|1924
-Browne|Browne, Walter S|279025|1346|m|1949
-Bruzon|Bruzon, Lazaro|267430|1195|m|1982
-Bu|Bu, Xiangzhi|366521|1601|m|1985
-Bukavshin|Bukavshin, Ivan|57399|223|m|1995
-Byrne|Byrne, Robert Eugene|160561|848|m|1928
-Capablanca|Capablanca, José Raúl|117468|576|m|1888
-Carlsen|Carlsen, Magnus|953191|3914|m|1990
-Caruana|Caruana, Fabiano|720625|2880|m|1992
+Boleslavsky|Boleslavsky, Isaak|125388|623|m|1919
+Bologan|Bologan, Viktor|610114|2610|m|1971
+Botvinnik|Botvinnik, Mikhail|178628|816|m|1911
+Bronstein|Bronstein, David I|344804|1756|m|1924
+Browne|Browne, Walter S|278942|1345|m|1949
+Bruzon|Bruzon, Lazaro|270389|1207|m|1982
+Bu|Bu, Xiangzhi|445112|1932|m|1985
+Bukavshin|Bukavshin, Ivan|58366|227|m|1995
+Buksa| Buksa, Nataliya|18170|70|w|1996
+Bulmaga|Bulmaga, Irina|21873|83|w|1993
+Byrne|Byrne, Robert Eugene|160440|847|m|1928
+Capablanca|Capablanca, José Raúl|117498|576|m|1888
+Carlsen|Carlsen, Magnus|1659533|6766|m|1990
+Caruana|Caruana, Fabiano|1403990|5507|m|1992
 Chajes|Chajes, Oscar|25018|105|m|1873
-Cheparinov|Cheparinov, Ivan|488424|2024|m|1986
-Chiburdanidze|Chiburdanidze, Maia|232667|1171|m|1961
-Chigorin|Chigorin, Mikhail|113303|505|m|1850
-Christiansen|Christiansen, Larry Mark|294609|1364|m|1956
-Cmilyte|Cmilyte, Viktorija|107454|441|w|1983
-Cori|Cori, Jorge|101089|383|m|1995
-Cornette|Daulyte-Cornette, Deimante|105444|453|w|1989
-Cramling|Cramling, Pia|290726|1283|w|1963
-Cyfka|Cyfka, Karina|78716|333|w|1987
-Dake|Dake, Arthur William|23099|106|m|1910
-Danielian|Danielian, Elina|279169|1156|w|1978
-Deac|Deac, Bogdan-Daniel|452853|1829|m|2001
-Defirmian|DeFirmian, Nick|292124|1410|m|1957
+Chen|Chen, Yining|82321|332|w|2009
+Cheparinov|Cheparinov, Ivan|559653|2326|m|1986
+Chiburdanidze|Chiburdanidze, Maia|232171|1166|m|1961
+Chigaev|Chigaev, Maksim|144368|571|m|1996
+Chigorin|Chigorin, Mikhail|113334|505|m|1850
+Christiansen|Christiansen, Larry Mark|298032|1378|m|1956
+Cmilyte|Cmilyte, Viktorija|107675|442|w|1983
+Cori|Cori, Jorge|93894|359|m|1995
+Cornette|Daulyte-Cornette, Deimante|177586|762|w|1989
+Cramling|Cramling, Pia|312223|1373|w|1963
+Cyfka|Cyfka, Karina|116614|503|w|1987
+Dake|Dake, Arthur William|23101|106|m|1910
+Danielian|Danielian, Elina|333844|1368|w|1978
+Dardha|Dardha, Daniel|473507|1982|m|2005
+Deac|Deac, Bogdan-Daniel|1211559|4758|m|2001
+Defirmian|DeFirmian, Nick|293644|1415|m|1957
 Delabourdonnais|LaBourdonnais, Louis de|14957|73|m|1795
-Demchenko|Demchenko, Anton|197557|763|m|1987
-Denker|Denker, Arnold S|54348|269|m|1914
-Ding|Ding, Liren|391653|1636|m|1992
-Dingyixin|Ding, Yixin|101437|436|w|1991
-Dominguezperez|Dominguez Perez, Leinier|439688|1801|m|1983
-Donchenko|Donchenko, Alexander|187434|750|m|1998
-Dreev|Dreev, Alexey|728054|3339|m|1969
-Dubov|Dubov, Daniil|548021|2312|m|1996
-Duda|Duda, Jan-Krzysztof|218556|853|m|1998
-Dzagnidze|Dzagnidze, Nana|367669|1496|w|1987
-Dzindzichashvili|Dzindzichashvili, Roman|135855|700|m|1944
-Edouard|Edouard, Romain|194679|835|m|1990
-Efimenko|Efimenko, Zahar|325229|1441|m|1985
-Ehlvest|Ehlvest, Jaan|484583|2413|m|1962
-Eljanov|Eljanov, Pavel|470293|1992|m|1983
-Erigaisi arjun|Erigaisi Arjun|376466|1511|m|2003
-Esipenko|Esipenko, Andrey|367200|1495|m|2002
-Euwe|Euwe, Max|209407|1045|m|1901
-Evans|Evans, Larry|118189|571|m|1932
-Fedorchuk|Fedorchuk, Sergey A.|373988|1759|m|1981
-Fedorowicz|Fedorowicz, John|227656|1218|m|1958
-Fedoseev|Fedoseev, Vladimir|327738|1267|m|1995
-Feller|Feller, Sebastien|108545|491|m|1991
-Fine|Fine, Reuben|62933|307|m|1914
-Finegold|Finegold, Benjamin|160100|794|m|1969
-Firouzja|Firouzja, Alireza|425754|1672|m|2003
+Demchenko|Demchenko, Anton|137344|540|m|1987
+Denker|Denker, Arnold S|54351|269|m|1914
+Ding|Ding, Liren|454444|1914|m|1992
+Dingyixin|Ding, Yixin|118964|512|w|1991
+Divyadeshmukh|Divya Deshmukh|222246|886|w|2005
+Dominguezperez|Dominguez Perez, Leinier|644995|2632|m|1983
+Donchenko|Donchenko, Alexander|187256|762|m|1998
+Dreev|Dreev, Alexey|795272|3623|m|1969
+Dronavalli|Dronavalli, Harika|293350|1134|w|1991
+Duda|Duda, Jan-Krzysztof|170527|677|m|1998
+Dzagnidze|Dzagnidze, Nana|438044|1762|w|1987
+Dzindzichashvili|Dzindzichashvili, Roman|135507|696|m|1944
+Edouard|Edouard, Romain|211840|911|m|1990
+Efimenko|Efimenko, Zahar|350451|1557|m|1985
+Ehlvest|Ehlvest, Jaan|574763|2831|m|1962
+Erdogmus|Erdogmus, Yagiz Kaan|179049|750|m|2011
+Erigaisiarjun|Erigaisi Arjun|971588|3928|m|2003
+Esipenko|Esipenko, Andrey|736868|3032|m|2002
+Euwe|Euwe, Max|209467|1045|m|1901
+Evans|Evans, Larry|118143|570|m|1932
+Fedorchuk|Fedorchuk, Sergey A.|464644|2175|m|1981
+Fedorowicz|Fedorowicz, John|237050|1262|m|1958
+Fedoseev|Fedoseev, Vladimir|208904|803|m|1995
+Feller|Feller, Sebastien|109075|494|m|1991
+Fine|Fine, Reuben|62957|307|m|1914
+Finegold|Finegold, Benjamin|194756|923|m|1969
+Firouzja|Firouzja, Alireza|1044960|4167|m|2003
 Fischer|Fischer, Robert James|160721|747|m|1943
-Fishbein|Fishbein, Alexander|155192|662|m|1968
-Flohr|Flohr, Salo|182798|919|m|1908
-Fressinet|Fressinet, Laurent|476903|2132|m|1981
-Fridman|Fridman, Daniel|531712|2414|m|1976
-Galliamova|Galliamova, Alisa|190946|785|w|1972
-Ganguly|Ganguly, Surya Shekhar|391230|1726|m|1983
-Gaponenko|Gaponenko, Inna|373752|1636|w|1976
-Gaprindashvili|Gaprindashvili, Nona|213707|957|m|1941
-Gara|Gara, Anita|158343|711|w|1983
-Garat|Gara, Ticia|36806|173|w|1984
-Garcia|Garcia Martin, Marta|77854|297|w|2000
-Gareev|Gareev, Timur|144560|672|m|1988
-Garifullina|Garifullina, Leya|135555|527|w|2004
-Gashimov|Gashimov, Vugar|177132|810|m|1986
-Gelfand|Gelfand, Boris|689678|3081|m|1968
-Geller|Geller, Efim P|381320|1962|m|1925
-Georgiev|Georgiev, Kiril D|796902|3706|m|1965
-Gharamian|Gharamian, Tigran|168873|797|m|1984
-Giri|Giri, Anish|611594|2532|m|1994
-Girya|Girya, Olga|379491|1483|w|1991
-Gledura|Gledura, Benjamin|80837|327|m|1999
-Gligoric|Gligoric, Svetozar|529636|2636|m|1923
-Goldin|Goldin, Alexander|170021|805|m|1964
-Gong|Gong, Qianyun|64411|279|w|1985
-Goryachkina|Goryachkina, Aleksandra|479274|1933|w|1998
-Grachev|Grachev, Boris|508941|2174|m|1986
-Grandazuniga|Granda Zuniga, Julio E|365001|1616|m|1967
-Grandelius|Grandelius, Nils|256634|1034|m|1993
-Grischuk|Grischuk, Alexander|882567|3770|m|1983
+Fishbein|Fishbein, Alexander|228082|952|m|1968
+Flohr|Flohr, Salo|182804|919|m|1908
+Fressinet|Fressinet, Laurent|588046|2611|m|1981
+Fridman|Fridman, Daniel|624738|2836|m|1976
+Gaal|Gaal, Zsoka|160198|641|w|2007
+Galliamova|Galliamova, Alisa|199289|817|w|1972
+Ganguly|Ganguly, Surya Shekhar|446919|1968|m|1983
+Gaponenko|Gaponenko, Inna|421823|1838|w|1976
+Gaprindashvili|Gaprindashvili, Nona|225229|1009|m|1941
+Gara|Gara, Anita|163088|733|w|1983
+Garat|Gara, Ticia|36563|172|w|1984
+Garcia|Garcia Martin, Marta|139673|550|w|2000
+Gareev|Gareev, Timur|190696|858|m|1988
+Garifullina|Garifullina, Leya|272657|1062|w|2004
+Gashimov|Gashimov, Vugar|176997|809|m|1986
+Gelfand|Gelfand, Boris|747282|3328|m|1968
+Geller|Geller, Efim P|381153|1960|m|1925
+Georgiev|Georgiev, Kiril D|850005|3922|m|1965
+Gharamian|Gharamian, Tigran|179429|844|m|1984
+Giri|Giri, Anish|926411|3775|m|1994
+Girya|Girya, Olga|503121|1971|w|1991
+Gledura|Gledura, Benjamin|89193|372|m|1999
+Gligoric|Gligoric, Svetozar|529137|2631|m|1923
+Goldin|Goldin, Alexander|217341|995|m|1964
+Goltseva|Goltseva, Ekaterina|355036|1426|w|2002
+Gong|Gong, Qianyun|148320|628|w|1985
+Goryachkina|Goryachkina, Aleksandra|808625|3276|w|1998
+Grachev|Grachev, Boris|516928|2206|m|1986
+Grandazuniga|Granda Zuniga, Julio E|371479|1641|m|1967
+Grandelius|Grandelius, Nils|240264|974|m|1993
+Grebnev|Grebnev, Aleksey|211163|861|m|2006
+Grischuk|Grischuk, Alexander|1380201|5806|m|1983
 Gritsayeva|Gritsayeva, Oksana|4740|22|w|1980
-Gukesh d|Gukesh D|243490|1035|m|2006
-Gulko|Gulko, Boris F|327811|1682|m|1947
-Gunina|Gunina, Valentina|532129|2134|m|1989
-Gunsberg|Gunsberg, Isidor|47991|222|m|1854
-Guo|Guo, Qi|140385|582|w|1995
-Gupta|Gupta, Abhijeet|357137|1509|m|1989
-Gurevichd|Gurevich, Dmitry|189739|882|m|1956
-Gurevichm|Gurevich, Mikhail|383294|1706|m|1959
-Guseinov|Guseinov, Gadir|154151|657|m|1986
-Guseva|Guseva, Marina|155501|629|w|1986
-Gustafsson|Gustafsson, Jan|216293|1027|m|1979
-Gyimesi|Gyimesi, Zoltan|259518|1257|m|1977
-Hammer|Hammer, Jon Ludvig|128561|528|m|1990
-Harika|Harika, Dronavalli|502092|2050|m|1991
-Harikrishna|Harikrishna, Pentala|520530|2156|m|1986
-Hoang|Hoang, Thanh Trang|197689|857|w|1980
-Hoangthi|Hoang, Thi Bao Tram|125676|534|w|1987
-Hort|Hort, Vlastimil|554050|2934|m|1944
+Gukesh|Gukesh|415830|1720|m|2006
+Gulko|Gulko, Boris F|327381|1678|m|1947
+Gunina|Gunina, Valentina|723680|2884|m|1989
+Gunsberg|Gunsberg, Isidor|48006|222|m|1854
+Guo|Guo, Qi|194852|823|w|1995
+Gupta|Gupta, Abhijeet|439371|1834|m|1989
+Gurel|Gurel, Ediz|187320|758|m|2008
+Gurevichd|Gurevich, Dmitry|189645|881|m|1956
+Gurevichm|Gurevich, Mikhail|385610|1715|m|1959
+Guseinov|Guseinov, Gadir|145068|619|m|1986
+Guseva|Guseva, Marina|154777|628|w|1986
+Gustafsson|Gustafsson, Jan|350073|1584|m|1979
+Gyimesi|Gyimesi, Zoltan|259496|1257|m|1977
+Hakobyan|Hakobyan, Aram|576070|2338|m|2001
+Hammer|Hammer, Jon Ludvig|133527|552|m|1990
+Harika|Harika, Dronavalli|384090|1585|m|1991
+Harikrishna|Harikrishna, Pentala|618869|2563|m|1986
+Heinemann|Heinemann, Josefine|248948|1022|w|1998
+Hnatyshyn|Hnatyshyn, Anastasiia|203740|831|w|2010
+Hoang|Hoang, Thanh Trang|213076|926|w|1980
+Hoangthi|Hoang, Thi Bao Tram|191635|806|w|1987
+Hort|Hort, Vlastimil|553273|2929|m|1944
 Horwitz|Horwitz, Bernhard|14496|65|m|1807
-Hou|Hou, Yifan|379830|1561|m|1994
-Houska|Houska, Jovanka|33598|144|w|1980
-Howell|Howell, David W L|234707|916|m|1990
-Huang|Huang, Qian|175963|725|w|1986
-Huebner|Huebner, Robert|408977|1997|m|1948
+Hou|Hou, Yifan|509471|2110|m|1994
+Houska|Houska, Jovanka|38747|164|w|1980
+Hovhannisyan|Hovhannisyan, Robert|148201|543|m|1991
+Howell|Howell, David W L|206943|813|m|1990
+Huang|Huang, Qian|197083|818|w|1986
+Huebner|Huebner, Robert|408794|1995|m|1948
 Hunt|Hunt, Harriet V|16792|71|w|1978
-Ibragimov|Ibragimov, Ildar|257105|1225|m|1967
-Illescascordoba|Illescas Cordoba, Miguel|256088|1196|m|1965
-Inarkiev|Inarkiev, Ernesto|399617|1649|m|1985
-Injac|Injac, Teodora|153669|663|w|2000
-Ioseliani|Ioseliani, Nana|90616|420|w|1962
-Ipatov|Ipatov, Alexander|144756|630|m|1993
-Iturrizaga|Iturrizaga Bonelli, Eduardo|202016|855|m|1989
-Ivanchuk|Ivanchuk, Vassily|846855|3827|m|1969
-Ivanisevic|Ivanisevic, Ivan|267044|1131|m|1977
-Ivanova|Ivanov, Alexander|161742|782|m|1956
-Ivanovi|Ivanov, Igor Vasilievich|126263|623|m|1947
-Ivkov|Ivkov, Borislav|452380|2421|m|1933
-Jakovenko|Jakovenko, Dmitry|380505|1649|m|1983
-Javakhishvili|Javakhishvili, Lela|279497|1215|w|1984
-Jobava|Jobava, Baadur|763374|3246|m|1983
-Jones|Jones, Gawain C B|282363|1088|m|1987
-Ju|Ju, Wenjun|327009|1342|m|1991
-Jumabayev|Jumabayev, Rinat|185230|684|m|1989
-Jussupow|Jussupow, Artur|397072|1951|m|1960
-Kachiani|Kachiani-Gersinska, Ketino|29807|130|w|1971
-Kaidanov|Kaidanov, Gregory|221907|1086|m|1959
-Kamalidenova|Kamalidenova, Meruert|49115|190|w|2005
-Kamsky|Kamsky, Gata|933007|3871|m|1974
-Karjakin|Karjakin, Sergey|651920|2750|m|1990
-Karpov|Karpov, Anatoly|678566|3107|m|1951
-Kashlinskaya|Kashlinskaya, Alina|321795|1366|w|1993
-Kasimdzhanov|Kasimdzhanov, Rustam|324309|1458|m|1979
-Kasparov|Kasparov, Garry|415677|2019|m|1963
-Kavalek|Kavalek, Lubomir|216404|1186|m|1945
-Keres|Keres, Paul|313769|1551|m|1916
-Keymer|Keymer, Vincent|290826|1144|m|2004
-Khademalsharieh|Khademalsharieh, Sarasadat|26187|98|w|1997
-Khalifman|Khalifman, Alexander|388278|2099|m|1966
-Khenkin|Khenkin, Igor|245690|1196|m|1968
-Khismatullin|Khismatullin, Denis|306573|1316|m|1984
-Kholmov|Kholmov, Ratmir D|376999|1832|m|1925
-Khotenashvili|Khotenashvili, Bela|234319|931|w|1988
-Khukhashvili|Khukhashvili, Sopiko|108875|461|w|1985
+Ibragimov|Ibragimov, Ildar|256791|1222|m|1967
+Illescascordoba|Illescas Cordoba, Miguel|258923|1206|m|1965
+Inarkiev|Inarkiev, Ernesto|427667|1760|m|1985
+Injac|Injac, Teodora|318841|1336|w|2000
+Ioseliani|Ioseliani, Nana|90505|419|w|1962
+Ipatov|Ipatov, Alexander|148543|648|m|1993
+Iturrizaga|Iturrizaga Bonelli, Eduardo|363595|1555|m|1989
+Ivanisevic|Ivanisevic, Ivan|269532|1141|m|1977
+Ivanova|Ivanov, Alexander|165546|798|m|1956
+Ivanovi|Ivanov, Igor Vasilievich|126190|622|m|1947
+Ivkov|Ivkov, Borislav|451973|2418|m|1933
+Jacobson|Jacobson, Brandon|290368|1186|m|2003
+Jakovenko|Jakovenko, Dmitry|381437|1653|m|1983
+Javakhishvili|Javakhishvili, Lela|347596|1506|w|1984
+Jobava|Jobava, Baadur|851955|3640|m|1983
+Jones|Jones, Gawain C B|222261|877|m|1987
+Ju|Ju, Wenjun|464096|1878|m|1991
+Jumabayev|Jumabayev, Rinat|163844|607|m|1989
+Jussupow|Jussupow, Artur|405024|1990|m|1960
+Kachiani|Kachiani-Gersinska, Ketino|29796|130|w|1971
+Kaidanov|Kaidanov, Gregory|295093|1395|m|1959
+Kairbekova|Kairbekova, Amina|161356|666|w|2006
+Kaliakhmet|Kaliakhmet, Elnaz|162023|630|w|2010
+Kalyani sirin|Kalyani Sirin|227463|898|w|2010
+Kamalidenova|Kamalidenova, Meruert|152802|595|w|2005
+Kamsky|Kamsky, Gata|1451927|5964|m|1974
+Karavade|Karavade, Eesha|8475|33|w|1987
+Karjakin|Karjakin, Sergey|685221|2907|m|1990
+Karpov|Karpov, Anatoly|678754|3106|m|1951
+Karthikeyan|Karthikeyan, Murali|96555|378|m|1999
+Kashlinskaya|Kashlinskaya, Alina|420220|1773|w|1993
+Kasimdzhanov|Kasimdzhanov, Rustam|347644|1558|m|1979
+Kasparov|Kasparov, Garry|415407|2016|m|1963
+Kavalek|Kavalek, Lubomir|216212|1184|m|1945
+Keres|Keres, Paul|313661|1549|m|1916
+Keymer|Keymer, Vincent|587377|2299|m|2004
+Khademalsharieh|Khademalsharieh, Sarasadat|28750|111|w|1997
+Khalifman|Khalifman, Alexander|389348|2103|m|1966
+Khamdamova|Khamdamova, Afruza|344628|1340|w|2009
+Khenkin|Khenkin, Igor|249853|1214|m|1968
+Khismatullin|Khismatullin, Denis|387745|1657|m|1984
+Kholmov|Kholmov, Ratmir D|376707|1827|m|1925
+Khotenashvili|Khotenashvili, Bela|339961|1342|w|1988
+Khukhashvili|Khukhashvili, Sopiko|118063|495|w|1985
 Khurtsidze|Khurtsidze, Nino|64057|271|w|1975
-Kiolbasa|Kiolbasa, Oliwia|144873|607|w|2000
-Kobalia|Kobalia, Mikhail|481852|2051|m|1978
-Koneru|Koneru, Humpy|316136|1362|w|1987
-Korchnoi|Korchnoi, Viktor|851669|3943|m|1931
-Korobov|Korobov, Anton|521670|2301|m|1985
+Kiolbasa|Kiolbasa, Oliwia|253613|1061|w|2000
+Kobalia|Kobalia, Mikhail|638069|2697|m|1978
+Kollars|Kollars, Dmitrij|758051|3001|m|1999
+Koneru|Koneru, Humpy|406032|1723|w|1987
+Korchnoi|Korchnoi, Viktor|851493|3940|m|1931
+Korneva|Korneva, Marina|40630|165|w|1986
+Korobov|Korobov, Anton|742384|3290|m|1985
 Kosintsevan|Kosintseva, Nadezhda|89841|358|w|1985
 Kosintsevat|Kosintseva, Tatiana|111111|437|w|1986
-Kosteniuk|Kosteniuk, Alexandra|745042|2977|w|1984
-Kostic|Kostic, Borislav|65999|302|m|1887
-Kotov|Kotov, Alexander|118930|540|m|1913
-Kovalenko|Kovalenko, Igor|185852|661|m|1988
-Kovalev|Kovalev, Vladislav|182573|696|m|1994
-Kovalevskaya|Kovalevskaya, Ekaterina|132789|576|w|1974
-Kovalyov|Kovalyov, Anton|83037|333|m|1992
-Kramnik|Kramnik, Vladimir|587032|2693|m|1975
-Krasenkow|Krasenkow, Michal|532203|2464|m|1963
-Kravtsiv|Kravtsiv, Martyn|136501|551|m|1990
-Krush|Krush, Irina|329356|1408|w|1983
-Kryvoruchko|Kryvoruchko, Yuriy|248937|1105|m|1986
-Kudrin|Kudrin, Sergey|199780|1005|m|1959
+Kosteniuk|Kosteniuk, Alexandra|1172692|4631|w|1984
+Kostic|Kostic, Borislav|66004|302|m|1887
+Kotov|Kotov, Alexander|118960|540|m|1913
+Kovalenko|Kovalenko, Igor|179377|648|m|1988
+Kovalev|Kovalev, Vladislav|132189|517|m|1994
+Kovalevskaya|Kovalevskaya, Ekaterina|139597|602|w|1974
+Kovalyov|Kovalyov, Anton|86258|345|m|1992
+Kramnik|Kramnik, Vladimir|802662|3564|m|1975
+Krasenkow|Krasenkow, Michal|600324|2743|m|1963
+Krasteva|Krasteva, Beloslava|115324|469|w|2004
+Kravtsiv|Kravtsiv, Martyn|122716|504|m|1990
+Krush|Krush, Irina|402608|1704|w|1983
+Kryvoruchko|Kryvoruchko, Yuriy|267888|1195|m|1986
+Kudrin|Kudrin, Sergey|199836|1005|m|1959
+Kulkarni|Kulkarni Bhakti|34396|150|w|1992
 Kupchik|Kupchik, Abraham|29511|131|m|1892
-Kurnosov|Kurnosov, Igor|156882|703|m|1985
-Kuzubov|Kuzubov, Yuriy|251151|1007|m|1990
-L'ami|L'Ami, Alina|94110|421|w|1985
-Lagarde|Lagarde, Maxime|101809|416|m|1994
-Lagno|Lagno, Kateryna|347331|1425|w|1989
-Lahno|Lahno, Kateryna|104289|478|m|1989
-Larsen|Larsen, Bent|423613|1859|m|1935
-Lasker|Lasker, Emanuel|152799|734|m|1868
-Lastin|Lastin, Alexander|136870|681|m|1976
-Lautier|Lautier, Joel|298830|1427|m|1973
-Lazarne|Lazarne Vajda, Szidonia|35985|160|w|1979
-Laznicka|Laznicka, Viktor|292174|1295|m|1988
-Le|Le, Quang Liem|539234|2157|m|1991
-Lei|Lei, Tingjie|214077|849|w|1997
-Leko|Leko, Peter|505086|2251|m|1979
-Lenic|Lenic, Luka|130030|533|m|1988
-Leonhardt|Leonhardt,Paul Saladin|59013|279|m|1877
-Levenfish|Levenfish, Grigory|55980|244|m|1889
-Li|Li, Ruofan|70295|297|w|1978
-Lichao|Li, Chao|259612|1102|m|1989
-Lilienthal|Lilienthal, Andre|111354|555|m|1911
-Ljubojevic|Ljubojevic, Ljubomir|349449|1700|m|1950
-Lomineishvili|Lomineishvili, Maia|44664|196|w|1977
-Lputian|Lputian, Smbat G|261081|1272|m|1958
-Lu|Lu, Miaoyi|38834|176|w|2010
-Lujan|Lujan, Carolina|99086|460|w|1985
-Lupulescu|Lupulescu, Constantin|177714|764|m|1984
-Lysyj|Lysyj, Igor|317061|1387|m|1987
-Ma|Ma, Qun|97948|431|m|1991
-Mackenzie|MacKenzie, George|39765|183|m|1837
-Maghsoodloo|Maghsoodloo, Parham|469993|1889|m|2000
-Malakhov|Malakhov, Vladimir|413673|1754|m|1980
-Maltsevskaya|Maltsevskaya, Aleksandra|302390|1268|w|2002
-Mamedov|Mamedov, Rauf|475785|2072|m|1988
-Mamedyarov|Mamedyarov, Shakhriyar|769973|3355|m|1985
-Mammadzada|Mammadzada, Gunay|6749|27|w|2000
-Mareco|Mareco, Sandro|118205|509|m|1987
-Maroczy|Maroczy, Geza|136385|666|m|1870
-Marshall|Marshall, Frank James|169962|809|m|1877
-Matlakov|Matlakov, Maxim|270779|1137|m|1991
-Matnadze|Matnadze, Ana|185254|778|w|1983
+Kurmangaliyeva|Kurmangaliyeva, Liya|197002|783|w|2005
+Kurnosov|Kurnosov, Igor|157018|704|m|1985
+Kuzubov|Kuzubov, Yuriy|222595|897|m|1990
+L'ami|L'Ami, Alina|96025|430|w|1985
+Lagarde|Lagarde, Maxime|120374|502|m|1994
+Lagno|Lagno, Kateryna|529584|2186|w|1989
+Lahno|Lahno, Kateryna|104399|479|m|1989
+Larsen|Larsen, Bent|423615|1859|m|1935
+Lasker|Lasker, Emanuel|152809|734|m|1868
+Lastin|Lastin, Alexander|136950|682|m|1976
+Lautier|Lautier, Joel|298491|1425|m|1973
+Lazarne|Lazarne Vajda, Szidonia|62127|269|w|1979
+Lazavik|Lazavik, Denis|1201224|4628|m|2006
+Laznicka|Laznicka, Viktor|293875|1303|m|1988
+Le|Le, Quang Liem|929951|3728|m|1991
+Leealice|Lee, Alice|145599|563|w|2009
+Lei|Lei, Tingjie|272309|1076|w|1997
+Leko|Leko, Peter|513452|2288|m|1979
+Lenic|Lenic, Luka|131664|542|m|1988
+Leonhardt|Leonhardt,Paul Saladin|59037|279|m|1877
+Levenfish|Levenfish, Grigory|55992|244|m|1889
+Li|Li, Ruofan|83385|351|w|1978
+Liang|Liang, Awonder|297932|1208|m|2003
+Lichao|Li, Chao|288026|1233|m|1989
+Lilienthal|Lilienthal, Andre|111408|555|m|1911
+Ljubojevic|Ljubojevic, Ljubomir|349301|1699|m|1950
+Lomineishvili|Lomineishvili, Maia|44484|195|w|1977
+Lputian|Lputian, Smbat G|260555|1267|m|1958
+Lu|Lu, Miaoyi|440835|1966|w|2010
+Lujan|Lujan, Carolina|110441|512|w|1985
+Lupulescu|Lupulescu, Constantin|191361|821|m|1984
+Lysyj|Lysyj, Igor|462320|1985|m|1987
+Ma|Ma, Qun|150497|653|m|1991
+Mackenzie|MacKenzie, George|39771|183|m|1837
+Maghsoodloo|Maghsoodloo, Parham|1057074|4190|m|2000
+Malakhov|Malakhov, Vladimir|477112|2003|m|1980
+Maltsevskaya|Maltsevskaya, Aleksandra|598294|2520|w|2002
+Mamedov|Mamedov, Rauf|638547|2767|m|1988
+Mamedyarov|Mamedyarov, Shakhriyar|930423|4067|m|1985
+Mammadzada|Mammadzada, Gunay|25537|99|w|2000
+Mareco|Mareco, Sandro|131679|569|m|1987
+Maroczy|Maroczy, Geza|136386|666|m|1870
+Maroroa jones|Maroroa Jones, Gawain C B|35302|140|m|1987
+Marshall|Marshall, Frank James|169868|807|m|1877
+Martinez alcantara|Martinez Alcantara, Jose Eduardo|1460266|5517|m|1999
+Matlakov|Matlakov, Maxim|219506|944|m|1991
+Matnadze|Matnadze, Ana|197846|825|w|1983
+Matnadze bujiashvili|Matnadze Bujiashvili, Ann|43357|169|w|1983
 Matveeva|Matveeva, Svetlana|75899|345|w|1969
+Maurizzi|Maurizzi, MarcAndria|87667|363|m|2007
 Mcdonnell|McDonnell, Alexander|12564|59|m|1798
-Mcshane|McShane, Luke J|316194|1297|m|1984
-Mecking|Mecking, Henrique|120545|582|m|1952
-Meier|Meier, Georg|367609|1572|m|1987
-Melia|Melia, Salome|23503|93|w|1987
-Melkumyan|Melkumyan, Hrant|226760|823|m|1989
-Mikenas|Mikenas, Vladas|90167|401|m|1910
-Miles|Miles, Anthony J|464594|2238|m|1955
-Milliet|Milliet, Sophie|7859|36|w|1983
-Milov|Milov, Vadim|271096|1207|m|1972
-Miroshnichenko|Miroshnichenko, Evgenij|180833|849|m|1978
-Mkrtchian|Mkrtchian, Lilit|294805|1250|w|1982
-Mkrtchyan|Mkrtchyan, Mariam|53012|208|w|2004
-Moiseenko|Moiseenko, Alexander|411271|1833|m|1980
-Morozevich|Morozevich, Alexander|456309|2039|m|1977
+Mcshane|McShane, Luke J|352438|1431|m|1984
+Mecking|Mecking, Henrique|120544|582|m|1952
+Mehmed|Mehmed, Elif|55922|216|w|2004
+Meier|Meier, Georg|474811|2006|m|1987
+Melia|Melia, Salome|23270|92|w|1987
+Melkumyan|Melkumyan, Hrant|200779|741|m|1989
+Mikenas|Mikenas, Vladas|90187|401|m|1910
+Miles|Miles, Anthony J|464244|2235|m|1955
+Milliet|Milliet, Sophie|11165|51|w|1983
+Milov|Milov, Vadim|272051|1211|m|1972
+Miroshnichenko|Miroshnichenko, Evgenij|180928|849|m|1978
+Mishra|Mishra, Abhimanyu|193721|760|m|2009
+Mkrtchian|Mkrtchian, Lilit|326843|1397|w|1982
+Mkrtchyan|Mkrtchyan, Mariam|135316|526|w|2004
+Modipalli deekshitha|Modipalli Deekshitha|5873|27|w|2012
+Mohammadi|Mohammadi, Melika|163371|629|w|2010
+Moiseenko|Moiseenko, Alexander|456587|2027|m|1980
+Morozevich|Morozevich, Alexander|472044|2113|m|1977
 Morphy|Morphy, Paul|33724|197|m|1837
-Moser|Moser, Eva|36993|172|w|1982
-Motylev|Motylev, Alexander|426779|2010|m|1979
-Moussard|Moussard, Jules|90917|354|m|1995
-Movsesian|Movsesian, Sergei|579412|2688|m|1978
-Munguntuul|Munguntuul, Batkhuyag|28054|111|w|1987
-Muzychukanna|Muzychuk, Anna|358666|1557|w|1990
-Muzychukmariya|Muzychuk, Mariya|293452|1214|w|1992
-Nabaty|Nabaty, Tamir|109604|439|m|1991
-Naiditsch|Naiditsch, Arkadij|464640|2016|m|1985
-Najdorf|Najdorf, Miguel|294823|1460|m|1910
-Najer|Najer, Evgeniy|418451|1877|m|1977
-Nakamura|Nakamura, Hikaru|1292984|5120|m|1987
-Nakhbayeva|Nakhbayeva, Guliskhan|96542|407|w|1991
-Navara|Navara, David|613911|2632|m|1985
-Nechaeva|Nechaeva, Marina|70386|283|w|1986
-Negi|Negi,Parimarjan|191054|862|m|1993
+Moser|Moser, Eva|37304|173|w|1982
+Motylev|Motylev, Alexander|500648|2335|m|1979
+Moussard|Moussard, Jules|109407|430|m|1995
+Movsesian|Movsesian, Sergei|630899|2929|m|1978
+Munguntuul|Munguntuul, Batkhuyag|42418|163|w|1987
+Mungunzul|Mungunzul, Bat-Erdene|79262|294|w|2005
+Muradli|Muradli, Mahammad|416395|1645|m|2003
+Murzin|Murzin, Volodar|644055|2618|m|2006
+Muzychukanna|Muzychuk, Anna|449446|1929|w|1990
+Muzychukmariya|Muzychuk, Mariya|345288|1420|w|1992
+Nabaty|Nabaty, Tamir|120362|482|m|1991
+Naiditsch|Naiditsch, Arkadij|507096|2195|m|1985
+Najdorf|Najdorf, Miguel|294822|1460|m|1910
+Najer|Najer, Evgeniy|468741|2094|m|1977
+Nakamura|Nakamura, Hikaru|2290974|8977|m|1987
+Nakhbayeva|Nakhbayeva, Guliskhan|125949|522|w|1991
+Narayanansl|Narayanan S L|465106|1891|m|1998
+Navara|Navara, David|832711|3539|m|1985
+Nechaeva|Nechaeva, Marina|74535|298|w|1986
+Negi|Negi,Parimarjan|190986|861|m|1993
 Nemcova|Nemcova, Katerina|6139|30|w|1990
-Nepomniachtchi|Nepomniachtchi, Ian|638020|2657|m|1990
-Nezhmetdinov|Nezhmetdinov, Rashit|43688|205|m|1912
-Nguyen|Nguyen, Ngoc Truongson|282216|1197|m|1990
-Nguyenthai|Nguyen, Thai Dai Van|190945|846|m|2001
-Ni|Ni, Shiqun|385334|1721|w|1997
-Nielsen|Nielsen, Peter Heine|354245|1754|m|1973
-Niemann|Niemann, Hans Moke|228384|894|m|2003
-Nihal sarin|Nihal Sarin|375004|1531|m|2004
-Nikolic|Nikolic, Predrag|452468|2135|m|1960
-Nimzowitsch|Nimzowitsch, Aron|94148|435|m|1886
-Ning|Ning, Kaiyu|86947|355|w|2004
-Nisipeanu|Nisipeanu, Liviu-Dieter|414153|2036|m|1976
-Nomin|Nomin-Erdene, Davaademberel|101783|441|w|2000
-Novikov|Novikov, Igor A|212883|1112|m|1962
-Nunn|Nunn, John|286620|1509|m|1955
-Nyback|Nyback, Tomi|194842|888|m|1985
-Nyzhnyk|Nyzhnyk, Illya|102346|424|m|1996
-Olafsson|Olafsson, Fridrik|162613|846|m|1935
-Oll|Oll, Lembit|165797|879|m|1966
-Onischuk|Onischuk, Alexander|311769|1393|m|1975
-Oparin|Oparin, Grigoriy|253216|988|m|1997
-Osmak|Osmak, Iulija|274438|1093|w|1998
+Nepomniachtchi|Nepomniachtchi, Ian|1056114|4317|m|1990
+Nezhmetdinov|Nezhmetdinov, Rashit|49317|232|m|1912
+Nguyen|Nguyen, Ngoc Truongson|775792|3147|m|1990
+Nguyenthai|Nguyen, Thai Dai Van|249410|1092|m|2001
+Ni|Ni, Shiqun|455078|2018|w|1997
+Nielsen|Nielsen, Peter Heine|355412|1759|m|1973
+Niemann|Niemann, Hans Moke|702371|2776|m|2003
+Nihal sarin|Nihal Sarin|818368|3308|m|2004
+Nikolic|Nikolic, Predrag|466589|2188|m|1960
+Nimzowitsch|Nimzowitsch, Aron|94159|435|m|1886
+Ning|Ning, Kaiyu|97229|397|w|2004
+Nisipeanu|Nisipeanu, Liviu-Dieter|452545|2221|m|1976
+Nomin|Nomin-Erdene, Davaademberel|147710|616|w|2000
+Novikov|Novikov, Igor A|212266|1106|m|1962
+Nunn|Nunn, John|303442|1602|m|1955
+Nurman|Nurman, Alua|84060|342|w|2007
+Nyback|Nyback, Tomi|223542|1014|m|1985
+Nyzhnyk|Nyzhnyk, Illya|99322|422|m|1996
+Olafsson|Olafsson, Fridrik|162614|846|m|1935
+Oll|Oll, Lembit|165480|876|m|1966
+Omonova|Omonova, Umida|104694|413|w|2006
+Onischuk|Onischuk, Alexander|317099|1414|m|1975
+Oparin|Oparin, Grigoriy|140888|577|m|1997
+Osmak|Osmak, Iulija|463915|1844|w|1998
 Ovod|Ovod, Evgenija|28758|124|w|1982
-Pachman|Pachman, Ludek|257858|1339|m|1924
-Padmini|Padmini, Rout|263443|1079|w|1994
-Paehtz|Paehtz, Elisabeth|510127|2220|w|1985
+Pachman|Pachman, Ludek|257853|1339|m|1924
+Padmini|Padmini, Rout|451350|1845|w|1994
+Paehtz|Paehtz, Elisabeth|572560|2463|w|1985
 Paikidze|Paikidze, Nazi|10449|41|w|1993
-Panno|Panno, Oscar|343054|1704|m|1935
-Papp|Papp, Petra|151647|660|w|1993
-Pashikian|Pashikian, Arman|144905|644|m|1987
+Panno|Panno, Oscar|343060|1704|m|1935
+Papp|Papp, Petra|238486|1020|w|1993
+Pashikian|Pashikian, Arman|144983|644|m|1987
 Paulsen|Paulsen, Louis|53121|250|m|1833
-Peng|Peng, Zhaoqin|196020|827|w|1968
+Peng|Peng, Zhaoqin|203078|855|w|1968
 Peptan|Peptan, Corina-Isabela|33087|130|w|1978
-Petrosian|Petrosian, Tigran Vartanovich|346655|1832|m|1929
-Pham|Pham, Le Thao Nguyen|209442|838|w|1987
-Pillsbury|Pillsbury, Harry|69748|316|m|1872
-Pilnik|Pilnik, Herman|167961|765|m|1914
-Piorun|Piorun, Kacper|169327|685|m|1991
-Pogonina|Pogonina, Natalija|304670|1226|w|1985
-Polgarj|Polgar, Judit|261116|1153|w|1976
+Petrosian|Petrosian, Tigran Vartanovich|346522|1830|m|1929
+Pham|Pham, Le Thao Nguyen|694867|2764|w|1987
+Pichot|Pichot, Alan|98339|407|m|1998
+Pillsbury|Pillsbury, Harry|69749|316|m|1872
+Pilnik|Pilnik, Herman|167971|765|m|1914
+Piorun|Piorun, Kacper|179717|727|m|1991
+Pogonina|Pogonina, Natalija|334187|1346|w|1985
+Polgarj|Polgar, Judit|259607|1149|w|1976
 Polgars|Polgar, Sofia|100498|485|w|1969
-Polgarz|Polgar, Zsuzsa|140604|710|w|1969
-Polugaevsky|Polugaevsky, Lev|336508|1737|m|1934
-Ponomariov|Ponomariov, Ruslan|435454|1892|m|1983
-Popov|Popov, Ivan|116640|500|m|1990
-Portisch|Portisch, Lajos|543822|2677|m|1937
-Postny|Postny, Evgeny|617920|2567|m|1981
-Potapova|Potapova, Margarita|225733|912|w|2000
-Potkin|Potkin, Vladimir|295258|1313|m|1982
-Praggnanandhaa r|Praggnanandhaa R|326648|1304|m|2005
-Predke|Predke, Alexandr|120988|468|m|1994
-Psakhis|Psakhis, Lev|332494|1804|m|1958
-Quinteros|Quinteros, Miguel A|207398|968|m|1947
-Radjabov|Radjabov, Teimour|430392|1902|m|1987
-Ragger|Ragger, Markus|338574|1535|m|1988
+Polgarz|Polgar, Zsuzsa|140099|705|w|1969
+Polugaevsky|Polugaevsky, Lev|336399|1736|m|1934
+Ponomariov|Ponomariov, Ruslan|519161|2255|m|1983
+Popov|Popov, Ivan|126167|542|m|1990
+Portisch|Portisch, Lajos|543431|2673|m|1937
+Potapova|Potapova, Margarita|398911|1601|w|2000
+Potkin|Potkin, Vladimir|311997|1391|m|1982
+Praggnanandhaa r|Praggnanandhaa R|578311|2302|m|2005
+Pranav|Pranav, V|784407|3123|m|2006
+Pranesh m|Pranesh M|410606|1661|m|2006
+Pratitee bordoloi|Pratitee Bordoloi|22175|83|w|2013
+Predke|Predke, Alexandr|138973|544|m|1994
+Psakhis|Psakhis, Lev|332078|1800|m|1958
+Puranik|Puranik, Abhimanyu|86994|345|m|2000
+Quinteros|Quinteros, Miguel A|207164|966|m|1947
+Radjabov|Radjabov, Teimour|505496|2234|m|1987
+Ragger|Ragger, Markus|527256|2325|m|1988
 Rajlich|Rajlich, Iweta|50556|201|w|1981
-Rakhmanov|Rakhmanov, Aleksandr|191490|750|m|1989
-Rapport|Rapport, Jovana|240138|990|w|1992
-Rausis|Rausis, Igors|181818|878|m|1961
+Rakhmanov|Rakhmanov, Aleksandr|196975|773|m|1989
+Rakshitta ravi|Rakshitta Ravi|136524|567|w|2005
+Rapport|Rapport, Jovana|260299|1085|w|1992
+Rausis|Rausis, Igors|188792|907|m|1961
 Reinfeld|Reinfeld, Fred|10003|50|m|1910
-Reshevsky|Reshevsky, Samuel Herman|225151|1129|m|1911
-Reti|Reti, Richard|97418|483|m|1889
-Riazantsev|Riazantsev, Alexander|402664|1793|m|1985
-Ribli|Ribli, Zoltan|374895|2103|m|1951
-Robson|Robson, Ray|122205|501|m|1994
-Rodshtein|Rodshtein, Maxim|247000|1087|m|1989
-Roebers|Roebers, Eline|41435|174|w|2006
-Rohde|Rohde, Michael A|93047|448|m|1959
-Roiz|Roiz, Michael|198791|956|m|1983
-Rowson|Rowson, Jonathan|142836|680|m|1977
-Rubinstein|Rubinstein, Akiba|143377|671|m|1880
-Rublevsky|Rublevsky, Sergei|326599|1569|m|1974
-Sadler|Sadler, Matthew D|100965|459|m|1974
-Saduakassova|Saduakassova, Dinara|142655|593|w|1996
-Saemisch|Saemisch, Fritz|9705|55|m|1896
-Safarli|Safarli, Eltaj|190466|803|m|1992
-Sakaev|Sakaev, Konstantin|319167|1571|m|1974
-Salgado|Salgado Lopez,I|338270|1449|m|1991
-Salimova|Salimova, Nurgyul|147205|599|w|2003
-Salov|Salov, Valery|141387|632|m|1964
-Santasiere|Santasiere, Anthony|31103|142|m|1904
-Santoslatasa|Santos Latasa, Jaime|280449|1195|m|1996
-Sarana|Sarana, Alexey|324912|1206|m|2000
-Sargissian|Sargissian, Gabriel|397355|1643|m|1983
-Saric|Saric, Ivan|239822|966|m|1990
-Sasikiran|Sasikiran, Krishnan|411124|1746|m|1981
-Savchenko|Savchenko, Boris|499549|2080|m|1986
-Savitha shri b|Savitha Shri B|37460|152|w|2007
-Savon|Savon, Vladimir A|210352|1107|m|1940
-Schlechter|Schlechter, Carl|126610|637|m|1874
-Sebag|Sebag, Marie|91435|365|w|1986
-Seirawan|Seirawan, Yasser|256477|1224|m|1960
-Serper|Serper, Grigory|140630|705|m|1969
-Sevian|Sevian, Samuel|368868|1470|m|2000
-Shabalov|Shabalov, Alexander|435339|2076|m|1967
-Shamkovich|Shamkovich, Leonid|166711|793|m|1923
-Shankland|Shankland, Samuel L|155587|645|m|1991
-Shen|Shen, Yang|167926|700|w|1989
-Shevchenko|Shevchenko, Kirill|294305|1188|m|2002
-Shirov|Shirov, Alexei|851871|3944|m|1972
-Short|Short, Nigel|563678|2587|m|1965
-Shulman|Shulman, Yuri|208739|999|m|1975
-Shuvalova|Shuvalova, Polina|351462|1377|w|2001
-Shvayger|Shvayger, Yuliya|91341|382|w|1994
-Sindarov|Sindarov, Javokhir|127548|543|m|2005
-Sjugirov|Sjugirov, Sanan|320081|1226|m|1993
-Skripchenko|Skripchenko, Almira|93441|429|w|1976
-Smeets|Smeets, Jan|202205|899|m|1985
-Smirin|Smirin, Ilia|451807|2222|m|1968
-Smyslov|Smyslov, Vasily|476620|2379|m|1922
-So|So, Wesley|647553|2748|m|1993
-Socko|Socko, Monika|968886|3988|w|1978
-Sokolov|Sokolov, Ivan|537680|2499|m|1968
-Soltis|Soltis, Andrew|51424|285|m|1947
-Spassky|Spassky, Boris|389527|2107|m|1937
-Speelman|Speelman, Jonathan|389331|2022|m|1956
-Spielmann|Spielmann, Rudolf|160231|833|m|1883
-Stahlberg|Stahlberg, Gideon|184470|871|m|1908
+Reshevsky|Reshevsky, Samuel Herman|225007|1127|m|1911
+Reti|Reti, Richard|97367|482|m|1889
+Riazantsev|Riazantsev, Alexander|424446|1891|m|1985
+Ribli|Ribli, Zoltan|377434|2115|m|1951
+Robson|Robson, Ray|120143|490|m|1994
+Roebers|Roebers, Eline|216882|903|w|2006
+Rohde|Rohde, Michael A|104209|500|m|1959
+Roiz|Roiz, Michael|201560|974|m|1983
+Rowson|Rowson, Jonathan|145363|693|m|1977
+Rubinstein|Rubinstein, Akiba|143390|671|m|1880
+Rublevsky|Rublevsky, Sergei|326437|1567|m|1974
+Sadhwani|Sadhwani, Raunak|729900|2981|m|2005
+Sadler|Sadler, Matthew D|103333|468|m|1974
+Saduakassova|Saduakassova, Dinara|181239|740|w|1996
+Saemisch|Saemisch, Fritz|10389|58|m|1896
+Safarli|Safarli, Eltaj|188121|805|m|1992
+Sakaev|Sakaev, Konstantin|328651|1612|m|1974
+Salgado|Salgado Lopez,I|362677|1559|m|1991
+Salimova|Salimova, Nurgyul|305539|1219|w|2003
+Salov|Salov, Valery|141165|630|m|1964
+Santasiere|Santasiere, Anthony|31107|142|m|1904
+Santoslatasa|Santos Latasa, Jaime|185772|776|m|1996
+Sarana|Sarana, Alexey|153111|579|m|2000
+Sargissian|Sargissian, Gabriel|452005|1860|m|1983
+Sargsyan|Sargsyan, Anna M.|482421|1912|w|2001
+Saric|Saric, Ivan|263946|1066|m|1990
+Sasikiran|Sasikiran, Krishnan|471194|2001|m|1981
+Savchenko|Savchenko, Boris|613816|2563|m|1986
+Savitha shri b|Savitha Shri B|269600|1055|w|2007
+Savon|Savon, Vladimir A|210143|1106|m|1940
+Schlechter|Schlechter, Carl|126616|637|m|1874
+Sebag|Sebag, Marie|105829|424|w|1986
+Seirawan|Seirawan, Yasser|256344|1223|m|1960
+Serper|Serper, Grigory|140296|702|m|1969
+Sevian|Sevian, Samuel|698484|2747|m|2000
+Shabalov|Shabalov, Alexander|474187|2250|m|1967
+Shamkovich|Shamkovich, Leonid|166273|791|m|1923
+Shankland|Shankland, Samuel L|145867|606|m|1991
+Shen|Shen, Yang|180641|758|w|1989
+Shevchenko|Shevchenko, Kirill|367733|1493|m|2002
+Shirov|Shirov, Alexei|1091081|4997|m|1972
+Short|Short, Nigel|586126|2681|m|1965
+Shukhman|Shukhman, Anna|287913|1163|w|2009
+Shulman|Shulman, Yuri|208512|997|m|1975
+Shuvalova|Shuvalova, Polina|864422|3329|w|2001
+Shvayger|Shvayger, Yuliya|96713|404|w|1994
+Sindarov|Sindarov, Javokhir|428405|1768|m|2005
+Sivanandan|Sivanandan, Bodhana|100629|373|w|2015
+Sjugirov|Sjugirov, Sanan|223037|869|m|1993
+Skripchenko|Skripchenko, Almira|101091|462|w|1976
+Smeets|Smeets, Jan|223693|991|m|1985
+Smyslov|Smyslov, Vasily|476378|2376|m|1922
+So|So, Wesley|1059889|4369|m|1993
+Socko|Socko, Monika|1130661|4643|w|1978
+Sokolov|Sokolov, Ivan|556864|2584|m|1968
+Soltis|Soltis, Andrew|51417|285|m|1947
+Song|Song, Yuxin|176539|745|w|2005
+Spassky|Spassky, Boris|389181|2103|m|1937
+Speelman|Speelman, Jonathan|398760|2067|m|1956
+Spielmann|Spielmann, Rudolf|160233|833|m|1883
+Stahlberg|Stahlberg, Gideon|184412|870|m|1908
 Staunton|Staunton, Howard|42922|212|m|1810
-Stefanova|Stefanova, Antoaneta|600397|2561|w|1979
-Stein|Stein, Leonid|152109|750|m|1934
+Stefanova|Stefanova, Antoaneta|666453|2822|w|1979
+Stein|Stein, Leonid|152114|750|m|1934
 Steinitz|Steinitz, William|100228|484|m|1836
-Suetin|Suetin, Alexey S|228515|1129|m|1926
-Sutovsky|Sutovsky, Emil|289727|1348|m|1977
-Svidler|Svidler, Peter|721266|3417|m|1976
-Swiercz|Swiercz, Dariusz|206583|798|m|1994
-Szabo|Szabo, Laszlo|313339|1608|m|1917
-Taimanov|Taimanov, Mark|399427|1968|m|1926
-Tal|Tal, Mikhail|416281|2215|m|1936
-Tan|Tan, Zhongyi|275736|1142|w|1991
-Tania|Tania, Sachdev|22402|89|w|1986
-Tari|Tari, Aryan|170429|678|m|1999
-Tarrasch|Tarrasch, Siegbert|118583|542|m|1862
-Tartakower|Tartakower, Savielly|229993|1113|m|1887
-Teichmann|Teichmann, Richard|86790|442|m|1868
-Timman|Timman, Jan H|618116|2925|m|1951
-Timofeev|Timofeev, Artyom|633140|2618|m|1985
-Tiviakov|Tiviakov, Sergei|565920|2676|m|1973
-Tkachiev|Tkachiev, Vladislav|272190|1377|m|1973
-Tokhirjonova|Tokhirjonova, Gulrukhbegim|201788|791|w|1999
-Tomashevsky|Tomashevsky, Evgeny|364060|1579|m|1987
-Topalov|Topalov, Veselin|466815|2033|m|1975
-Tsolakidou|Tsolakidou, Stavroula|144220|598|w|2000
-Turov|Turov, Maxim|276905|1307|m|1979
+Suetin|Suetin, Alexey S|228527|1129|m|1926
+Sukandar|Sukandar, Irine Kharisma|13893|50|w|1992
+Suleymanli|Suleymanli, Aydin|330679|1393|m|2005
+Sutovsky|Sutovsky, Emil|296355|1379|m|1977
+Svane|Svane, Frederik|587925|2319|m|2004
+Swiercz|Swiercz, Dariusz|177862|695|m|1994
+Szabo|Szabo, Laszlo|312491|1604|m|1917
+Taimanov|Taimanov, Mark|399281|1966|m|1926
+Tal|Tal, Mikhail|415983|2212|m|1936
+Tan|Tan, Zhongyi|449357|1843|w|1991
+Tang|Tang, Zoey|90416|366|w|2008
+Tania|Tania, Sachdev|28009|113|w|1986
+Tari|Tari, Aryan|130005|538|m|1999
+Tarrasch|Tarrasch, Siegbert|118585|542|m|1862
+Tartakower|Tartakower, Savielly|229942|1112|m|1887
+Teichmann|Teichmann, Richard|86834|442|m|1868
+Ter-sahakyan|Ter-Sahakyan, Samvel|166712|674|m|1993
+Theodorou|Theodorou, Nikolas|435659|1753|m|2000
+Timman|Timman, Jan H|620782|2937|m|1951
+Timofeev|Timofeev, Artyom|735116|3049|m|1985
+Tiviakov|Tiviakov, Sergei|598949|2815|m|1973
+Tkachiev|Tkachiev, Vladislav|271956|1375|m|1973
+Tokhirjonova|Tokhirjonova, Gulrukhbegim|358247|1421|w|1999
+Tomashevsky|Tomashevsky, Evgeny|409300|1790|m|1987
+Toncheva|Toncheva, Nadya|345496|1355|w|2005
+Topalov|Topalov, Veselin|474479|2065|m|1975
+Tsolakidou|Tsolakidou, Stavroula|262764|1084|w|2000
+Turov|Turov, Maxim|307252|1450|m|1979
 Turova|Turova, Irina|5819|27|w|1979
-Uhlmann|Uhlmann, Wolfgang|498578|2460|m|1935
-Unzicker|Unzicker, Wolfgang|248261|1290|m|1925
-Ushenina|Ushenina, Anna|360376|1495|w|1985
-Vachierlagrave|Vachier-Lagrave, Maxime|777403|3248|m|1990
-Vaganian|Vaganian, Rafael A|433490|2061|m|1951
-Vaishali|Vaishali R|212829|868|w|2001
-Vallejopons|Vallejo Pons, Francisco|503522|2293|m|1982
-Vanforeest|Van Foreest, Jorden|397344|1641|m|1999
-Vankampen|Van Kampen, Robin|69016|288|m|1994
-Vantika agrawal|Vantika Agrawal|170569|683|w|2002
-Vanwely|Van Wely, Loek|524366|2277|m|1972
+Uhlmann|Uhlmann, Wolfgang|498258|2457|m|1935
+Unzicker|Unzicker, Wolfgang|248168|1289|m|1925
+Ushenina|Ushenina, Anna|417657|1719|w|1985
+Vachierlagrave|Vachier-Lagrave, Maxime|1199342|4925|m|1990
+Vaganian|Vaganian, Rafael A|506274|2374|m|1951
+Vaishali|Vaishali R|349686|1410|w|2001
+Vallejopons|Vallejo Pons, Francisco|549020|2496|m|1982
+Vanforeest|Van Foreest, Jorden|608997|2496|m|1999
+Vanforeestm|Van Foreest, Machteld|97383|410|w|2007
+Vankampen|Van Kampen, Robin|71793|300|m|1994
+Vantika agrawal|Vantika Agrawal|275727|1101|w|2002
+Vanwely|Van Wely, Loek|528109|2290|m|1972
 Vasilevich|Vasilevich, Tatjana|35248|162|w|1977
-Vega|Vega Gutierrez, Sabrina|305347|1359|w|1987
-Vidit|Vidit, Santosh Gujrathi|230883|920|m|1994
+Vega|Vega Gutierrez, Sabrina|383090|1673|w|1987
+Velpulasarayu|Velpula Sarayu|44196|197|w|2006
+Vidit|Vidit, Santosh Gujrathi|177020|733|m|1994
 Vijayalakshmi|Vijayalakshmi, Subbaraman|16338|62|w|1979
-Vitiugov|Vitiugov, Nikita|392643|1714|m|1987
-Vo|Vo, Thi Kim Phung|117171|427|w|1993
-Voit|Voit, Daria|168067|700|w|1994
-Volokitin|Volokitin, Andrei|310245|1399|m|1986
-Wagner|Wagner, Dinara|8497|33|w|1999
-Waitzkin|Waitzkin, Joshua|55963|264|m|1976
-Wang|Wang, Jue|544289|2306|w|1995
-Wangannie|Wang, Annie|44285|176|w|2002
-Wangh|Wang, Hao|379477|1617|m|1989
-Wangpin|Wang, Pin|44019|199|w|1974
-Wei|Wei, Yi|280785|1202|m|1999
-Winawer|Winawer, Szymon|41716|180|m|1838
-Wojtaszek|Wojtaszek, Radoslaw|495590|2167|m|1987
-Wojtkiewicz|Wojtkiewicz, Aleksander|250062|1373|m|1963
-Wolff|Wolff, Patrick|100334|488|m|1968
-Xiao|Xiao, Yiyi|71724|307|w|1996
+Vitiugov|Vitiugov, Nikita|468108|2044|m|1987
+Vo|Vo, Thi Kim Phung|157229|572|w|1993
+Voit|Voit, Daria|257011|1063|w|1994
+Vokhidov|Vokhidov, Shamsiddin|684067|2779|m|2002
+Volokitin|Volokitin, Andrei|383935|1720|m|1986
+Wagner|Wagner, Dinara|132774|551|w|1999
+Waitzkin|Waitzkin, Joshua|55904|263|m|1976
+Wang|Wang, Jue|617369|2621|w|1995
+Wangannie|Wang, Annie|46022|182|w|2002
+Wangh|Wang, Hao|438116|1865|m|1989
+Wangpin|Wang, Pin|45485|208|w|1974
+Wei|Wei, Yi|412601|1737|m|1999
+Winawer|Winawer, Szymon|41599|178|m|1838
+Wojtaszek|Wojtaszek, Radoslaw|571702|2505|m|1987
+Wojtkiewicz|Wojtkiewicz, Aleksander|249175|1363|m|1963
+Wolff|Wolff, Patrick|101777|493|m|1968
+Woodward|Woodward, Andy|190946|804|m|2010
+Xiao|Xiao, Yiyi|126152|534|w|1996
 Xie|Xie Jun|117992|551|m|1970
-Xiong|Xiong, Jeffery|554255|2327|m|2000
-Yates|Yates, Frederick D|4209|26|m|1884
-Ye|Ye Jiangchuan|108733|538|m|1960
-Yermolinsky|Yermolinsky, Alex|281448|1403|m|1958
-Yip|Yip, Carissa|92170|381|w|2003
-Yu|Yu, Yangyi|389061|1594|m|1994
-Yudasin|Yudasin, Leonid|264014|1340|m|1959
+Xiong|Xiong, Jeffery|1224809|5112|m|2000
+Xu|Xu, Xiangyu|288260|1290|m|1999
+Yakubboev|Yakubboev, Nodirbek|382418|1555|m|2002
+Yan|Yan, Tianqi|95374|405|w|2002
+Yaolan|Yao, Lan|93339|376|w|2000
+Yates|Yates, Frederick D|3984|25|m|1884
+Ye|Ye Jiangchuan|109516|542|m|1960
+Yermolinsky|Yermolinsky, Alex|303657|1502|m|1958
+Yilmaz|Yilmaz, Mustafa|157969|629|m|1992
+Yip|Yip, Carissa|177885|721|w|2003
+Yu|Yu, Yangyi|571038|2315|m|1994
+Yudasin|Yudasin, Leonid|292357|1490|m|1959
 Zaiatz|Zaiatz, Elena|6840|26|w|1969
-Zatonskih|Zatonskih, Anna|62427|280|w|1978
-Zawadzka|Zawadzka, Jolanta|300051|1244|w|1987
-Zhai|Zhai, Mo|121079|491|w|1996
-Zhang|Zhang, Xiaowen|291677|1261|w|1989
-Zhao|Zhao, Xue|305353|1206|w|1985
-Zhigalko|Zhigalko, Sergei|676349|2891|m|1989
-Zhou|Zhou, Jianchao|259418|1121|m|1988
-Zhu|Zhu, Chen|202854|835|w|1976
-Zhuj|Zhu, Jiner|144185|567|w|2002
-Zhukova|Zhukova, Natalia|331465|1488|w|1979
-Zimina|Zimina, Olga|12402|54|w|1982
-Zukertort|Zukertort, Johannes Hermann|49181|228|m|1842
-Zvjaginsev|Zvjaginsev, Vadim|427635|2051|m|1976
+Zatonskih|Zatonskih, Anna|75662|331|w|1978
+Zawadzka|Zawadzka, Jolanta|343373|1419|w|1987
+Zhai|Zhai, Mo|187945|774|w|1996
+Zhang|Zhang, Xiaowen|315250|1369|w|1989
+Zhao|Zhao, Xue|326228|1295|w|1985
+Zhigalko|Zhigalko, Sergei|1374828|5731|m|1989
+Zhou|Zhou, Jianchao|338411|1485|m|1988
+Zhu|Zhu, Chen|232781|949|w|1976
+Zhuj|Zhu, Jiner|364540|1438|w|2002
+Zhukova|Zhukova, Natalia|388701|1724|w|1979
+Zimina|Zimina, Olga|15946|69|w|1982
+Zukertort|Zukertort, Johannes Hermann|49184|228|m|1842
+Zvjaginsev|Zvjaginsev, Vadim|514724|2455|m|1976

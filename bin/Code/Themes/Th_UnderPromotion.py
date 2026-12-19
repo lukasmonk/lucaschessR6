@@ -13,6 +13,8 @@ class UnderPromotion(CheckTheme.CheckTheme):
 
         mrm: EngineResponse.MultiEngineResponse
         pos_rm: int
+        if move.analysis is None:
+            return False
         mrm, pos_rm = move.analysis
         rm: EngineResponse.EngineResponse = mrm.li_rm[pos_rm]
         if rm.promotion and rm.promotion.lower() != "q":

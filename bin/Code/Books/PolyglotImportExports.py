@@ -16,7 +16,8 @@ from Code.Base.Constantes import (
     WHITE,
 )
 from Code.Databases import DBgames
-from Code.QT import Colocacion, Controles, FormLayout, Iconos, QTDialogs, QTMessages, QTUtils, SelectFiles
+from Code.QT import Colocacion, Controles, FormLayout, Iconos, QTDialogs, QTMessages, QTProgressBars, QTUtils, \
+    SelectFiles
 from Code.SQL import UtilSQL
 from Code.Z import Util
 
@@ -153,7 +154,7 @@ class PolyglotExport:
     def export_create_polyglot(self, path_bin, uniform):
         total = len(self.db_entries)
 
-        bp = QTMessages.ProgressBarSimple(self.wpolyglot, _("Create book"), os.path.basename(path_bin), total)
+        bp = QTProgressBars.ProgressBarSimple(self.wpolyglot, _("Create book"), os.path.basename(path_bin), total)
         wpoly = FasterCode.PolyglotWriter(path_bin)
 
         bp.mostrar()
@@ -396,7 +397,7 @@ class PolyglotImport:
             if not collisions:
                 return
 
-        bp = QTMessages.ProgressBarSimple(self.wpolyglot, _("Import"), os.path.basename(path_bin), total)
+        bp = QTProgressBars.ProgressBarSimple(self.wpolyglot, _("Import"), os.path.basename(path_bin), total)
 
         pol_import = FasterCode.Polyglot(path_bin)
         canceled = False
@@ -527,17 +528,17 @@ class PolyglotImport:
 
     @staticmethod
     def add_pgn(
-        path_pgn,
-        plies,
-        in_opening,
-        st_results,
-        st_side,
-        li_players,
-        bunknown_convert,
-        ftime,
-        time_dispatch,
-        dispatch,
-        fadd,
+            path_pgn,
+            plies,
+            in_opening,
+            st_results,
+            st_side,
+            li_players,
+            bunknown_convert,
+            ftime,
+            time_dispatch,
+            dispatch,
+            fadd,
     ):
         time_prev = ftime()
         cancelled = False
@@ -1058,15 +1059,15 @@ def test_players(li_players, player) -> bool:
 
 
 def add_db(
-    db,
-    plies,
-    in_opening,
-    st_results,
-    st_side,
-    li_players,
-    unknown_convert,
-    dispatch,
-    fadd,
+        db,
+        plies,
+        in_opening,
+        st_results,
+        st_side,
+        li_players,
+        unknown_convert,
+        dispatch,
+        fadd,
 ):
     time_prev = time.monotonic()
     cancelled = False
@@ -1081,7 +1082,7 @@ def add_db(
             fadd(k, ct, p)
         acc.clear()
 
-    dispatch(True, db.all_reccount(), 0)
+    dispatch(True, len(db), 0)
     for num_games, (xpv, result, white, black) in enumerate(db.yield_polyglot()):
         if (time.monotonic() - time_prev) >= 0.1:
             time_prev = time.monotonic()

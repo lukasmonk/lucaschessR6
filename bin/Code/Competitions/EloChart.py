@@ -1,7 +1,7 @@
 import datetime
 
 from PySide6 import QtCore, QtGui, QtWidgets
-from PySide6.QtCharts import QChart, QChartView, QLineSeries, QValueAxis, QSplineSeries
+from PySide6.QtCharts import QChart, QChartView, QLineSeries, QValueAxis
 
 import Code
 from Code.Base import Game

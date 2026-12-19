@@ -225,6 +225,11 @@ class Procesador:
         tmr.extern_database(file)
         self.run_action(TB_QUIT)
 
+    def reinit_database(self):
+        tm = ToolsMenu.ToolsMenu(self)
+        tmr = ToolsMenuRun.ToolsMenuRun(tm)
+        tmr.database("R", self.configuration.get_last_database())
+
     def openings_lines(self):
         tm = ToolsMenu.ToolsMenu(self)
         tmr = ToolsMenuRun.ToolsMenuRun(tm)

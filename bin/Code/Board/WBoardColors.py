@@ -500,9 +500,10 @@ class WBoardColors(LCDialog.LCDialog):
         lb_piezas = crea_lb(_("Pieces"))
         for entry in Util.listdir(Code.path_resource("Pieces")):
             if entry.is_dir():
-                li.append((entry.name, entry.name))
+                li.append((entry.name, entry.name, Code.all_pieces.icono("K", entry.name)))
         li.sort(key=lambda x: x[0])
         self.cbPiezas = Controles.CB(self, li, self.config_board.nomPiezas()).capture_changes(self.update_board_m)
+        self.cbPiezas.setIconSize(QtCore.QSize(26, 26))
         self.chbDefPiezas = by_default(self.config_board.siDefPiezas())
         l2mas1(ly_otros, 0, lb_piezas, self.cbPiezas, self.chbDefPiezas)
 

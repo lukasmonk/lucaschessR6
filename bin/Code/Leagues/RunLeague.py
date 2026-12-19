@@ -1,5 +1,3 @@
-import sys
-
 from PySide6 import QtWidgets
 
 import Code
@@ -10,7 +8,6 @@ from Code.Main import InitApp
 from Code.Openings import OpeningsStd
 from Code.QT import Iconos, Piezas
 from Code.Workers import RunWorker, Worker
-from Code.Z import Util
 
 
 class LeagueWorker(RunWorker.RunWorker):

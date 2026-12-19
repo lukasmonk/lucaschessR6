@@ -245,6 +245,7 @@ def read_engines(folder_engines):
     # cm.set_multipv(10, 64) Da problemas
 
     mas("irina", "Lucas Monge", "0.24", "https://github.com/lukasmonk/irina", "irina.exe", 1600)
+    mas("k30", "Lucas Monge", "1.0.1", "", "k30.exe", 2400)
     
     mas(
         "rodentii",
@@ -501,4 +502,5 @@ def li_engines_fixed_elo() -> tuple:
         ("eguzki", 1000, 2700),
         ("ct800", 1000, 2500),
         ("patricia", 500, 3000),
+        ("k30", 0, 2000),
     )  # delfi  siempre juegan a mucho mas nivel

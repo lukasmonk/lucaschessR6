@@ -3473,3 +3473,9 @@ def pmMoveDown():
 
 def MoveDown():
     return iget("MoveDown")
+
+def pmInventario():
+    return iget("pmInventario")
+
+def Inventario():
+    return iget("Inventario")

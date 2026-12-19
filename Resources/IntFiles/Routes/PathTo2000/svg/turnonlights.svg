@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  
+  <rect x="8" y="8" width="240" height="240" rx="16" fill="#f7f4ef" stroke="#2c3e50" stroke-width="6" />
+
+  
+  <rect x="20" y="20" width="216" height="216" rx="8" fill="none" stroke="#c8b89d" stroke-width="2" stroke-dasharray="6 4" />
+
+  
+  <g transform="translate(62, 62)">
+    <rect x="0" y="0" width="132" height="132" rx="4" fill="#ebe3d5" stroke="#2c3e50" stroke-width="3" />
+  </g>
+
+  
+  <g transform="translate(128, 128)">
+    
+    <circle cx="0" cy="0" r="24" fill="#f1c40f" stroke="#2c3e50" stroke-width="3" />
+    
+    <circle cx="0" cy="0" r="14" fill="#fef9e7" />
+  </g>
+
+  
+  <g stroke="#2c3e50" stroke-width="4" stroke-linecap="round" transform="translate(128, 128)">
+    
+    <line x1="0" y1="-36" x2="0" y2="-56" />
+    <line x1="0" y1="36" x2="0" y2="56" />
+    <line x1="-36" y1="0" x2="-56" y2="0" />
+    <line x1="36" y1="0" x2="56" y2="0" />
+
+    
+    <line x1="25" y1="-25" x2="40" y2="-40" />
+    <line x1="25" y1="25" x2="40" y2="40" />
+    <line x1="-25" y1="25" x2="-40" y2="40" />
+    <line x1="-25" y1="-25" x2="-40" y2="-40" />
+  </g>
+</svg>

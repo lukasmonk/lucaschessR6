@@ -5,7 +5,8 @@ import Code
 from Code.Base import Game
 from Code.Base.Constantes import WHITE, BLACK
 from Code.Openings import OpeningsStd
-from Code.QT import Colocacion, Columnas, Controles, Delegados, FormLayout, Grid, Iconos, QTDialogs, QTMessages
+from Code.QT import Colocacion, Columnas, Controles, Delegados, FormLayout, Grid, Iconos
+from Code.QT import QTDialogs, QTMessages, QTProgressBars
 
 OPENINGS_WHITE, OPENINGS_BLACK, MOVES_WHITE, MOVES_BLACK = range(4)
 
@@ -538,7 +539,7 @@ class WPlayer(QtWidgets.QWidget):
             return
 
         self.rebuilding = True
-        pb = QTMessages.ProgressBarWithTime(self, _("Working..."), formato1="%p%")
+        pb = QTProgressBars.ProgressBarWithTime(self, _("Working..."), formato1="%p%")
         pb.mostrar()
         li_fields = ["RESULT", "XPV", "WHITE", "BLACK"]
         dic_openings = {"white": {}, "black": {}}

@@ -24,9 +24,12 @@ class BackRankMate(CheckTheme.CheckTheme):
         # Posición final
         position_before: Position.Position = move.position_before
         position: Position.Position = position_before.copia()
-        li_pv = rm.pv.split(" ")
-        for pos, pv in enumerate(li_pv):
-            position.play_pv(pv)
+        li_pv = rm.pv.split()
+        if not li_pv:
+            return False
+        position.play_pv(" ".join(li_pv))
+        if not position.is_mate():
+            return False
 
         # Posición rey
         cr_king = position.get_pos_king(not is_white)
@@ -37,18 +40,16 @@ class BackRankMate(CheckTheme.CheckTheme):
         # El mate es con dama o torre
         cr_mate = li_pv[-1][2:4]
         pz_mate = position.get_pz(cr_mate)
-        if pz_mate.lower() not in "qr":
+        if not pz_mate or pz_mate.lower() not in "qr" or pz_mate.isupper() != is_white:
             return False
 
-        # No hay pieces entre la pz_mate y el rey (que no haya una descubierta)
+        # The mating rook or queen must itself attack the king along a clear rank or file.
         c_king, r_king = self.cr_col_row(cr_king)
         c_mate, r_mate = self.cr_col_row(cr_mate)
-        if abs(c_king - c_mate) > 1:
-            df = +1 if c_mate > c_king else -1
-            for col in range(c_king + df, c_mate, df):
-                cr = self.col_row_cr(col, r_king)
-                if position.get_pz(cr):
-                    return False
+        if c_king != c_mate and r_king != r_mate:
+            return False
+        if cr_king not in self.squares_attacked_by_piece(position, cr_mate):
+            return False
 
         # que esté bloqueado por sus propias pieces
         row_pzs = 6 if is_white else 1
@@ -66,28 +67,5 @@ class BackRankMate(CheckTheme.CheckTheme):
                             return False
                 else:
                     return False
-
-        return True
-
-        position_before: Position.Position = move.position_before
-        # pz = position_before.get_pz(rm.from_sq)
-        # if pz.lower() not in ("q", "r"):
-        #     return False
-
-        # More than one move
-        li_pv = rm.pv.split(" ")
-        # if len(li_pv) == 1:
-        #     return False
-
-        # The opposing king is on the last row and does not move from it in any move.
-        position = position_before.copia()
-        row_bq = "8" if is_white else "1"
-
-        for pv in li_pv:
-            pos_king = position.get_pos_king(not is_white)
-            row = pos_king[1]
-            if row != row_bq:
-                return False
-            position.play_pv(pv)
 
         return True

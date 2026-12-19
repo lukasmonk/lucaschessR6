@@ -1,4 +1,3 @@
-import sys
 import time
 
 from PySide6 import QtWidgets
@@ -11,6 +10,7 @@ from Code.Base.Constantes import (
     KIB_BESTMOVE_ONELINE,
     KIB_CANDIDATES,
     KIB_DATABASES,
+    KIB_DB_SUMMARY,
     KIB_GAVIOTA,
     KIB_INDEXES,
     KIB_POLYGLOT,
@@ -27,6 +27,7 @@ from Code.Kibitzers import (
     Kibitzers,
     WKibBooks,
     WKibDatabases,
+    WKibDBSummary,
     WKibEngine,
     WKibGaviota,
     WKibIndex,
@@ -37,7 +38,6 @@ from Code.Main import InitApp
 from Code.Openings import OpeningsStd
 from Code.QT import GarbageCollector, QTUtils
 from Code.SQL import UtilSQL
-from Code.Z import Util
 
 
 class Orden:
@@ -212,6 +212,9 @@ class CPU:
 
         elif self.tipo == KIB_DATABASES:
             self.ventana = WKibDatabases.WKibDatabases(self)
+
+        elif self.tipo == KIB_DB_SUMMARY:
+            self.ventana = WKibDBSummary.WKibDBSummary(self)
 
         self.ventana.show()
 

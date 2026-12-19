@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess leagues - Help</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --ink: #1e2830;
+    --muted: #5d6b72;
+    --card: #ffffff;
+    --line: #e2e7ee;
+    --accent: #1f5fa8;
+    --accent-dark: #143f6f;
+    --accent-soft: #e8f1fb;
+    --gold: #a8730b;
+    --gold-soft: #fdf3dc;
+    --green: #2e7d32;
+    --green-soft: #e8f3e9;
+    --warn: #b8540b;
+    --warn-soft: #fdf0e3;
+    --radius: 14px;
+    --shadow: 0 10px 30px rgba(35, 45, 50, 0.08);
+    --font: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 17px;
+    line-height: 1.65;
+  }
+
+  .page {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 28px 22px 70px;
+  }
+
+  /* ---------------------------------------------------------------- hero */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 22px;
+    padding: 46px 44px 40px;
+    color: #fff;
+    background:
+      radial-gradient(circle at 88% 12%, rgba(255, 255, 255, 0.18), transparent 42%),
+      linear-gradient(135deg, #0e2c50 0%, #164b7f 48%, #1f5fa8 100%);
+    box-shadow: var(--shadow);
+  }
+
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(45deg, rgba(255,255,255,.045) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.045) 75%),
+      linear-gradient(45deg, rgba(255,255,255,.045) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.045) 75%);
+    background-size: 68px 68px;
+    background-position: 0 0, 34px 34px;
+    pointer-events: none;
+  }
+
+  .hero > * { position: relative; z-index: 1; }
+
+  .eyebrow {
+    margin: 0 0 12px;
+    font-size: 0.78rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #c9ddf3;
+    font-weight: 700;
+  }
+
+  .hero h1 {
+    margin: 0;
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  .hero .lead {
+    margin: 16px 0 0;
+    max-width: 660px;
+    font-size: 1.12rem;
+    color: #e4eefa;
+  }
+
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 26px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .badges li {
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+
+  /* ------------------------------------------------------------- layout */
+  section { margin-top: 42px; }
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 18px;
+    font-size: 1.65rem;
+    letter-spacing: -0.01em;
+  }
+
+  h2 .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    min-width: 38px;
+    height: 38px;
+    padding: 0 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  h3 {
+    margin: 26px 0 10px;
+    font-size: 1.18rem;
+  }
+
+  p { margin: 0 0 14px; }
+
+  a { color: var(--accent-dark); }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 24px 26px;
+    box-shadow: var(--shadow);
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  /* ------------------------------------------------------------ quick start */
+  .quick {
+    margin-top: 22px;
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 20px;
+  }
+
+  .quick .card { padding: 26px 28px; }
+
+  .quick h2 { margin: 0 0 12px; font-size: 1.1rem; }
+  .quick h2 .num { width: 0; height: 0; display: none; }
+
+  .checklist {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: quick;
+  }
+
+  .checklist li {
+    position: relative;
+    counter-increment: quick;
+    padding: 8px 0 8px 42px;
+    border-bottom: 1px dashed var(--line);
+  }
+
+  .checklist li:last-child { border-bottom: 0; }
+
+  .checklist li::before {
+    content: counter(quick);
+    position: absolute;
+    left: 0;
+    top: 9px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    border: 1px solid #c9dcf1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  .toc {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    columns: 2;
+    column-gap: 22px;
+  }
+
+  .toc li { margin: 0 0 8px; break-inside: avoid; }
+
+  .toc a {
+    display: inline-block;
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 600;
+    border-bottom: 1px solid transparent;
+  }
+
+  .toc a:hover { color: var(--accent-dark); border-bottom-color: var(--accent); }
+
+  /* ---------------------------------------------------------------- callouts */
+  .callout {
+    border-left: 5px solid var(--accent);
+    background: var(--accent-soft);
+    border-radius: 0 10px 10px 0;
+    padding: 14px 18px;
+    margin: 18px 0;
+  }
+
+  .callout strong { color: var(--accent-dark); }
+
+  .callout.tip { border-color: var(--gold); background: var(--gold-soft); }
+  .callout.tip strong { color: var(--gold); }
+
+  .callout.note { border-color: var(--green); background: var(--green-soft); }
+  .callout.note strong { color: var(--green); }
+
+  .callout.warning { border-color: var(--warn); background: var(--warn-soft); }
+  .callout.warning strong { color: var(--warn); }
+
+  /* ---------------------------------------------------------------- tables */
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--card);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 560px;
+    font-size: 0.95rem;
+  }
+
+  th, td {
+    padding: 11px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+
+  th {
+    background: #eef1f6;
+    color: #37454c;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:nth-child(even) { background: #fbfcfe; }
+
+  .center { text-align: center; }
+
+  code {
+    background: #eef1f6;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 1px 6px;
+    font-size: 0.9em;
+  }
+
+  .pill {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    font-size: 0.78rem;
+    font-weight: 700;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  .pill.green { background: var(--green-soft); color: var(--green); }
+  .pill.gold { background: var(--gold-soft); color: var(--gold); }
+
+  /* ------------------------------------------------------------------- faq */
+  details {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 0 18px;
+    margin-bottom: 10px;
+  }
+
+  details[open] { box-shadow: var(--shadow); }
+
+  summary {
+    cursor: pointer;
+    padding: 15px 0;
+    font-weight: 700;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  summary::-webkit-details-marker { display: none; }
+
+  summary::before {
+    content: "+";
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    font-weight: 800;
+    flex: 0 0 24px;
+  }
+
+  details[open] summary::before { content: "-"; }
+
+  details .answer { padding: 0 0 16px 36px; color: #3a474e; }
+
+  /* ----------------------------------------------------------------- footer */
+  .footer {
+    margin-top: 52px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.86rem;
+    text-align: center;
+  }
+
+  .back-top {
+    display: inline-block;
+    margin-top: 10px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  /* -------------------------------------------------------------- responsive */
+  @media (max-width: 820px) {
+    .quick { grid-template-columns: 1fr; }
+    .grid-3 { grid-template-columns: 1fr; }
+    .toc { columns: 1; }
+    .hero { padding: 34px 26px 32px; }
+    .page { padding: 18px 14px 50px; }
+    .card { padding: 20px; }
+  }
+
+  @media print {
+    body { background: #fff; font-size: 12pt; }
+    .hero { box-shadow: none; }
+    .card, .table-wrap, details { box-shadow: none; }
+    .toc { display: none; }
+    section { break-inside: avoid-page; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ============================================================ HERO -->
+  <header class="hero" id="top">
+    <p class="eyebrow">Lucas Chess &middot; Competition</p>
+    <h1>Chess leagues</h1>
+    <p class="lead">
+      A complete guide to the league module: create a championship with engines and human
+      players, play your own matches, let the workers simulate the rest and follow the
+      standings season after season.
+    </p>
+    <ul class="badges">
+      <li>Double round robin</li>
+      <li>Divisions and promotions</li>
+      <li>Engines and human players</li>
+      <li>Automatic workers</li>
+      <li>Season after season</li>
+    </ul>
+  </header>
+
+  <!-- ========================================================= QUICK START -->
+  <div class="quick">
+    <div class="card">
+      <h2>Start here: the short version</h2>
+      <ol class="checklist">
+        <li>Open <strong>Compete &rsaquo; Chess leagues</strong>.</li>
+        <li>Press <strong>Create</strong>, give the league a name.</li>
+        <li>Add engines and human players, and check the <strong>divisions</strong>.</li>
+        <li>Adjust the <strong>options</strong> (clocks, adjudicator, scores) and <strong>Save</strong>.</li>
+        <li>Press <strong>Run</strong>, then <strong>Launch workers</strong> to simulate the engine matches.</li>
+        <li>Double-click your own matches in <strong>Games</strong> and play them.</li>
+        <li>When the last round is finished, the <strong>next season</strong> starts automatically.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>Contents</h2>
+      <ul class="toc">
+        <li><a href="#overview">What is a league?</a></li>
+        <li><a href="#list">1. The league list</a></li>
+        <li><a href="#config">2. Creating a league</a></li>
+        <li><a href="#options">3. League options</a></li>
+        <li><a href="#window">4. The league window</a></li>
+        <li><a href="#workers">5. Workers and simulation</a></li>
+        <li><a href="#play">6. Playing your matches</a></li>
+        <li><a href="#seasons">7. Seasons and promotions</a></li>
+        <li><a href="#export">8. Exporting games</a></li>
+        <li><a href="#tips">Tips</a></li>
+        <li><a href="#faq">Questions and answers</a></li>
+        <li><a href="#reference">Quick reference</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ============================================================ OVERVIEW -->
+  <section id="overview">
+    <h2><span class="num">?</span> What is a league?</h2>
+    <div class="card">
+      <p>
+        A <strong>league</strong> is a long-running championship played in
+        <strong>rounds</strong> (also called <em>journeys</em> in some dialogs). The players of
+        each division face each other <strong>twice</strong>: once with the white pieces and
+        once with the black pieces &mdash; a <strong>double round robin</strong>. With
+        <em>n</em> players in a division, a season therefore lasts
+        <strong>2&nbsp;&times;&nbsp;(n&nbsp;&minus;&nbsp;1)</strong> rounds.
+      </p>
+      <p>
+        The participants can be <strong>engines</strong>, <strong>human players</strong> or a
+        mix of both. Engine vs engine matches are played in the background by
+        <strong>workers</strong> (extra Lucas Chess processes), while you play your own games
+        on the board, with clocks and all the usual tools.
+      </p>
+      <ul>
+        <li>
+          <strong>Points</strong> are awarded for every match (3 for a win, 1 for a draw and 0
+          for a loss by default &mdash; you can change these values).
+        </li>
+        <li>
+          <strong>Elo</strong> is recalculated after every game with the usual FIDE formula, so
+          every player has a live rating and a rating change column.
+        </li>
+        <li>
+          When a season ends, the best players of each division move <strong>up</strong> and
+          the worst ones move <strong>down</strong>, and a new season begins with the updated
+          Elo ratings.
+        </li>
+      </ul>
+
+      <div class="callout note">
+        <strong>Everything is saved.</strong> Leagues live in their own files inside the
+        leagues folder, and every season is stored inside the league file. You can close the
+        window at any time and continue later, with the workers still running if you want.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================== LIST -->
+  <section id="list">
+    <h2><span class="num">1</span> The league list</h2>
+    <div class="card">
+      <p>
+        <strong>Compete &rsaquo; Chess leagues</strong> opens the list of your leagues. Each row
+        shows the <strong>name</strong> and the <strong>date</strong> of the last change, sorted
+        from newest to oldest.
+      </p>
+
+      <h3>Toolbar</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Button</th>
+              <th>What it does</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Close</strong></td><td>Leaves the module and returns to the main menu.</td></tr>
+            <tr><td><strong>Run</strong></td><td>Opens the selected league. A double-click on a row does the same.</td></tr>
+            <tr><td><strong>Create</strong></td><td>Asks for a name and opens the configuration window of a new league.</td></tr>
+            <tr><td><strong>Edit</strong></td><td>Opens the configuration window of the selected league.</td></tr>
+            <tr><td><strong>Rename</strong></td><td>Changes the name of the selected league (the file is renamed too).</td></tr>
+            <tr><td><strong>Copy</strong></td><td>Duplicates the selected league under a new name.</td></tr>
+            <tr><td><strong>Remove</strong></td><td>Deletes the selected league and its results, after confirmation.</td></tr>
+            <tr><td><strong>Help</strong></td><td>Opens this guide in your browser.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout tip">
+        <strong>Tip:</strong> copy a league when you want to keep a finished season as a
+        souvenir and start a fresh championship with the same players and options.
+      </div>
+
+      <div class="callout warning">
+        <strong>Careful:</strong> <strong>Remove</strong> deletes the league file
+        (<code>.league</code>) and its work file. There is no recycle bin, so be sure before
+        confirming.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================= CONFIG -->
+  <section id="config">
+    <h2><span class="num">2</span> Creating and configuring a league</h2>
+    <div class="card">
+      <p>
+        The configuration window has two panels: <strong>Options</strong> on the left (the rules
+        of the championship) and <strong>Players</strong> on the right (who takes part).
+      </p>
+
+      <h3>Toolbar</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Button</th><th>What it does</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Save</strong></td><td>Saves the league and closes the window.</td></tr>
+            <tr><td><strong>Cancel</strong></td><td>Closes without saving the changes of this session.</td></tr>
+            <tr><td><strong>External engines</strong></td><td>Opens the window to register engines that are not yet available in Lucas Chess.</td></tr>
+            <tr><td><strong>Remove all seasons</strong></td><td>Only appears once the league has started: erases every season and result so the league becomes editable again.</td></tr>
+            <tr><td><strong>Help</strong></td><td>Opens this guide in your browser.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>The Players panel</h3>
+      <ul>
+        <li>
+          <span class="pill">++ Engines</span> opens the engine selector to add a
+          <strong>group of engines</strong> at once (already selected ones are kept).
+        </li>
+        <li>
+          <span class="pill">+ Human</span> adds a <strong>human player</strong>. You are asked
+          for a name and an Elo (1200 by default).
+        </li>
+        <li>
+          <span class="pill">+ Engine</span> adds a <strong>single engine</strong> from the
+          installed list.
+        </li>
+        <li>
+          The grid has three editable columns: <strong>Division</strong>, <strong>Name</strong>
+          and <strong>Elo</strong> (1&ndash;4000).
+        </li>
+        <li>
+          <strong>Double-click a header</strong> to sort the list by division or by Elo;
+          <strong>Delete</strong> removes the selected player; clearing a name asks whether you
+          want to remove the player.
+        </li>
+        <li>
+          <strong>Right-click an engine</strong> shows its details (path, options, etc.).
+        </li>
+        <li>
+          Human players are shown in <strong>bold</strong>, and each row is tinted with the
+          colour of its division.
+        </li>
+      </ul>
+
+      <h3>The division counters</h3>
+      <p>
+        Above the grid, one label per division shows how many players it contains:
+        <span class="pill green">green</span> when the division has enough players,
+        <span class="pill gold">gray</span> when it does not. Empty divisions are hidden.
+      </p>
+      <ul>
+        <li>A division needs at least <strong>3 players</strong>, and at least
+          <strong>2&nbsp;&times;&nbsp;the migration value</strong> (see the options below).</li>
+        <li>
+          When you add a player it is placed automatically in the highest division that already
+          contains a player with an equal or lower Elo (or in the first division if there is
+          none). You can change it afterwards in the <strong>Division</strong> column.
+        </li>
+        <li>You can use up to <strong>20 divisions</strong>.</li>
+      </ul>
+
+      <div class="callout note">
+        <strong>The league is only editable before the first season.</strong> As soon as a
+        season exists, the Players panel is hidden and the score and migration options are
+        disabled, so that a started championship cannot be altered by accident. Use
+        <strong>Remove all seasons</strong> if you really need to rebuild it.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ OPTIONS -->
+  <section id="options">
+    <h2><span class="num">3</span> League options</h2>
+    <p>Every value of the <strong>Options</strong> panel, with its default and meaning.</p>
+
+    <div class="card">
+      <h3>Adjudication (avoiding endless games)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Option</th><th class="center">Default</th><th>Meaning</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Minimum centipawns to assign winner</strong></td>
+              <td class="center">350</td>
+              <td>
+                If one side is this far ahead (3.5 pawns) for long enough, the game is awarded
+                to it without playing it out. <strong>0 disables it.</strong> The recycle button
+                toggles between 0 and 350.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Maximum centipawns to assign draw</strong></td>
+              <td class="center">10</td>
+              <td>
+                If the position is evaluated as level (within 0.1 pawn) the game is declared a
+                draw. <strong>0 disables it.</strong>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Minimum movements to assign draw</strong></td>
+              <td class="center">80</td>
+              <td>
+                The draw adjudication only applies after this many half-moves, so openings and
+                early middlegames are never judged as draws. The recycle button also sets the
+                other two values to their defaults.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Adjudicator &rsaquo; Engine</strong></td>
+              <td class="center">Tutor engine</td>
+              <td>The engine used to decide those adjudicated results.</td>
+            </tr>
+            <tr>
+              <td><strong>Adjudicator &rsaquo; Time in seconds</strong></td>
+              <td class="center">5.0</td>
+              <td>Thinking time given to the adjudicator for each decision.</td>
+            </tr>
+            <tr>
+              <td><strong>Slow down the movement of pieces</strong></td>
+              <td class="center">Off</td>
+              <td>Makes the workers animate the moves, which is slower but nicer to watch.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Clocks</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Option</th><th class="center">Default</th><th>Meaning</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Engine vs engine &rsaquo; Total minutes</strong></td>
+              <td class="center">3.0</td>
+              <td>Time control for simulated games. A value of 0 or less falls back to 3 minutes.</td>
+            </tr>
+            <tr>
+              <td><strong>Engine vs engine &rsaquo; Seconds added per move</strong></td>
+              <td class="center">0</td>
+              <td>Increment for every move of the simulated games.</td>
+            </tr>
+            <tr>
+              <td><strong>Engine vs human &rsaquo; Total minutes</strong></td>
+              <td class="center">15.0</td>
+              <td>Your time control. <strong>0 means no clocks</strong> (an untimed game).</td>
+            </tr>
+            <tr>
+              <td><strong>Engine vs human &rsaquo; Seconds added per move</strong></td>
+              <td class="center">6</td>
+              <td>Increment added after each of your moves and each engine move.</td>
+            </tr>
+            <tr>
+              <td><strong>Extra minutes for the player</strong></td>
+              <td class="center">0.0</td>
+              <td>Extra time given only to you, as a compensation for facing an engine.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Opening book for the engines</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Option</th><th class="center">Default</th><th>Meaning</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Book</strong></td>
+              <td class="center">-</td>
+              <td>
+                Book used by engines that do not have one of their own (the engine's own book
+                always wins). The <strong>+</strong> button opens the book manager.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Move selection</strong></td>
+              <td class="center">Uniform random</td>
+              <td>
+                How a move is chosen from the book: <em>Always the highest percentage</em>,
+                <em>Proportional random</em> or <em>Uniform random</em>.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Max depth</strong></td>
+              <td class="center">0</td>
+              <td>Maximum number of plies played from the book. 0 means no limit.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Season and scoring</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Option</th><th class="center">Default</th><th>Meaning</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Opponents who change divisions every season</strong></td>
+              <td class="center">3</td>
+              <td>
+                The migration value: the top players of each division are promoted and the
+                bottom ones are relegated at the end of the season (never from the first
+                division upwards, nor from the last one downwards). It also sets the minimum
+                size of a division.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>System score &rsaquo; Win / Draw / Loss</strong></td>
+              <td class="center">3 / 1 / 0</td>
+              <td>Points awarded to each player for a won, drawn or lost game.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout tip">
+        <strong>Tip:</strong> with a migration of 3 every division needs at least
+        <strong>6 players</strong>. Lower the migration value if you want a smaller league.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================= WINDOW -->
+  <section id="window">
+    <h2><span class="num">4</span> The league window</h2>
+    <div class="card">
+      <p>
+        Pressing <strong>Run</strong> opens the league. The title shows the league name and the
+        <strong>active season</strong>. The window has four tabs at the bottom:
+        <strong>Classification</strong>, <strong>Crosstabs</strong>, <strong>Games</strong> and
+        <strong>All games</strong>.
+      </p>
+
+      <h3>Toolbar</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Button</th><th>What it does</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Close</strong></td><td>Leaves the league and returns to the list of leagues.</td></tr>
+            <tr>
+              <td><strong>Launch workers</strong></td>
+              <td>
+                Starts the background simulation of the engine matches of the current round.
+                Hidden when the season is finished.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Update</strong></td>
+              <td>
+                Reloads the results written by the workers. The window also refreshes by itself
+                every few seconds while workers are running.
+              </td>
+            </tr>
+            <tr><td><strong>Export</strong></td><td>Saves the games of the season to a database.</td></tr>
+            <tr>
+              <td><strong>Seasons</strong></td>
+              <td>
+                Appears when there is more than one season (or the season is finished): lets
+                you browse the seasons of the league.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Config</strong></td>
+              <td>
+                Two options: <em>Launch new workers when a matchday ends</em> (automatic
+                continuation of the simulation) and <em>Players</em> (rename players or change
+                the engine of a player).
+              </td>
+            </tr>
+            <tr><td><strong>Help</strong></td><td>Opens this guide in your browser.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Tab: Classification</h3>
+      <p>
+        One sub-tab per division. Each row is a player, with the following columns:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Column</th><th>Meaning</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Player</strong></td><td>Name of the participant.</td></tr>
+            <tr><td><strong>Pts</strong></td><td>Points, using the values of <em>System score</em>.</td></tr>
+            <tr><td><strong>GP</strong></td><td>Games played.</td></tr>
+            <tr><td><strong>W / D / L</strong></td><td>Games won, drawn and lost.</td></tr>
+            <tr><td><strong>Current ELO</strong></td><td>Live rating, updated after every game.</td></tr>
+            <tr><td><strong>&Delta;</strong></td><td>Rating change since the start of the season.</td></tr>
+            <tr><td><strong>Initial ELO</strong></td><td>Rating at the start of the season.</td></tr>
+            <tr>
+              <td><strong>&#9744; n / &#9632; n</strong></td>
+              <td>
+                One column per opponent: &#9744; for the game with White, &#9632; for the game
+                with Black. The cell shows the points you took from that opponent, or
+                <strong>-</strong> if the game has not been played yet.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>
+          The table is sorted by <strong>points</strong>, then by <strong>wins</strong>, then
+          by <strong>Elo gain</strong>, then by <strong>current Elo</strong>; remaining ties are
+          resolved by a draw made when the season was created.
+        </li>
+        <li>
+          <strong>Double-click a player</strong> to see the menu of his games;
+          <strong>double-click a cell of the matrix</strong> to open the game of that pairing.
+        </li>
+      </ul>
+
+      <h3>Tab: Crosstabs</h3>
+      <p>
+        The results matrix of each division: rows are players, columns are their rivals. The
+        colour tells the result of the game the row player had with the column player
+        (win, draw, loss, or no game yet). Double-click the diagonal cell to list all the games
+        of that player, or any other cell to open that particular game.
+      </p>
+
+      <h3>Tab: Games</h3>
+      <p>
+        The matches of a single round, with navigation buttons (first, previous, <em>current</em>,
+        next, last) and a round selector. A blue <strong>Current</strong> label marks the round
+        that is actually being played.
+      </p>
+      <ul>
+        <li><strong>Double-click a finished game</strong> to replay it on the board.</li>
+        <li>
+          <strong>Double-click a pending match with a human</strong> to play it (see the next
+          section).
+        </li>
+        <li>
+          <strong>Right-click</strong> a finished human game to <em>Show game</em> or
+          <em>Remove</em> it (removing puts the match back as pending); right-click a White or
+          Black name to see the details of that engine.
+        </li>
+      </ul>
+
+      <h3>Tab: All games</h3>
+      <p>
+        Every game of the season with filters: <strong>Division</strong>, <strong>Journey</strong>
+        (round), <strong>White</strong>, <strong>Black</strong>, <strong>Player</strong> and
+        <strong>Result</strong>. Double-click a row to watch the game. This filtered list is
+        also what <strong>Export</strong> saves when this tab is the active one.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============================================================ WORKERS -->
+  <section id="workers">
+    <h2><span class="num">5</span> Workers and the simulation</h2>
+    <div class="card">
+      <p>
+        Engine vs engine matches are not played inside this window: they are delegated to
+        <strong>workers</strong>, which are separate Lucas Chess processes that play games in
+        the background and write the results into the league file.
+      </p>
+      <ol>
+        <li>Press <strong>Launch workers</strong>.</li>
+        <li>
+          Choose how many workers to start &mdash; up to the number of <strong>CPU cores</strong>
+          of your computer. More workers finish the round faster, but leave less power for
+          anything else you do.
+        </li>
+        <li>
+          Each worker takes a pending engine match, plays it and looks for the next one. The
+          window refreshes itself and the standings update while you watch.
+        </li>
+        <li>
+          When a round ends, the next one begins automatically if
+          <strong>Config &rsaquo; Launch new workers when a matchday ends</strong> is active
+          (it is, by default).
+        </li>
+      </ol>
+
+      <div class="callout note">
+        <strong>Only engine vs engine matches are simulated.</strong> Matches that involve a
+        human player always wait for you, and they also keep the round active.
+      </div>
+
+      <div class="callout warning">
+        <strong>Engines must exist.</strong> If an engine of the league has been uninstalled or
+        moved, Lucas Chess warns you with its path before launching the workers. Fix the engine
+        (or remove the player from the league) and try again.
+      </div>
+
+      <div class="callout tip">
+        <strong>Workers are independent.</strong> You can close the league window, even the main
+        window, and the workers keep playing. Come back later and press <strong>Update</strong>
+        (or simply open the league) to see the new results.
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================ PLAY -->
+  <section id="play">
+    <h2><span class="num">6</span> Playing your matches</h2>
+    <div class="card">
+      <p>
+        In the <strong>Games</strong> tab, double-click a pending match that involves a human
+        player to play it:
+      </p>
+      <ul>
+        <li>
+          <strong>Engine vs human:</strong> the game starts on the board against the engine,
+          with the colours of the match. The clock uses the <em>Engine vs human</em> values,
+          including your extra minutes. You get the usual game toolbar: resign, draw request,
+          pause, <strong>adjourn</strong>, configuration and utilities.
+        </li>
+        <li>
+          <strong>Human vs human:</strong> a normal game between two people at the same
+          computer. You enter the moves of both sides; if the result is not clear at the end,
+          you are asked for it.
+        </li>
+      </ul>
+      <ul>
+        <li>
+          <strong>Adjourn</strong> saves the game so it can be resumed later; if Lucas Chess
+          closes unexpectedly, the game is recovered the next time you start that same match.
+        </li>
+        <li>
+          A finished game can be replayed at any time by double-clicking it, and removed (to be
+          played again) with the right button.
+        </li>
+        <li>
+          If you prefer, matches can also be opened from the <strong>Classification</strong> and
+          <strong>Crosstabs</strong> tabs.
+        </li>
+      </ul>
+
+      <div class="callout tip">
+        <strong>Tip:</strong> play your own matches first and launch the workers afterwards.
+        That way the simulation of the round is not waiting for you in the middle.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================= SEASONS -->
+  <section id="seasons">
+    <h2><span class="num">7</span> Seasons and promotions</h2>
+    <div class="card">
+      <p>
+        A season is over when the <strong>last round has no pending matches</strong>. At that
+        moment:
+      </p>
+      <ol>
+        <li>The final classification of every division is computed.</li>
+        <li>
+          The top <strong>migration</strong> players of each division are promoted to the
+          division above, and the bottom ones are relegated to the division below (the first
+          and last divisions keep their own players).
+        </li>
+        <li>Every player starts the new season with his <strong>current Elo</strong>.</li>
+        <li>
+          A new set of rounds is drawn for each division, again as a double round robin, and
+          the season counter goes up.
+        </li>
+      </ol>
+      <p>
+        Use the <strong>Seasons</strong> button to move between the seasons of the league and
+        review old classifications and games. The window title always tells you which season
+        you are looking at.
+      </p>
+
+      <div class="callout warning">
+        <strong>Need a fresh start?</strong> Open the configuration window of the league and
+        press <strong>Remove all seasons</strong>. Every season and result is erased and the
+        league becomes editable again (players, Elo and options). This cannot be undone.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================== EXPORT -->
+  <section id="export">
+    <h2><span class="num">8</span> Exporting games</h2>
+    <div class="card">
+      <p>
+        The <strong>Export</strong> button saves the games of the season to a database, so you
+        can study them later with the usual database tools.
+      </p>
+      <ul>
+        <li>Choose the destination database, or create a new one.</li>
+        <li>
+          By default <strong>all the games of the season</strong> are saved. If the active tab
+          is <strong>All games</strong>, only the games left after the filters are saved.
+        </li>
+        <li>
+          Duplicated games are skipped and the final message tells you how many games were
+          really saved.
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================================================================= TIPS -->
+  <section id="tips">
+    <h2><span class="num">*</span> Tips</h2>
+    <div class="card">
+      <ul>
+        <li>
+          <strong>Start small.</strong> A league with one division of 6 to 10 players is easy
+          to follow and finishes quickly; you can always copy it and grow it later.
+        </li>
+        <li>
+          <strong>Balance the divisions.</strong> Similar Elo values inside a division produce
+          tighter and more interesting championships.
+        </li>
+        <li>
+          <strong>Watch the migration value.</strong> It decides both how much movement there
+          is between divisions and the minimum size of each division.
+        </li>
+        <li>
+          <strong>Use the adjudicator.</strong> Without it, equal engine games can go on for
+          hundreds of moves and slow the whole simulation down.
+        </li>
+        <li>
+          <strong>Let the workers run</strong> while you do something else; the standings take
+          care of themselves.
+        </li>
+        <li>
+          <strong>Check the &Delta; column.</strong> It shows who is in form and who is losing
+          ground, even when the points table says otherwise.
+        </li>
+        <li>
+          <strong>Export the interesting seasons</strong> to a database before removing a
+          league, so the games are not lost.
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================================================================== FAQ -->
+  <section id="faq">
+    <h2><span class="num">?</span> Questions and answers</h2>
+
+    <details>
+      <summary>Nothing happens when I double-click a pending match. Why?</summary>
+      <div class="answer">
+        Only matches with a <strong>human</strong> can be played by you. Engine vs engine
+        matches are simulated by the workers: press <strong>Launch workers</strong> and they
+        will be played in the background.
+      </div>
+    </details>
+
+    <details>
+      <summary>How many workers should I launch?</summary>
+      <div class="answer">
+        As many as you are offered, up to the number of CPU cores, if the computer is otherwise
+        idle. Reduce the number if you want to keep using Lucas Chess for other things at the
+        same time.
+      </div>
+    </details>
+
+    <details>
+      <summary>I cannot edit the players of the league. What is wrong?</summary>
+      <div class="answer">
+        A season has already been created, so the league is frozen to keep the results
+        consistent. Press <strong>Remove all seasons</strong> in the configuration window if
+        you want to start over from scratch.
+      </div>
+    </details>
+
+    <details>
+      <summary>The engine of one of the players is missing.</summary>
+      <div class="answer">
+        The workers refuse to start and show the path of the missing executable. Register the
+        engine again (<strong>External engines</strong> in the configuration window), or edit
+        the players from <strong>Config &rsaquo; Players</strong> and assign another engine to
+        that player.
+      </div>
+    </details>
+
+    <details>
+      <summary>Can I change the Elo of the players during the season?</summary>
+      <div class="answer">
+        Not in the league: the Elo column of the configuration window is only used when the
+        league is created. From then on the rating evolves with the results of the games.
+      </div>
+    </details>
+
+    <details>
+      <summary>What does the &ldquo;-&rdquo; mean in the classification matrix?</summary>
+      <div class="answer">
+        That the game between those two players has not been played yet. As soon as the workers
+        (or you) complete it, the cell shows the points obtained with White and with Black.
+      </div>
+    </details>
+
+    <details>
+      <summary>Does a human match block the rest of the round?</summary>
+      <div class="answer">
+        Yes. The current round stays active until all its matches, including yours, have a
+        result. The workers will nevertheless simulate the engine matches of that round.
+      </div>
+    </details>
+
+    <details>
+      <summary>I removed a game by mistake.</summary>
+      <div class="answer">
+        Right-click it in the <strong>Games</strong> tab and use <strong>Remove</strong> only
+        for played human games &mdash; that puts the match back as pending so it can be replayed.
+        There is no undo for the removal of a league itself, so use <strong>Copy</strong> before
+        experimenting.
+      </div>
+    </details>
+
+    <details>
+      <summary>Do I need to keep the window open for the workers to play?</summary>
+      <div class="answer">
+        No. The workers are separate processes: they keep playing even if you close the league
+        window. Just open the league again later (or press <strong>Update</strong>) to see the
+        new results.
+      </div>
+    </details>
+
+    <details>
+      <summary>How long is a season?</summary>
+      <div class="answer">
+        With <em>n</em> players in a division, <strong>2&nbsp;&times;&nbsp;(n&nbsp;&minus;&nbsp;1)</strong>
+        rounds, because every pairing is played twice. Ten players means 18 rounds of
+        5 matches each.
+      </div>
+    </details>
+  </section>
+
+  <!-- ============================================================ REFERENCE -->
+  <section id="reference">
+    <h2><span class="num">#</span> Quick reference</h2>
+
+    <h3>Default values</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Setting</th><th class="center">Default</th><th>Setting</th><th class="center">Default</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Resign threshold</td><td class="center">350 cp</td><td>Migration</td><td class="center">3</td></tr>
+          <tr><td>Draw range</td><td class="center">10 cp</td><td>Score win / draw / loss</td><td class="center">3 / 1 / 0</td></tr>
+          <tr><td>Minimum plies for draw</td><td class="center">80</td><td>Engine vs engine</td><td class="center">3 min + 0 s</td></tr>
+          <tr><td>Adjudicator time</td><td class="center">5 s</td><td>Engine vs human</td><td class="center">15 min + 6 s</td></tr>
+          <tr><td>Book</td><td class="center">none</td><td>Extra minutes for player</td><td class="center">0</td></tr>
+          <tr><td>Book selection</td><td class="center">Uniform random</td><td>Max book depth</td><td class="center">0 (no limit)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Key numbers</h3>
+    <div class="grid-3">
+      <div class="card">
+        <h3>Structure</h3>
+        <p>Up to <strong>20</strong> divisions.</p>
+        <p>Minimum <strong>3</strong> players per division (or 2&nbsp;&times;&nbsp;migration).</p>
+        <p><strong>Double</strong> round robin: every pairing twice.</p>
+      </div>
+      <div class="card">
+        <h3>Season</h3>
+        <p><strong>2&nbsp;&times;&nbsp;(n&nbsp;&minus;&nbsp;1)</strong> rounds per division.</p>
+        <p>Promotions and relegations of <strong>migration</strong> players.</p>
+        <p>Elo carried over and updated every game.</p>
+      </div>
+      <div class="card">
+        <h3>Simulation</h3>
+        <p>Workers: up to <strong>CPU cores</strong> processes.</p>
+        <p>Auto-refresh every <strong>5&ndash;20</strong> seconds.</p>
+        <p>Only <strong>engine vs engine</strong> games are simulated.</p>
+      </div>
+    </div>
+
+    <div class="callout note">
+      <strong>Remember:</strong> the league is a marathon, not a sprint. Launch the workers,
+      play your own games when you have time, and let the standings tell the story of the
+      season.
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>
+      Chess leagues is part of Lucas Chess. This guide opens from the <strong>Help</strong>
+      button in the leagues windows.
+    </p>
+    <a class="back-top" href="#top">Back to top</a>
+  </footer>
+
+</div>
+</body>
+</html>

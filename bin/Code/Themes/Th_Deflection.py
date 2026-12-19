@@ -46,7 +46,10 @@ class Deflection(CheckTheme.CheckTheme):
 
         #  Condicion 4: con la pieza movida, se liberan casillas defendidas
         pv_rival1 = li_pv[1]
-        li_rival_defended_previous = self.squares_defended_by_piece(move.position_before, pv_rival1[:2])
+        # Se toma la defensa justo después de NUESTRO movimiento (no antes): si
+        # nuestra jugada ya había liberado la casilla (interferencia o captura),
+        # no debe atribuirse a la deflexión de la respuesta rival.
+        li_rival_defended_previous = self.squares_defended_by_piece(move.position, pv_rival1[:2])
         position = move.position.copia()
         position.play_pv(pv_rival1)
         li_rival_defended_after = self.squares_defended_by_piece(position, pv_rival1[2:4])
@@ -57,7 +60,7 @@ class Deflection(CheckTheme.CheckTheme):
         # Quitamos las que están defendidas por otras pieces del rival
         is_white = move.is_white()
         st_rival_undefended_final = {
-            square for square in st_rival_undefended if not self.square_attacked(move.position, square, not is_white)
+            square for square in st_rival_undefended if not self.square_defended(position, square, not is_white)
         }
 
         # Caso se captura una pieza en una de las casillas no defendidas o lleva a un mate o promocione

@@ -24,7 +24,7 @@ from Code.QT import (
 )
 from Code.SQL import UtilSQL
 from Code.Z import Util
-from Code.ZQT import WindowPotencia
+from Code.CalculatingPower import CalculatingPower
 
 
 class WDailyTestBase(LCDialog.LCDialog):
@@ -224,7 +224,7 @@ class WDailyTestBase(LCDialog.LCDialog):
                 self.fns = ""
 
         if not li_r:
-            li_r = WindowPotencia.lee_varias_lineas_mfn(self.pruebas)
+            li_r = CalculatingPower.lee_varias_lineas_mfn(self.pruebas)
 
         # liR = liFens
         w = WDailyTest(self, li_r, self.engine, self.seconds, self.fns)

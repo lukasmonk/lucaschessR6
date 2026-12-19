@@ -55,7 +55,7 @@ from Code.Books import Books, WBooks
 from Code.Engines import EngineManagerPlay, EngineResponse, Engines, SelectEngines
 from Code.ManagerBase import Manager
 from Code.Openings import Opening, OpeningLines
-from Code.PlayAgainstEngine import Personalities, WPlayAgainstEngine
+from Code.PlayAgainstEngine import Personalities, WPlayAgainstEngine, WOneMove
 from Code.QT import Iconos, QTDialogs, QTMessages, QTUtils
 from Code.Translations import TrListas
 from Code.Tutor import Tutor
@@ -601,20 +601,7 @@ class ManagerPlayAgainstEngine(Manager.Manager):
             tc.set_labels()
 
             if tc.time_is_consumed():
-                t = time.monotonic()
-                if is_player and self.ask_question(
-                    f"{_X(_('%1 has won on time.'), self.rival_name)}\n\n{_('Add time and keep playing?')}",
-                ):
-                    min_x = WPlayAgainstEngine.get_extra_minutes(self.main_window)
-                    if min_x:
-                        more = time.monotonic() - t
-                        tc.add_extra_seconds(min_x * 60 + more)
-                        tc.set_labels()
-                        return
-                self.game.set_termination(TERMINATION_WIN_ON_TIME, RESULT_WIN_BLACK if is_white else RESULT_WIN_WHITE)
-                self.state = ST_ENDGAME  # necesario que esté antes de stop_clock para no entrar en bucle
-                self.stop_clock(is_player)
-                self.show_result()
+                self.flag_fallen(is_player)
                 return
 
             elif is_player and tc.is_zeitnot():
@@ -625,6 +612,25 @@ class ManagerPlayAgainstEngine(Manager.Manager):
         time_s = tc.stop()
         self.show_time(is_player)
         return time_s
+
+    def flag_fallen(self, is_player: bool) -> bool:
+        """El reloj del bando que debe mover ha caído. Devuelve True si hay ampliación de tiempo y se sigue."""
+        tc = self.tc_player if is_player else self.tc_rival
+        t = time.monotonic()
+        if is_player and self.ask_question(
+                f"{_X(_('%1 has won on time.'), self.rival_name)}\n\n{_('Add time and keep playing?')}"
+        ):
+            min_x = WPlayAgainstEngine.get_extra_minutes(self.main_window)
+            if min_x:
+                tc.add_extra_seconds(min_x * 60 + (time.monotonic() - t))
+                tc.set_labels()
+                return True
+        is_white = self.game.last_position.is_white
+        self.game.set_termination(TERMINATION_WIN_ON_TIME, RESULT_WIN_BLACK if is_white else RESULT_WIN_WHITE)
+        self.state = ST_ENDGAME  # necesario que esté antes de stop_clock para no entrar en bucle
+        self.stop_clock(is_player)
+        self.show_result()
+        return False
 
     def run_action(self, key: int):
         if key == TB_CANCEL:
@@ -1269,7 +1275,7 @@ class ManagerPlayAgainstEngine(Manager.Manager):
                 return resp
 
     def select_book_move_base(
-        self, book: Books.Book, book_select: int
+            self, book: Books.Book, book_select: int
     ) -> tuple[bool, int | None, int | None, str | None]:
         fen = self.last_fen()
 
@@ -1341,6 +1347,12 @@ class ManagerPlayAgainstEngine(Manager.Manager):
 
         move = self.check_human_move(from_sq, to_sq, promotion, not self.is_tutor_enabled)
         if not move:
+            return False
+
+        if self.timed and self.tc_player.time_is_consumed():
+            # La bandera cayó antes de completar la jugada: se juzga ya, no cuando el motor
+            # agote (o no) su propio tiempo
+            self.flag_fallen(True)
             return False
 
         if not self.player_has_moved_mandatory(move):
@@ -1459,7 +1471,12 @@ class ManagerPlayAgainstEngine(Manager.Manager):
         # TUTOR---------------------------------------------------------------------------------------------------------
         is_mate = move.is_mate
         self.analyze_end()  # tiene que acabar siempre
-        if not is_mate and self.is_tutor_enabled and not self.game_over_message_pww:
+        if (
+            not is_mate
+            and self.is_tutor_enabled
+            and not self.game_over_message_pww
+            and self.mrm_tutor is not None
+        ):
             if not self.tutor_book.si_esta(fen_base, a1h8):
                 rm_user, n = self.mrm_tutor.search_rm(a1h8)
                 if not rm_user:
@@ -1472,9 +1489,12 @@ class ManagerPlayAgainstEngine(Manager.Manager):
                     self.state = ST_PLAYING
                     self.pon_toolbar(ToolbarState.HUMAN_PLAYING)
                     if self.mrm_tutor is None:
+                        self.is_tutor_analysing = False
+                        self.is_analyzing = False
                         self.tc_player.restart()
                         self.enable_toolbar()
                         self.main_window.pensando_tutor(False)
+                        self.continue_human()
                         return False
                     rm_user, n = self.mrm_tutor.search_rm(a1h8)
                 self.main_window.pensando_tutor(False)
@@ -1810,7 +1830,7 @@ class ManagerPlayAgainstEngine(Manager.Manager):
             self.premove = None
 
     def pww_centipawns_lost(
-        self, mrm: EngineResponse.MultiEngineResponse, rm_user: EngineResponse.EngineResponse
+            self, mrm: EngineResponse.MultiEngineResponse, rm_user: EngineResponse.EngineResponse
     ) -> int:
         if len(self.game.li_moves) == 0:
             best = mrm.best_rm_ordered()
@@ -2045,9 +2065,8 @@ class ManagerPlayAgainstEngine(Manager.Manager):
             return
         last_move = self.game.move(-1)
         position = last_move.position_before
-        from Code.PlayAgainstEngine import WOneMove
 
-        w = WOneMove.WOneMove(self.main_window, position)
+        w = WOneMove.WOneMove(self.main_window, last_move)
         w.exec()
         if w.result is None:
             return
@@ -2056,7 +2075,9 @@ class ManagerPlayAgainstEngine(Manager.Manager):
 
         self.board.disable_eboard_here()
 
-        last_move = self.game.move(-1)
+        game_var = Game.Game(last_move.position_before)
+        game_var.read_pv(self.rm_rival.pv)
+
         self.game.remove_only_last_movement()
         self.set_position(position)
         ok, error, move = Move.get_game_move(self.game, self.game.last_position, from_sq, to_sq, promotion)
@@ -2068,6 +2089,7 @@ class ManagerPlayAgainstEngine(Manager.Manager):
         move.set_clock_ms(last_move.clock_ms)
         fen_ultimo = self.last_fen()
         self.move_the_pieces(move.list_piece_moves, True)
+        move.add_variation(game_var)
         self.add_move(move)
         self.beep_extended(False)
         if hasattr(last_move, "cacheTime"):

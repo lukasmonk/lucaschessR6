@@ -14,7 +14,7 @@ from Code.Base.Constantes import (
     POS_TUTOR_VERTICAL,
 )
 from Code.Engines import Priorities
-from Code.QT import Colocacion, Columnas, Controles, Delegados, Grid, Iconos, LCDialog, QTDialogs, QTUtils, SelectFiles
+from Code.QT import Colocacion, Columnas, Controles, Delegados, Grid, Iconos, LCDialog, QTDialogs, SelectFiles
 from Code.Z import Util
 
 
@@ -330,12 +330,12 @@ class WConfTutor(QtWidgets.QWidget):
             control.capture_changes(self.set_changed)
 
         for control in (
-            self.cb_priority,
-            self.cb_board_position,
-            self.ed_time,
-            self.ed_depth,
-            self.ed_multipv,
-            self.cb_type,
+                self.cb_priority,
+                self.cb_board_position,
+                self.ed_time,
+                self.ed_depth,
+                self.ed_multipv,
+                self.cb_type,
         ):
             control.capture_changes(self.set_changed)
 
@@ -446,12 +446,12 @@ class WConfAnalyzer(QtWidgets.QWidget):
         self.setLayout(lyh)
 
         for control in (
-            self.cb_priority,
-            self.ed_multipv,
-            self.ed_depth,
-            self.ed_time,
-            self.ed_depth_ab,
-            self.ed_time_ab,
+                self.cb_priority,
+                self.ed_multipv,
+                self.ed_depth,
+                self.ed_time,
+                self.ed_depth_ab,
+                self.ed_time_ab,
         ):
             control.capture_changes(self.set_changed)
 

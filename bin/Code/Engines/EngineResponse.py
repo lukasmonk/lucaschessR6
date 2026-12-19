@@ -542,7 +542,7 @@ class MultiEngineResponse:
             self.dicDepth[depth][rm.movimiento()] = rm.score_abs5()
 
     def add_rm(self, rm):
-        # Para los analysis MultiPV donde no han considerado una move
+        # Para los analysis MultiPV donde no han considerado un move
         max_depth = 0
         included = False
         items = list(self.dicMultiPV.items())  # Crear lista para iterar seguro

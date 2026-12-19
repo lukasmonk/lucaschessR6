@@ -122,7 +122,7 @@ if exist "FasterCode.pyx" del /f /q "FasterCode.pyx"
 echo.
 echo === Copying FasterCode to its destination folder ===
 echo.
-copy /Y *.pyd ..\..\OS\windows
+copy /Y *.pyd ..\..\OS\win32
 
 echo.
 echo ============================================

@@ -12,6 +12,10 @@ from Code.SQL import Base
 from Code.Z import Util
 
 
+def tamer_task_passes(moves, minimum_moves, hints, max_hints, extra_moves):
+    return hints <= max_hints and moves <= minimum_moves + extra_moves
+
+
 class HorsesHistorico:
     def __init__(self, file, test):
         self.file = file
@@ -202,16 +206,23 @@ class WHorses(LCDialog.LCDialog):
     current_position: int
     celdas_ocupadas: list
 
-    def __init__(self, owner, test, titulo, icono):
+    def __init__(self, owner, test, titulo, icono, max_hints=None, extra_moves=None):
         LCDialog.LCDialog.__init__(self, owner, titulo, icono, "horses")
 
-        self.historico = owner.historico
+        if (max_hints is None) != (extra_moves is None):
+            raise ValueError("Both tamer task limits must be set together")
+
+        self.historico = getattr(owner, "historico", None)
         self.procesador = Code.procesador
         self.configuration = Code.configuration
 
         self.dic_min_moves = {}  # celda->min_moves
 
         self.test = test
+        self.max_hints = max_hints
+        self.extra_moves = extra_moves
+        self.is_campaign_task = max_hints is not None
+        self.task_result = None
 
         # Board
         config_board = self.configuration.config_board("HORSES", 48)
@@ -226,13 +237,10 @@ class WHorses(LCDialog.LCDialog):
         self.lbMoves = Controles.LB(self, "")
 
         # Tool bar
-        li_acciones = (
-            (_("Cancel"), Iconos.Cancelar(), self.cancelar),
-            None,
-            (_("Reinit"), Iconos.Reiniciar(), self.reiniciar),
-            None,
-            (_("Help"), Iconos.AyudaGR(), self.get_help),
-        )
+        li_acciones = [(_("Cancel"), Iconos.Cancelar(), self.cancelar), None]
+        if not self.is_campaign_task:
+            li_acciones.extend([(_("Reinit"), Iconos.Reiniciar(), self.reiniciar), None])
+        li_acciones.append((_("Help"), Iconos.AyudaGR(), self.get_help))
         self.tb = QTDialogs.LCTB(self, li_acciones)
 
         # Layout
@@ -249,6 +257,8 @@ class WHorses(LCDialog.LCDialog):
         self.reset()
 
     def reset(self):
+        self.dic_min_moves = {}
+        self.task_result = None
         self.prepara_test()
         self.board.set_side_bottom(True)
         self.board.set_position(self.cp_inicial)
@@ -261,7 +271,11 @@ class WHorses(LCDialog.LCDialog):
 
     def pon_num_moves(self):
         color = "red" if self.num_moves <= self.moves_parcial else "green"
-        self.lbMoves.set_text(f'<font color="{color}">{self.moves_parcial}/{self.num_moves}</font>')
+        text = f"{self.moves_parcial}/{self.num_moves}"
+        if self.is_campaign_task:
+            max_moves = self.minimum_moves + self.extra_moves
+            text += f' · {_("Moves")}: {self.moves}/{max_moves} · {_("Hints")}: {self.hints}/{self.max_hints}'
+        self.lbMoves.set_text(f'<font color="{color}">{text}</font>')
 
     def pon_siguiente(self):
         pos_desde = self.camino[0 if self.base_unica else self.current_position]
@@ -296,9 +310,19 @@ class WHorses(LCDialog.LCDialog):
 
     def final(self):
         seconds = int(time.monotonic() - self.timer)
-        self.historico.append(Util.today(), self.moves, seconds, self.hints)
+        min_moves = self.minimum_moves
+        if self.is_campaign_task and not tamer_task_passes(
+            self.moves,
+            min_moves,
+            self.hints,
+            self.max_hints,
+            self.extra_moves,
+        ):
+            self._fail_campaign_task()
+            return
 
-        min_moves = sum(value for value in self.dic_min_moves.values())
+        if self.historico is not None:
+            self.historico.append(Util.today(), self.moves, seconds, self.hints)
 
         QTMessages.message_bold(
             self,
@@ -309,7 +333,15 @@ class WHorses(LCDialog.LCDialog):
         )
 
         self.save_video()
+        if self.is_campaign_task:
+            self.task_result = True
         self.accept()
+
+    def _fail_campaign_task(self):
+        self.task_result = False
+        QTMessages.message_bold(self, _("The task failed: allowed moves or hints exceeded."))
+        self.save_video()
+        self.reject()
 
     def player_has_moved_dispatcher(self, from_sq, to_sq, promotion=""):
         p0 = FasterCode.a1_pos(from_sq)
@@ -318,6 +350,15 @@ class WHorses(LCDialog.LCDialog):
             self.moves += 1
             self.moves_parcial += 1
             self.pon_num_moves()
+            if self.is_campaign_task and not tamer_task_passes(
+                self.moves,
+                self.minimum_moves,
+                self.hints,
+                self.max_hints,
+                self.extra_moves,
+            ):
+                self._fail_campaign_task()
+                return False
             if p1 not in self.camino:
                 return False
             self.cp_activo.squares[from_sq] = None
@@ -356,7 +397,7 @@ class WHorses(LCDialog.LCDialog):
 
         self.camino = []
         p, f, s = 0, 7, 1
-        for x in range(8):
+        for _ in range(8):
             li = list(range(p, f + s, s))
             for t in range(7, -1, -1):
                 if li[t] in celdas_ocupadas:
@@ -380,6 +421,15 @@ class WHorses(LCDialog.LCDialog):
 
         self.current_position = 0
         self.celdas_ocupadas = celdas_ocupadas
+        self.minimum_moves = 0
+        for index, target in enumerate(self.camino[1:], start=1):
+            origin = self.camino[0] if self.base_unica else self.camino[index - 1]
+            paths = FasterCode.li_n_min(origin, target, self.celdas_ocupadas)
+            if not paths:
+                raise ValueError(f"No knight route from {FasterCode.pos_a1(origin)} to {FasterCode.pos_a1(target)}")
+            min_moves = len(paths[0]) - 1
+            self.dic_min_moves[target] = min_moves
+            self.minimum_moves += min_moves
 
     def closeEvent(self, event):
         self.save_video()
@@ -400,10 +450,15 @@ class WHorses(LCDialog.LCDialog):
             self.pon_siguiente()
 
     def get_help(self):
-        self.hints += 1
-        self.board.remove_arrows()
         pa = self.pos_temporal
         ps = self.camino[self.current_position + 1]
+        if self.is_campaign_task and self.hints >= self.max_hints:
+            self.hints += 1
+            self._fail_campaign_task()
+            return
+        self.hints += 1
+        self.pon_num_moves()
+        self.board.remove_arrows()
         tlist = FasterCode.li_n_min(pa, ps, self.celdas_ocupadas)
         if self.nayuda >= len(tlist):
             self.nayuda = 0

@@ -18,7 +18,7 @@ from Code.Base.Constantes import ALL_VARIATIONS, WHITE
 from Code.Databases import DBgames, DBgamesST
 from Code.Engines import EnginesBunch
 from Code.Openings import OpeningsStd
-from Code.QT import QTMessages
+from Code.QT import QTMessages, QTProgressBars
 from Code.SQL import UtilSQL
 from Code.Z import Util
 
@@ -1045,7 +1045,7 @@ class Opening:
 
         base = gamebase.pv() if gamebase else self.getconfig("BASEPV")
 
-        dl_tmp = QTMessages.ProgressBarSimple(
+        dl_tmp = QTProgressBars.ProgressBarSimple(
             owner,
             f"{_('Import')} - {name}",
             _("Working..."),
@@ -1116,7 +1116,7 @@ class Opening:
 
         name = os.path.basename(path_pgn)
 
-        dl_tmp = QTMessages.ProgressBarSimple(
+        dl_tmp = QTProgressBars.ProgressBarSimple(
             owner,
             f"{_('Import')} - {name}",
             _("Working..."),
@@ -1193,7 +1193,7 @@ class Opening:
         return_value = True
 
         name = os.path.basename(path_pgn)
-        dl_tmp = QTMessages.ProgressBarSimple(
+        dl_tmp = QTProgressBars.ProgressBarSimple(
             owner,
             f"{_('Import')} - {name}",
             _("Working..."),
@@ -1300,7 +1300,7 @@ class Opening:
 
     def import_dbopening_explorer(self, ventana, gamebase, fichero_summary, depth, si_white, onlyone, min_moves):
         titulo = _("Importing the opening explorer of a database")
-        bp = QTMessages.ProgressBarWithTime(ventana, titulo)
+        bp = QTProgressBars.ProgressBarWithTime(ventana, titulo)
         bp.set_total(0)
         bp.put_label(_X(_("Reading %1"), os.path.basename(fichero_summary)))
         bp.mostrar()

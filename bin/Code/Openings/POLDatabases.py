@@ -1,6 +1,5 @@
 import time
 
-import FasterCode
 from PySide6 import QtWidgets, QtCore
 
 from Code.Base import Position

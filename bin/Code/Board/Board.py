@@ -1929,8 +1929,10 @@ class Board(QtWidgets.QGraphicsView):
         return self.num2alg(cy, cx)
 
     def a1h8_xy(self, a1h8):
-        cx, cy = self.alg2num(a1h8)
-        return self.columna2punto(cx), self.fila2punto(cy)
+        # alg2num ya devuelve las coordenadas en píxeles (x, y) de la casilla:
+        # pasarlas por columna2punto/fila2punto las trataría como índices y
+        # dejaría el item fuera del tablero.
+        return self.alg2num(a1h8)
 
     def piece_out_position(self, position):
         si_changed = False
@@ -2682,6 +2684,9 @@ class Board(QtWidgets.QGraphicsView):
 
     def dispatch_eboard(self, quien, a1h8):
         return self.eboard.dispatch_eboard(quien, a1h8)
+
+    def set_dispatch_stableboard(self, routine):
+        self.eboard.set_dispatch_stableboard(routine)
 
     def disable_eboard_here(self):
         return self.eboard.disable_eboard_here()

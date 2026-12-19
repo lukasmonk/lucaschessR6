@@ -54,7 +54,7 @@ from Code.ManagerBase import (
 )
 from Code.Openings import Opening, OpeningsStd
 from Code.QT import Iconos, QTDialogs, QTMessages, QTUtils
-from Code.Replay import WReplay
+from Code.Replay import WReplay, WReplayEboard
 from Code.Z import Adjournments, ControlPGN, TimeControl, Util, XRun
 from Code.ZQT import WindowArbol, WindowArbolBook
 
@@ -467,7 +467,7 @@ class Manager:
         if is_rival and self.configuration.x_show_effects:
             if self.procesador.manager is None:
                 return
-            self.board.animate_move(li_moves)
+            self.board.animate_move(li_moves)#, rapidez=rapidez)
 
         for movim in li_moves:
             if movim[0] == "b":
@@ -957,11 +957,17 @@ class Manager:
                 self.replay_continuous()
                 return
 
-        self.xpelicula = WReplay.Replay(self)
+        if Code.eboard and Code.eboard.driver:
+            self.xpelicula = WReplayEboard.ReplayEboard(self)
+        else:
+            self.xpelicula = WReplay.Replay(self)
 
     def replay_direct(self):
         if self.game:
-            self.xpelicula = WReplay.Replay(self)
+            if Code.eboard and Code.eboard.driver:
+                self.xpelicula = WReplayEboard.ReplayEboard(self)
+            else:
+                self.xpelicula = WReplay.Replay(self)
 
     def set_routine_default(self, rutina):
         self.xRutinaAccionDef = rutina

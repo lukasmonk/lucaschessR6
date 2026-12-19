@@ -29,7 +29,7 @@ class Pin(CheckTheme.CheckTheme):
         if pz.lower() not in "qrbn":
             return False
 
-        if self.first_case(move):
+        if self.first_case(move, rm):
             return True
 
         if self.second_case(move):
@@ -37,8 +37,10 @@ class Pin(CheckTheme.CheckTheme):
 
         return False
 
-    def first_case(self, move: Move.Move) -> bool:
+    def first_case(self, move: Move.Move, rm: EngineResponse.EngineResponse) -> bool:
         # Se mueve una pieza que no se puede capturar por un pin absoluto o por pérdida de material
+        # Conservador: el pin debe estar creado o aprovechado por este movimiento,
+        # no basta con aterrizar donde una pieza rival ya clavada nos ataca.
 
         position: Position.Position = move.position.copia()
         is_white = move.is_white()
@@ -58,7 +60,9 @@ class Pin(CheckTheme.CheckTheme):
                 pin_absolute = False
                 break
         if pin_absolute:
-            return True
+            return self.pin_created_by_move(move, sq_pinned, pz_attacker) or self.pin_exploited_by_move(
+                move, sq_pinned, rm
+            )
 
         # Si se puede capturar
         # miramos todas nuestras pieces que atacan sq_pinned
@@ -88,12 +92,60 @@ class Pin(CheckTheme.CheckTheme):
                                 position_new.play(sq, sq_other, "")
                                 material_after = position_new.valor_material_side(is_white)
                                 if material_after > material_before:
-                                    return True
+                                    # Conservador: la pieza movida debe atacar la pieza
+                                    # clavada y la PV debe ganar material
+                                    return self.pin_exploited_by_move(move, sq_pinned, rm)
                         break
 
                     break
 
         return False
+
+    def pin_created_by_move(self, move: Move.Move, sq_pinned: str, pz_attacker: str) -> bool:
+        # El pin está creado por este movimiento (clavo por descubrimiento): la
+        # pieza rival podía ir a to_sq antes de nuestra jugada y ya no puede
+        # tras ella (garantizado por pin_absolute en first_case).
+        position_before: Position.Position = move.position_before
+        to_sq = move.to_sq
+        if position_before.get_pz(to_sq) is not None:
+            return False
+        if pz_attacker.lower() == "p":
+            # Un peón no puede ir en diagonal a una casilla vacía (salvo al paso)
+            return False
+        if pz_attacker.lower() in "qrb" and not self.path_clear(position_before, sq_pinned, to_sq):
+            return False
+
+        # Se simula la jugada de la pieza rival sobre la posición anterior
+        work: Position.Position = position_before.copia()
+        work.squares[sq_pinned] = None
+        work.squares[to_sq] = pz_attacker
+        cr_king_rival = work.get_pos_king(not move.is_white())
+        if not cr_king_rival:
+            return False
+        # Si el rey rival queda protegido, antes la jugada era legal: no había pin
+        return len(self.square_attacked(work, cr_king_rival, move.is_white())) == 0
+
+    @staticmethod
+    def path_clear(position: Position.Position, sq_from: str, sq_to: str) -> bool:
+        c1, r1 = ord(sq_from[0]) - 97, int(sq_from[1])
+        c2, r2 = ord(sq_to[0]) - 97, int(sq_to[1])
+        dc, dr = c2 - c1, r2 - r1
+        n = max(abs(dc), abs(dr))
+        if n <= 1:
+            return True
+        sc = (dc > 0) - (dc < 0)
+        sr = (dr > 0) - (dr < 0)
+        for i in range(1, n):
+            if position.get_pz(chr(97 + c1 + sc * i) + str(r1 + sr * i)) is not None:
+                return False
+        return True
+
+    def pin_exploited_by_move(self, move: Move.Move, sq_pinned: str, rm: EngineResponse.EngineResponse) -> bool:
+        # La pieza movida ataca la pieza clavada y la PV gana material (o da mate)
+        li_our_attackers = self.square_attacked(move.position, sq_pinned, move.is_white())
+        if move.to_sq not in [sq for sq, _ in li_our_attackers]:
+            return False
+        return self.dif_material(move.position_before, rm.pv) > 0 or rm.mate > 0
 
     def second_case(self, move: Move.Move) -> bool:
         # Se mueve una pieza que ataca una pieza que no se puede mover porque detrás está el rey o otra pieza valiosa
@@ -142,7 +194,7 @@ class Pin(CheckTheme.CheckTheme):
                 # Estamos atacados y también defendidos y los atacantes tienen mayor valor que nuestra pieza
                 li_sq_pz_defended = self.square_defended(position, sq_pz_moved, is_white)
                 if len(li_sq_pz_defended) > 0:
-                    for sq_attack, pz_attack in li_sq_pz_attacked:
+                    for _sq_attack, pz_attack in li_sq_pz_attacked:
                         if self.pz_value(pz_attack) <= self.pz_value(pz_moved):
                             return False
                     return True

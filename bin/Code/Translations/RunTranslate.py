@@ -1,7 +1,6 @@
 import datetime
 import os
 import shutil
-import sys
 
 import polib
 from PySide6 import QtCore, QtWidgets
@@ -262,9 +261,9 @@ class WTranslate(LCDialog.LCDialog):
             key = self.li_labels[row]
             dic = self.dic_translate[key]
             if (
-                self.ult_where[0] in dic["WHERE"]
-                or self.ult_where[1] in dic["WHERE"]
-                or self.ult_where[2] in dic["WHERE"]
+                    self.ult_where[0] in dic["WHERE"]
+                    or self.ult_where[1] in dic["WHERE"]
+                    or self.ult_where[2] in dic["WHERE"]
             ):
                 return self.color_ult
         return None
@@ -650,8 +649,8 @@ class WTranslate(LCDialog.LCDialog):
             for key, dic in self.dic_translate.items():
                 if dic["NEW"]:
                     if QTMessages.pregunta(
-                        self,
-                        "There are old translations that are different from the imported labels, shall we delete them?",
+                            self,
+                            "There are old translations that are different from the imported labels, shall we delete them?",
                     ):
                         for xkey, xdic in self.dic_translate.items():
                             if xdic["NEW"]:

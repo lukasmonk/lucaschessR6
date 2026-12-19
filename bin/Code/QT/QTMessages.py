@@ -1,5 +1,5 @@
-import time
-from typing import Callable, Any
+from collections.abc import Callable
+from typing import Any
 
 from PySide6 import QtCore, QtGui, QtWidgets
 from shiboken6 import isValid
@@ -34,20 +34,20 @@ def dic_keys():
 
 class WaitingMessage(QtWidgets.QWidget):
     def __init__(
-            self,
-            parent,
-            mensaje,
-            with_cancel=False,
-            opacity=0.91,
-            physical_pos="c",
-            fixed_size=None,
-            tit_cancel=None,
-            background=None,
-            pm_image=None,
-            puntos=None,
-            with_image=True,
-            if_parent_none=False,
-            with_progressbar=False,
+        self,
+        parent,
+        mensaje,
+        with_cancel=False,
+        opacity=0.91,
+        physical_pos="c",
+        fixed_size=None,
+        tit_cancel=None,
+        background=None,
+        pm_image=None,
+        puntos=None,
+        with_image=True,
+        if_parent_none=False,
+        with_progressbar=False,
     ):
         # No se indica parent cuando le afecta el disable general, cuando se analiza posicion por ejemplo
         super().__init__(None if if_parent_none else parent)
@@ -102,7 +102,7 @@ class WaitingMessage(QtWidgets.QWidget):
                     background-color: #e0e0e0;
                     border-radius: 2px;
                 }
-                
+
                 QProgressBar::chunk {
                     background-color: #4caf50;
                     border-radius: 2px;
@@ -277,17 +277,17 @@ def analizando(owner, with_cancel=False):
 
 
 def temporary_message(
-        main_window,
-        mensaje,
-        seconds,
-        background=None,
-        pm_image=None,
-        physical_pos="c",
-        fixed_size=None,
-        with_cancel=None,
-        tit_cancel=None,
-        puntos=None,
-        with_image=True,
+    main_window,
+    mensaje,
+    seconds,
+    background=None,
+    pm_image=None,
+    physical_pos="c",
+    fixed_size=None,
+    with_cancel=None,
+    tit_cancel=None,
+    puntos=None,
+    with_image=True,
 ):
     if with_cancel is None:
         with_cancel = seconds > 3.0
@@ -308,289 +308,6 @@ def temporary_message(
     if seconds:
         me.time(seconds)
     return me
-
-
-class TwoProgressBars(QtWidgets.QDialog):
-    def __init__(self, owner, titulo, formato1="%v/%m", formato2="%v/%m", with_pause=False):
-        QtWidgets.QDialog.__init__(self, owner)
-
-        self.setAttribute(QtCore.Qt.WidgetAttribute.WA_DeleteOnClose, True)
-
-        self.owner = owner
-        self.is_closed = False
-
-        self.with_pause = with_pause
-        self._is_paused = False
-
-        # self.setWindowModality(QtCore.Qt.WindowModality.WindowModal)
-        self.setWindowFlags(
-            QtCore.Qt.WindowType.WindowCloseButtonHint
-            | QtCore.Qt.WindowType.Dialog
-            | QtCore.Qt.WindowType.WindowTitleHint
-        )
-        self.setWindowTitle(titulo)
-
-        # gb1 + progress
-        self.bp1 = QtWidgets.QProgressBar()
-        self.bp1.setFormat(formato1)
-        ly = Colocacion.H().control(self.bp1)
-        self.gb1 = Controles.GB(self, "", ly)
-
-        # gb2 + progress
-        self.bp2 = QtWidgets.QProgressBar()
-        self.bp2.setFormat(formato2)
-        ly = Colocacion.H().control(self.bp2)
-        self.gb2 = Controles.GB(self, "", ly)
-
-        # cancelar
-        bt = Controles.PB(self, _("Cancel"), self.cancelar, plano=False)  # .set_icono( Iconos.Delete() )
-        ly_bt = Colocacion.H().relleno()
-
-        # pausa
-        if with_pause:
-            self.bt_pause = Controles.PB(self, _("Pause"), self.pausar_continuar, plano=False)
-            ly_bt.control(self.bt_pause)
-
-        ly_bt.control(bt)
-
-        layout = Colocacion.V().control(self.gb1).control(self.gb2).otro(ly_bt)
-
-        self.setLayout(layout)
-        self._is_canceled = False
-
-    def closeEvent(self, event):
-        self._is_canceled = True
-        self.cerrar()
-
-    def mostrar(self):
-        self.show()
-        ScreenUtils.center_on_widget(self)
-        return self
-
-    def show_top_right(self):
-        self.move(self.owner.x() + self.owner.width() - self.width(), self.owner.y())
-        self.show()
-        return self
-
-    def cerrar(self):
-        if not self.is_closed:
-            self.reject()
-            self.is_closed = True
-        QTUtils.refresh_gui()
-
-    def cancelar(self):
-        self._is_canceled = True
-        self.cerrar()
-
-    def pausar_continuar(self):
-        if self._is_paused:
-            self.bt_pause.set_text(_("Pause"))
-        else:
-            self.bt_pause.set_text(_("Continue"))
-        self._is_paused = not self._is_paused
-
-    def check_pause(self):
-        if self._is_paused:
-            while self._is_paused and not self._is_canceled:
-                time.sleep(0.05)
-                QTUtils.refresh_gui()
-
-    def is_paused(self):
-        return False if self._is_canceled else self._is_paused
-
-    def put_label(self, cual, texto):
-        gb = self.gb1 if cual == 1 else self.gb2
-        gb.set_text(texto)
-
-    def set_total(self, cual, maximo):
-        bp = self.bp1 if cual == 1 else self.bp2
-        bp.setRange(0, maximo)
-
-    def pon(self, cual, valor):
-        bp = self.bp1 if cual == 1 else self.bp2
-        bp.setValue(valor)
-        if self.with_pause:
-            while self.is_paused():
-                QtCore.QCoreApplication.processEvents()
-
-    def is_canceled(self):
-        QTUtils.refresh_gui()
-        return self._is_canceled
-
-
-class ProgressBarWithTime(QtWidgets.QDialog):
-    def __init__(self, owner, titulo, formato1="%v/%m", show_time=False):
-        QtWidgets.QDialog.__init__(self, owner)
-
-        self.setAttribute(QtCore.Qt.WidgetAttribute.WA_DeleteOnClose, True)
-
-        self.owner = owner
-        self.show_time = show_time
-        self.total = 0
-
-        self.setWindowFlags(
-            QtCore.Qt.WindowType.WindowCloseButtonHint
-            | QtCore.Qt.WindowType.Dialog
-            | QtCore.Qt.WindowType.WindowTitleHint
-        )
-        self.setWindowTitle(titulo)
-
-        # gb1 + progress
-        self.bp1 = QtWidgets.QProgressBar()
-        self.bp1.setFormat(formato1)
-        ly = Colocacion.V().control(self.bp1)
-        if show_time:
-            self.li_times = []
-            self.lb_time = Controles.LB(self)
-            self.time_inicial = None
-            self.valor_previo = 0
-            ly.control(self.lb_time)
-        self.gb1 = Controles.GB(self, "", ly)
-
-        # cancelar
-        bt = Controles.PB(self, _("Cancel"), self.cancelar, plano=False)
-        ly_bt = Colocacion.H().relleno().control(bt)
-
-        layout = Colocacion.V().control(self.gb1).otro(ly_bt)
-
-        self.setMinimumWidth(480)
-
-        self.setLayout(layout)
-        self._is_canceled = False
-        self._is_closed = False
-
-    def closeEvent(self, event):
-        self._is_canceled = True
-        self.cerrar()
-
-    def mostrar(self):
-        self.show()
-        ScreenUtils.center_on_widget(self)
-        return self
-
-    def show_top_right(self):
-        self.move(self.owner.x() + self.owner.width() - self.width(), self.owner.y())
-        self.show()
-        return self
-
-    def cerrar(self):
-        if not self._is_closed:
-            self.hide()
-            self.reject()
-            QTUtils.refresh_gui()
-            self._is_closed = True
-
-    def cancelar(self):
-        self._is_canceled = True
-        self.cerrar()
-
-    def put_label(self, texto):
-        self.gb1.set_text(texto)
-
-    def set_total(self, maximo):
-        self.total = maximo
-        self.bp1.setRange(0, maximo)
-        if self.show_time:
-            self.li_times = []
-            self.time_inicial = time.monotonic()
-            self.valor_previo = 0
-
-    def pon(self, valor):
-        self.bp1.setValue(valor)
-        QTUtils.refresh_gui()
-        if self.show_time:
-            salto = valor - self.valor_previo
-            if salto == 0:
-                return
-            time_actual = time.monotonic()
-            tm = (time_actual - self.time_inicial) / salto
-            self.valor_previo = valor
-            self.time_inicial = time_actual
-            self.li_times.append(tm)
-            tm = sum(self.li_times) / len(self.li_times)
-            previsto = int(tm * (self.total - valor))
-            xmessage = time_message(previsto)
-
-            lb_pt = _("Pending time")
-            if not self._is_canceled:
-                self.lb_time.set_text(f"{lb_pt}: {xmessage}")
-
-    def is_canceled(self):
-        QTUtils.refresh_gui()
-        return self._is_canceled
-
-
-class ProgressBarSimple(QtWidgets.QProgressDialog):
-    # ~ bp = QTMessages.ProgressBarSimple( self, "me", 5 ).mostrar()
-    # ~ n = 0
-    # ~ for n in range(5):
-    # ~ prlk( n )
-    # ~ bp.pon( n )
-    # ~ time.sleep(1)
-    # ~ if bp.is_canceled():
-    # ~ break
-    # ~ bp.cerrar()
-
-    def __init__(self, owner, titulo, mensaje, total, width=None):
-        QtWidgets.QProgressDialog.__init__(self, mensaje, _("Cancel"), 0, total, owner)
-        self.total = total
-        self.actual = 0
-        self.setWindowModality(QtCore.Qt.WindowModality.WindowModal)
-        self.setWindowFlags(
-            QtCore.Qt.WindowType.WindowCloseButtonHint
-            | QtCore.Qt.WindowType.Dialog
-            | QtCore.Qt.WindowType.WindowTitleHint
-            | QtCore.Qt.WindowType.WindowMinimizeButtonHint
-        )
-        self.setWindowTitle(titulo)
-        self.owner = owner
-        self.setAutoClose(False)
-        self.setAutoReset(False)
-        if width:
-            self.setFixedWidth(width)
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, exc_type, exc_val, exc_tb):
-        self.cerrar()
-
-    def mostrar(self):
-        if self.owner:
-            self.move(
-                self.owner.x() + (self.owner.width() - self.width()) / 2,
-                self.owner.y() + (self.owner.height() - self.height()) / 2,
-            )
-        self.show()
-        return self
-
-    def show_top_right(self):
-        if self.owner:
-            self.move(self.owner.x() + self.owner.width() - self.width(), self.owner.y())
-        self.show()
-        return self
-
-    def cerrar(self):
-        self.setValue(self.total)
-        self.close()
-
-    def mensaje(self, mens):
-        self.setLabelText(mens)
-
-    def is_canceled(self):
-        QTUtils.refresh_gui()
-        return self.wasCanceled()
-
-    def set_total(self, total):
-        self.setMaximum(total)
-        self.pon(0)
-
-    def pon(self, valor):
-        self.setValue(valor)
-        self.actual = valor
-
-    def inc(self):
-        self.pon(self.actual + 1)
 
 
 def resalta(mens, tipo=4):
@@ -646,18 +363,21 @@ def combobox_lb(parent, li_options, valor, etiqueta=None):
 
 
 def message(
-        owner,
-        texto,
-        explanation=None,
-        titulo=None,
-        pixmap=None,
-        px=None,
-        py=None,
-        si_bold=False,
-        delayed=False,
+    owner,
+    texto,
+    explanation=None,
+    titulo=None,
+    pixmap=None,
+    px=None,
+    py=None,
+    si_bold=False,
+    delayed=False,
+    adjust_to_text=True,
 ):
     def send():
         msg = QtWidgets.QMessageBox(owner)
+        if adjust_to_text:
+            msg.setOption(QtWidgets.QMessageBox.Option.DontUseNativeDialog)
         if pixmap is None:
             msg.setIconPixmap(Iconos.pmMensInfo())
         else:
@@ -675,7 +395,36 @@ def message(
         if px is not None:
             msg.move(px, py)  # topright: owner.x() + owner.width() - msg.width() - 46, owner.y()+4)
         msg.addButton(_("Continue"), QtWidgets.QMessageBox.ButtonRole.ActionRole)
-        msg.setFixedWidth(800)
+        if adjust_to_text:
+            screen = None
+            if px is not None and py is not None:
+                screen = QtGui.QGuiApplication.screenAt(QtCore.QPoint(px, py))
+            if screen is None:
+                screen = ScreenUtils.get_screen(owner) if owner else ScreenUtils.primary_screen()
+            screen_size = screen.availableGeometry().size()
+            content_labels = [
+                label for label in msg.findChildren(QtWidgets.QLabel) if label.wordWrap() and label.text()
+            ]
+            word_wraps = [label.wordWrap() for label in content_labels]
+            for label in content_labels:
+                label.setWordWrap(False)
+            message_width = msg.sizeHint().width()
+            content_width = max((label.sizeHint().width() for label in content_labels), default=0)
+            for label, word_wrap in zip(content_labels, word_wraps, strict=True):
+                label.setWordWrap(word_wrap)
+            msg.setMaximumSize(screen_size)
+            if content_labels:
+                extra_width = max(0, message_width - content_width)
+                target_content_width = min(
+                    round(content_width * 1.1),
+                    max(0, screen_size.width() - extra_width),
+                )
+                for label in content_labels:
+                    label.setMinimumWidth(target_content_width)
+            else:
+                msg.setMinimumWidth(min(round(message_width * 1.1), screen_size.width()))
+        else:
+            msg.setFixedWidth(800)
 
         msg.exec()
 
@@ -823,7 +572,7 @@ def message_menu(owner, main, the_message, delayed, zzpos=True, dont_show=False)
                 continue
             for i in range(tb.layout().lineCount()):
                 line = tb.layout().lineAt(i)
-                ret.append(block_text[line.textStart(): line.textStart() + line.textLength()])
+                ret.append(block_text[line.textStart() : line.textStart() + line.textLength()])
             tb = tb.next()
 
         for linea in ret:
@@ -914,14 +663,14 @@ class SimpleWindow(QtWidgets.QDialog):
 
 
 def read_simple(
-        owner,
-        title,
-        label,
-        value,
-        mas_info=None,
-        width=None,
-        in_cursor=False,
-        li_values=None,
+    owner,
+    title,
+    label,
+    value,
+    mas_info=None,
+    width=None,
+    in_cursor=False,
+    li_values=None,
 ):
     v = SimpleWindow(owner, title, label, value, mas_info, width, in_cursor, li_values)
     if v.exec():
@@ -975,17 +724,17 @@ def message_with_links(title: str, text: str, detailed_text: str, type_icon: str
 
 
 def _show_persisted_dialog(
-        parent: QtWidgets.QWidget,
-        title: str,
-        header: str,
-        information: str,
-        key: str,
-        config_section: str,
-        icon_type: QtWidgets.QStyle.StandardPixmap,
-        buttons_builder: Callable[[QtWidgets.QDialog], list[tuple[str, bool, Callable[[], None]]]],
-        checkbox_text: str,
-        get_remembered_val: Callable[[dict], tuple[bool, Any]],
-        save_config_val: Callable[[bool, bool, dict], Any]
+    parent: QtWidgets.QWidget,
+    title: str,
+    header: str,
+    information: str,
+    key: str,
+    config_section: str,
+    icon_type: QtWidgets.QStyle.StandardPixmap,
+    buttons_builder: Callable[[QtWidgets.QDialog], list[tuple[str, bool, Callable[[], None]]]],
+    checkbox_text: str,
+    get_remembered_val: Callable[[dict], tuple[bool, Any]],
+    save_config_val: Callable[[bool, bool, dict], Any],
 ) -> Any:
     dic = Code.configuration.read_variables(config_section)
     should_skip, default_value = get_remembered_val(dic)
@@ -1101,7 +850,7 @@ def message_help(parent: QtWidgets.QWidget, header: str, information: str, key: 
         buttons_builder=lambda dlg: [(_("Continue"), True, dlg.accept)],
         checkbox_text=_("Don't show this again"),
         get_remembered_val=check_remembered,
-        save_config_val=save_config
+        save_config_val=save_config,
     )
 
 
@@ -1131,11 +880,8 @@ def message_question(parent: QtWidgets.QWidget, header: str, information: str, k
         key=key,
         config_section="QUESTION_ANSWERS",
         icon_type=QtWidgets.QStyle.StandardPixmap.SP_MessageBoxQuestion,
-        buttons_builder=lambda dlg: [
-            (_("Yes"), True, dlg.accept),
-            (_("No"), False, dlg.reject)
-        ],
+        buttons_builder=lambda dlg: [(_("Yes"), True, dlg.accept), (_("No"), False, dlg.reject)],
         checkbox_text=_("Don't ask again"),
         get_remembered_val=check_remembered,
-        save_config_val=save_config
+        save_config_val=save_config,
     )

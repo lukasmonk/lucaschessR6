@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- Fondo cuadrado -->
+  <rect x="8" y="8" width="240" height="240" rx="16" fill="#f7f4ef" stroke="#2c3e50" stroke-width="6" />
+  
+  <!-- Marco interior sutil (pista de doma) -->
+  <rect x="20" y="20" width="216" height="216" rx="8" fill="none" stroke="#c8b89d" stroke-width="2" stroke-dasharray="6 4" />
+
+  <!-- Línea de suelo (arena) -->
+  <line x1="44" y1="204" x2="212" y2="204" stroke="#8c7a6b" stroke-width="4" stroke-linecap="round" />
+  <line x1="68" y1="212" x2="188" y2="212" stroke="#c8b89d" stroke-width="2.5" stroke-linecap="round" />
+
+  <!-- Silueta del caballo de doma (cuello arqueado y pata elevada) -->
+  <g fill="#2c3e50">
+    <!-- Cuerpo y cuello arqueado -->
+    <path d="M 168 124
+             C 175 100, 168 70, 148 56
+             C 138 49, 128 50, 122 56
+             L 116 44 L 112 58
+             C 104 66, 98 80, 96 92
+             C 95 97, 99 101, 104 100
+             C 112 98, 118 90, 124 84
+             C 128 96, 124 114, 114 124
+             C 96 124, 78 126, 68 136
+             C 58 146, 60 164, 74 168
+             C 94 173, 134 172, 152 162
+             C 164 155, 164 138, 168 124 Z" />
+
+    <!-- Crin estilizada -->
+    <path d="M 146 55 C 166 64, 178 88, 173 114 C 169 96, 162 74, 146 55 Z" fill="#5d6d7e" />
+
+    <!-- Cola fluida -->
+    <path d="M 66 138 C 46 144, 42 172, 48 192 C 52 178, 56 160, 68 154 Z" fill="#5d6d7e" />
+
+    <!-- Pata trasera apoyada -->
+    <path d="M 74 164 L 66 202 L 75 202 L 85 166 Z" />
+
+    <!-- Pata trasera ligeramente elevada -->
+    <path d="M 88 166 L 86 184 L 78 198 L 86 200 L 95 184 L 97 166 Z" />
+
+    <!-- Pata delantera apoyada -->
+    <path d="M 142 160 L 146 202 L 155 202 L 152 158 Z" />
+
+    <!-- Pata delantera elevada (paso español / piaffe) -->
+    <path d="M 132 162 L 114 148 L 106 166 L 113 170 L 119 158 L 136 168 Z" />
+  </g>
+</svg>

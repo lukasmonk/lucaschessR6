@@ -23,24 +23,25 @@ class AdvancedPawn(CheckTheme.CheckTheme):
             return False
 
         # It is a pawn
-        piece = position_before.get_pz(rm.from_sq)
-        if piece.lower() != "p":
+        piece = position_before.get_pz(rm.from_sq) if rm.from_sq else None
+        if not piece or piece.lower() != "p":
             return False
 
-        # Advance to rows 5/6 3/4
+        # Advance to rows 6/7 (white) or 3/2 (black): only genuinely advanced
+        # pawns are tagged (rank 5 / rank 4 alone is too loose)
         row_dest = int(rm.to_sq[1])
         if position_before.is_white:
-            if row_dest not in (5, 6):
+            if row_dest not in (6, 7):
                 return False
         else:
-            if row_dest not in (3, 4):
+            if row_dest not in (2, 3):
                 return False
 
         # Not captures
         if rm.from_sq[0] != rm.to_sq[0]:
             return False
 
-        # It is supported by other pawn, with other squares not occupied
+        # It is supported by a pawn that attacks the destination square.
         if not self.support_pawn(position_before, rm.to_sq):
             return False
 
@@ -49,26 +50,17 @@ class AdvancedPawn(CheckTheme.CheckTheme):
     @staticmethod
     def support_pawn(position_before: Position.Position, to_sq: str):
         row_dest = int(to_sq[1])
-        rng = range(2, row_dest) if position_before.is_white else range(7, row_dest, -1)
+        support_row = row_dest - 1 if position_before.is_white else row_dest + 1
+        if not 1 <= support_row <= 8:
+            return False
         pawn = "P" if position_before.is_white else "p"
 
         col = to_sq[0]
 
-        def support_col(col_seek):
-            ok = False
-            for row in rng:
-                pz = position_before.get_pz(f"{col_seek}{row}")
-                if pz:
-                    if pz != pawn:
-                        return False
-                    else:
-                        ok = True
-            return ok
-
         if col > "a":
-            if support_col(chr(ord(col) - 1)):
+            if position_before.get_pz(f"{chr(ord(col) - 1)}{support_row}") == pawn:
                 return True
         if col < "h":
-            if support_col(chr(ord(col) + 1)):
+            if position_before.get_pz(f"{chr(ord(col) + 1)}{support_row}") == pawn:
                 return True
         return False

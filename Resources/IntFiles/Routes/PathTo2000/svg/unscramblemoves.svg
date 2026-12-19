@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- Fondo cuadrado -->
+  <rect x="8" y="8" width="240" height="240" rx="16" fill="#f7f4ef" stroke="#2c3e50" stroke-width="6" />
+
+  <!-- Marco interior sutil -->
+  <rect x="20" y="20" width="216" height="216" rx="8" fill="none" stroke="#c8b89d" stroke-width="2" stroke-dasharray="6 4" />
+
+  <!-- Silueta minimalista de Sherlock Holmes (izquierda) -->
+  <g transform="translate(88, 108)">
+    <!-- Cuello / Abrigo (capa) -->
+    <path d="M -38 66 C -36 32, -22 18, 0 18 C 22 18, 36 32, 38 66 Z" fill="#2c3e50" />
+    <!-- Solapa clara -->
+    <polygon points="-8,18 0,34 8,18" fill="#c8b89d" />
+
+    <!-- Rostro de perfil mirando a la derecha -->
+    <path d="M -14 -24 L 12 -24 L 14 -12 L 21 -6 L 14 -3 L 15 4 L 10 14 L -12 14 Z" fill="#ebe3d5" stroke="#2c3e50" stroke-width="2.5" stroke-linejoin="round" />
+
+    <!-- Gorra de cazador (Deerstalker) -->
+    <g fill="#2c3e50">
+      <!-- Copa -->
+      <path d="M -18 -22 C -18 -42, 16 -42, 16 -22 Z" />
+      <!-- Visera delantera -->
+      <path d="M 10 -23 L 28 -18 L 12 -18 Z" />
+      <!-- Visera trasera -->
+      <path d="M -12 -23 L -26 -17 L -12 -18 Z" />
+      <!-- Orejera recogida -->
+      <path d="M -6 -24 C -6 -32, 4 -32, 4 -24 Z" fill="#5d6d7e" />
+    </g>
+
+    <!-- Pipa curva -->
+    <g fill="none" stroke="#2c3e50" stroke-width="3" stroke-linecap="round">
+      <path d="M 14 4 Q 26 6, 30 14" />
+    </g>
+    <!-- Cazoleta de la pipa -->
+    <path d="M 26 8 L 35 8 L 33 18 C 32 20, 27 20, 26 18 Z" fill="#a93226" />
+    <!-- Voluta de humo sutil -->
+    <path d="M 31 3 C 29 -2, 34 -5, 31 -10" fill="none" stroke="#8c7a6b" stroke-width="2" stroke-linecap="round" />
+  </g>
+
+  <!-- Tablero 2x2 desordenado + Flechas de intercambio (derecha) -->
+  <g transform="translate(136, 114)">
+    <!-- Base tablero -->
+    <rect x="0" y="0" width="76" height="76" rx="4" fill="#ebe3d5" stroke="#2c3e50" stroke-width="3" />
+    <!-- Casillas oscuras -->
+    <rect x="38" y="0" width="38" height="38" fill="#c8b89d" />
+    <rect x="0" y="38" width="38" height="38" fill="#c8b89d" />
+
+    <!-- Fichas/Jugadas desordenadas en casillas -->
+    <circle cx="19" cy="19" r="7" fill="#2c3e50" />
+    <circle cx="57" cy="57" r="7" fill="#ffffff" stroke="#2c3e50" stroke-width="2.5" />
+
+    <!-- Flechas cruzadas de "Scramble" (intercambio de jugadas) -->
+    <g fill="none" stroke="#a93226" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Flecha hacia arriba-derecha -->
+      <path d="M 18 54 C 24 34, 38 22, 56 18" />
+      <polyline points="48,15 57,18 52,26" />
+
+      <!-- Flecha hacia abajo-izquierda -->
+      <path d="M 58 24 C 52 44, 38 56, 20 60" />
+      <polyline points="28,63 19,60 24,52" />
+    </g>
+  </g>
+
+  <!-- Lupa inspeccionando el tablero -->
+  <g transform="translate(154, 132)">
+    <!-- Mango -->
+    <line x1="-14" y1="14" x2="-28" y2="28" stroke="#2c3e50" stroke-width="5" stroke-linecap="round" />
+    <!-- Aro -->
+    <circle cx="0" cy="0" r="18" fill="#ffffff" fill-opacity="0.35" stroke="#2c3e50" stroke-width="3.5" />
+    <!-- Reflejo cristal -->
+    <path d="M -9 -7 A 12 12 0 0 1 5 -10" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
+  </g>
+</svg>

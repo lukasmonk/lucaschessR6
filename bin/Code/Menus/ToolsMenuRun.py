@@ -16,7 +16,7 @@ from Code.Openings import (
     WindowOpeningLines,
     WindowOpenings,
 )
-from Code.QT import Delegados, QTDialogs, QTMessages, QTUtils, ScreenUtils, SelectFiles
+from Code.QT import Delegados, QTDialogs, QTMessages, QTUtils, SelectFiles
 from Code.Z import ManagerSolo, Util
 from Code.ZQT import WindowManualSave
 
@@ -61,7 +61,7 @@ class ToolsMenuRun:
         manager = ManagerSolo.ManagerSolo(self.procesador)
         manager.start()
 
-    def database(self, accion, dbpath, is_temporary=False):
+    def database(self, accion: str, dbpath, is_temporary=False):
         if accion == "M":
             Util.startfile(Code.configuration.paths.folder_databases())
             return
@@ -89,9 +89,10 @@ class ToolsMenuRun:
                 if path_pgn:
                     w.show()
                     w.wgames.tw_importar_pgn(path_pgn)
-                if w.exec():
-                    if w.reiniciar:
-                        self.database("R", Code.configuration.get_last_database())
+                w.show()
+                # if w.exec():
+                #     if w.reiniciar:
+                #         self.database("R", Code.configuration.get_last_database())
             else:
                 Delegados.genera_pm(w.infoMove.board.pieces)
                 w.show()

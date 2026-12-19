@@ -4,7 +4,7 @@ import sys
 
 from Code.Z import Util
 
-VERSION = "R 6.2.4"
+VERSION = "R 6.3.0"
 BASE_VERSION = "C"  # HAY QUE CAMBIARLO CADA VEZ QUE SEA NECESARIO UNA INSTALACION COMPLETA
 
 Util.randomize()
@@ -37,12 +37,22 @@ def path_resource(*lista):
     return os.path.realpath(p)
 
 
+def help_resource(topic):
+    """Help html of *topic* in the language of the program, falling back to english."""
+    lang = configuration.translator() if configuration is not None else "en"
+    if lang and lang != "en":
+        path = path_resource("Help", lang, topic, "index.html")
+        if os.path.isfile(path):
+            return path
+    return path_resource("Help", topic, "index.html")
+
+
 folder_engines = Util.opj(folder_os, "Engines")
 
 if not os.environ.get("PYTHONHTTPSVERIFY", "") and getattr(ssl, "_create_unverified_context", None):
     ssl._create_default_https_context = ssl._create_unverified_context
 
-configuration = None
+configuration =  None
 procesador = None
 
 all_pieces = None

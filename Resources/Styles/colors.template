@@ -31,7 +31,6 @@ SUMMARY_LOST=Loss
 SUMMARY_TOTAL=Total
 
 [League]
-WLEAGUE_MIGRATION=Engines that change of division
 WLEAGUECONFIG_1=Configuration, selected engines, 1st division
 WLEAGUECONFIG_2=Configuration, selected engines, 2nd division
 WLEAGUECONFIG_3=Configuration, selected engines, 3rd division

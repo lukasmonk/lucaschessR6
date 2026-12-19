@@ -1,6 +1,5 @@
 import datetime
 import random
-import webbrowser
 from pathlib import Path
 
 from PySide6 import QtCore, QtGui, QtWidgets
@@ -8,8 +7,8 @@ from PySide6 import QtCore, QtGui, QtWidgets
 import Code
 from Code.Base import Game, Move
 from Code.Board import Board2
-from Code.Databases import DBgames
-from Code.QT import Colocacion, Controles, Iconos, LCDialog, QTDialogs, QTMessages
+from Code.Databases import DBgames, WDatabase
+from Code.QT import Colocacion, Controles, FormLayout, Iconos, LCDialog, QTDialogs, QTMessages
 from Code.Translations import TrListas
 from Code.UnscrambleMoves import HistoryUnscrambleMoves
 from Code.Z import Util
@@ -178,23 +177,146 @@ class MoveDropArea(QtWidgets.QWidget):
             event.acceptProposedAction()
 
 
+class GameBlocks:
+    """A whole game divided into blocks of moves to be unscrambled one after another.
+
+    The last block is joined to the previous one when it has fewer moves than the block size, so the
+    training never ends with a block that is too small.
+    """
+
+    def __init__(self, game: Game.Game, block_size: int):
+        self.game = game
+        self.block_size = block_size
+        self.blocks = self._blocks(len(game), block_size)
+
+    @staticmethod
+    def _blocks(move_count, block_size):
+        blocks = [(start, min(start + block_size, move_count)) for start in range(0, move_count, block_size)]
+        if len(blocks) > 1 and blocks[-1][1] - blocks[-1][0] < block_size:
+            blocks[-2] = (blocks[-2][0], blocks[-1][1])
+            blocks.pop()
+        return blocks
+
+    def __len__(self):
+        return len(self.blocks)
+
+    def fragment(self, block_index):
+        """The moves of the block, as a game that begins in the position previous to them."""
+        start, end = self.blocks[block_index]
+        fragment = self.game.copy_from_move(start).copia(end - start - 1)
+        fragment.set_tags(
+            [
+                (key, value)
+                for key, value in self.game.li_tags
+                if key.upper() in {"WHITE", "BLACK", "EVENT", "SITE", "DATE", "ROUND"}
+            ]
+        )
+        return fragment
+
+    def moves_done(self, completed_blocks):
+        """Number of moves of the blocks that have already been unscrambled."""
+        return sum(end - start for start, end in self.blocks[:completed_blocks])
+
+
 class WUnscrambleMoves(LCDialog.LCDialog):
     STARTING_LEVEL = 1
     MINIMUM_PIECES = 10
     MAX_ERRORS = 16
+    DEFAULT_BLOCK_SIZE = 4
 
     @classmethod
-    def start_training(cls, parent):
-        saved_state, game, error = cls.read_saved_progress()
-        if game is None:
+    def max_errors_for(cls, task_mode, level):
+        return 1 + level if task_mode else cls.MAX_ERRORS
+
+    @classmethod
+    def state_path(cls, mode):
+        """Each mode keeps its own saved progress, so starting one never throws the other one away."""
+        return Code.configuration.paths.file_unscramble_moves_state(mode)
+
+    @classmethod
+    def start_training(cls, parent, mode="random"):
+        saved_state, game, error = cls.read_saved_progress(mode)
+
+        blocks = None
+        block_index = 0
+        if mode == "game":
+            if game is not None:
+                blocks, block_index, error = cls.read_game_blocks(saved_state, game)
+                if blocks is None:
+                    saved_state, game = None, None
+            if game is None:
+                block_size = cls.ask_block_size(parent)
+                if block_size is None:
+                    return
+                full_game, error = cls.choose_full_game()
+                if full_game is None:
+                    QTMessages.message_error(parent, error)
+                    return
+                blocks = GameBlocks(full_game, block_size)
+                game = blocks.fragment(0)
+        elif game is None:
             game, error = cls.choose_game(cls.STARTING_LEVEL)
 
-        window = cls(parent, game, saved_state)
+        if game is None:
+            QTMessages.message_error(parent, error)
+            return
+
+        window = cls(parent, game, saved_state, mode=mode, blocks=blocks, block_index=block_index)
         window.exec()
 
     @classmethod
-    def read_saved_progress(cls):
-        file_path = Code.configuration.paths.file_unscramble_moves_state()
+    def ask_block_size(cls, parent):
+        """Moves to be unscrambled together; None when the dialog is cancelled."""
+        form = FormLayout.FormLayout(parent, _("Unscramble the moves"), Iconos.UnscrambleMoves())
+        form.spinbox(_("Moves in each block"), 2, 50, 50, cls.DEFAULT_BLOCK_SIZE)
+        result = form.run()
+        if not result:
+            return None
+        return result[1][0]
+
+    @classmethod
+    def choose_full_game(cls):
+        """Returns (game, None) with a whole random game, or (None, reason)."""
+        try:
+            for _ in range(20):
+                game = DBgames.get_random_game()
+                if len(game) > 0:
+                    return game, None
+            return None, _("The games database has no games with moves.")
+        except ValueError as error:
+            return None, str(error)
+
+    @classmethod
+    def read_game_blocks(cls, state, game):
+        """Rebuilds the blocks of a saved game and checks that they match the saved block."""
+        try:
+            if type(state["block_size"]) is not int or state["block_size"] < 2:
+                return None, 0, "The saved training state is invalid and cannot be restored."
+            if type(state["block_index"]) is not int or state["block_index"] < 0:
+                return None, 0, "The saved training state is invalid and cannot be restored."
+            if not isinstance(state["full_game"], bytes):
+                return None, 0, "The saved training state is invalid and cannot be restored."
+            full_game = Game.Game()
+            full_game.restore(state["full_game"])
+            blocks = GameBlocks(full_game, state["block_size"])
+        except Exception:
+            return None, 0, "The saved training state is invalid and cannot be restored."
+
+        block_index = state["block_index"]
+        if block_index >= len(blocks):
+            return None, 0, "The saved training state is invalid and cannot be restored."
+
+        fragment = blocks.fragment(block_index)
+        if len(fragment) != len(game) or any(
+                fragment.move(i).base_pgn() != game.move(i).base_pgn() for i in range(len(game))
+        ):
+            return None, 0, "The saved training state is inconsistent and cannot be restored."
+
+        return blocks, block_index, None
+
+    @classmethod
+    def read_saved_progress(cls, mode="random"):
+        file_path = cls.state_path(mode)
         if not Util.exist_file(file_path):
             return None, None, None
 
@@ -272,11 +394,59 @@ class WUnscrambleMoves(LCDialog.LCDialog):
         except ValueError as error:
             return None, str(error)
 
-    def __init__(self, parent, game: Game.Game, saved_state=None):
+    @classmethod
+    def choose_task_game(cls, move_count):
+        try:
+            return DBgames.get_random_game(cls.MINIMUM_PIECES, move_count), None
+        except ValueError as error:
+            return None, str(error)
+
+    @classmethod
+    def start_task(cls, parent, level, move_count, on_result, on_close):
+        game, error = cls.choose_task_game(move_count)
+        if game is None:
+            QTMessages.message_error(parent, error)
+            on_close()
+            return
+
+        window = cls(
+            parent,
+            game,
+            task_mode=True,
+            task_level=level,
+            on_task_result=on_result,
+            on_task_close=on_close,
+        )
+        window.exec()
+        window._close_task()
+
+    def __init__(
+        self,
+        parent,
+        game: Game.Game,
+        saved_state=None,
+        *,
+        mode="random",
+        blocks: GameBlocks | None = None,
+        block_index=0,
+        task_mode=False,
+        task_level=None,
+        on_task_result=None,
+        on_task_close=None,
+    ):
         LCDialog.LCDialog.__init__(
             self, parent, _("Unscramble the moves"), Iconos.UnscrambleMoves(), "unscramblemoves1"
         )
 
+        self.task_mode = task_mode
+        self.mode = mode
+        self.blocks = blocks
+        self.block_index = block_index
+        self.blocks_done = block_index if mode == "game" else 0
+        self.task_result = None
+        self.task_closed = False
+        self.on_task_result = on_task_result
+        self.on_task_close = on_task_close
         self.configuration = Code.configuration
         base_font = QtWidgets.QApplication.font()
         font_size = base_font.pointSizeF()
@@ -293,7 +463,11 @@ class WUnscrambleMoves(LCDialog.LCDialog):
                 self.number_width + self.move_button_width + self.result_width + 2 * self.slot_spacing
         )
         self.game = game
-        self.level = saved_state["level"] if saved_state else self.STARTING_LEVEL
+        self.level = task_level if task_mode else (saved_state["level"] if saved_state else self.STARTING_LEVEL)
+        if mode == "game":
+            # In this mode the level is the block being unscrambled.
+            self.level = block_index + 1
+        self.max_errors = self.max_errors_for(self.task_mode, self.level)
         self.errors = saved_state["errors"] if saved_state else 0
         self.level_errors = saved_state["level_errors"] if saved_state else 0
         self.result_saved = False
@@ -352,14 +526,9 @@ class WUnscrambleMoves(LCDialog.LCDialog):
 
         self.tb.new(_("Close"), Iconos.MainMenu(), self.finalize, sep=False)
         self.tb.new(_("History"), Iconos.Historial(), self.show_history, sep=False)
+        self.tb.new(_("Help"), Iconos.Ayuda(), self.help, sep=False)
         self.tb.new(_("New"), Iconos.Nuevo(), self.new_training, sep=False)
-
-        tb_ayuda = QTDialogs.LCTB(
-            self,
-            style=QtCore.Qt.ToolButtonStyle.ToolButtonTextBesideIcon,
-            icon_size=16,
-        )
-        tb_ayuda.new("", Iconos.Ayuda(), self.help, sep=False)
+        self.tb.new(_("Utilities"), Iconos.Utilidades(), self.open_utilities_menu, sep=False)
 
         self.tb_moves.new(_("Continue"), Iconos.Pelicula_Seguir(), self.continue_training, sep=False)
         self.tb_moves.new(_("Verify"), Iconos.Check(), self.verify_solution, sep=False)
@@ -408,7 +577,7 @@ class WUnscrambleMoves(LCDialog.LCDialog):
         header.setColumnStretch(1, 2)
         header.setColumnStretch(2, 1)
 
-        layout_up = Colocacion.H().control(self.tb).relleno().control(tb_ayuda)
+        layout_up = Colocacion.H().control(self.tb)
 
         layout = (
             Colocacion.V()
@@ -430,7 +599,7 @@ class WUnscrambleMoves(LCDialog.LCDialog):
         # self.setMinimumSize(max(780, layout.minimumSize().width()), 660)
         self.update_toolbar("playing")
         self.load_game(game, saved_state)
-        if self.errors > self.MAX_ERRORS:
+        if self.errors > self.max_errors:
             self.finish_run_exceeded()
 
     def change_size_board_inicial(self):
@@ -461,18 +630,23 @@ class WUnscrambleMoves(LCDialog.LCDialog):
         self.resize(self.sizeHint().width(), self.height())        
 
     def update_toolbar(self, context):
-        playing = (
-            self.finalize,
-            self.show_history,
-            self.new_training,
-            self.verify_solution,
-            self.reset_game
-        )
-        visible = {
-            "playing": playing,
-            "correct": (self.finalize, self.show_history, self.continue_training),
-            "ended": (self.finalize, self.show_history, self.new_training),
-        }[context]
+        if self.task_mode:
+            visible = (self.finalize, self.verify_solution, self.reset_game, self.help)
+        else:
+            visible = {
+                "playing": (
+                    self.finalize,
+                    self.show_history,
+                    self.new_training,
+                    self.verify_solution,
+                    self.reset_game,
+                    self.help
+                ),
+                "correct": (self.finalize, self.show_history, self.continue_training, self.help),
+                "ended": (self.finalize, self.show_history, self.new_training, self.help),
+            }[context]
+            if self.mode == "game" and not self.task_mode:
+                visible += (self.open_utilities_menu,)
         for tb in (self.tb, self.tb_moves):
             for key in tb.dic_toolbar:
                 tb.set_action_visible(key, key in visible)
@@ -489,6 +663,13 @@ class WUnscrambleMoves(LCDialog.LCDialog):
         event = self.game.get_tag("EVENT")
         players = f"{white} - {black}"
         return f"{players}<br>{event}" if event else players
+
+    def level_label(self):
+        """In game mode the level is the block being unscrambled, with its range of moves."""
+        if self.mode == "game" and self.blocks is not None:
+            # start, end = self.blocks.blocks[self.block_index]
+            return f"{_('Block')} {self.block_index + 1}/{len(self.blocks)}"
+        return f"{_('Level')} {self.level}"
 
     @staticmethod
     def prepare_board(board):
@@ -727,13 +908,84 @@ class WUnscrambleMoves(LCDialog.LCDialog):
         """Shuffles the moves of the current game again: the level and the errors are kept."""
         self.deal_moves()
 
+    def reinit_training(self):
+        if self.mode != "game" or self.blocks is None:
+            return
+        if not QTMessages.pregunta(self, _("Are you sure?")):
+            return
+
+        block_size = self.ask_block_size(self)
+        if block_size is None:
+            return
+
+        self.reset_training(self.blocks.game, block_size)
+
+    def reset_training(self, game, block_size):
+        self.save_result()
+        self.blocks = GameBlocks(game, block_size)
+        self.block_index = 0
+        self.blocks_done = 0
+        self.level = self.STARTING_LEVEL
+        self.max_errors = self.max_errors_for(self.task_mode, self.level)
+        self.errors = 0
+        self.level_errors = 0
+        self.result_saved = False
+        self.load_game(self.blocks.fragment(0))
+
+    def open_utilities_menu(self):
+        menu = QTDialogs.LCMenu(self)
+        menu.opcion("reinit", _("Change the moves in each block"), Iconos.Cambiar())
+        menu.separador()
+        menu.opcion("choose", _("Choose another game"), Iconos.PGN())
+        menu.separador()
+        menu.opcion("finish", _("Finish this game"), Iconos.Terminar())
+        response = menu.lanza()
+        if response == "reinit":
+            self.reinit_training()
+        elif response == "finish":
+            self.finish_game_and_exit()
+        elif response == "choose":
+            self.select_game_to_unscramble()
+
+    def finish_game_and_exit(self):
+        if self.mode != "game":
+            return
+        if self.answer_checked and self.blocks_done == self.block_index:
+            self.blocks_done += 1
+        self.save_result()
+        self.finalize()
+
+    def select_game_to_unscramble(self):
+        menu = QTDialogs.LCMenu(self)
+        if not QTDialogs.lista_db(self.configuration, True).is_empty():
+            menu.opcion("db", _("Game in a database"), Iconos.Databases())
+            menu.separador()
+        menu.opcion("pgn", _("Game in a pgn"), Iconos.Filtrar())
+        menu.separador()
+        response = menu.lanza()
+
+        game = None
+        if response == "pgn":
+            game = Code.procesador.select_1_pgn(self)
+        elif response == "db":
+            db = QTDialogs.select_db(self, self.configuration, True, False)
+            if db:
+                window = WDatabase.WBDatabase(self, Code.procesador, db, False, True)
+                if window.exec():
+                    game = window.game
+
+        if game and len(game) > 0:
+            self.reset_training(game, self.blocks.block_size)
+        else:
+            QTMessages.message_error(self,f"{_('Number of moves')}:  0" )
+
     def show_results(self, correct):
         """Marks which moves are right and which are wrong.
 
         The marks are only a glance: they disappear as soon as the mouse is pressed, and the moves stay
         where they are so the sequence can be corrected in place.
         """
-        for slot, is_correct in zip(self.sequence_labels, correct):
+        for slot, is_correct in zip(self.sequence_labels, correct, strict=False):
             slot.mark_result(is_correct)
         self.results_shown = True
         QtWidgets.QApplication.instance().installEventFilter(self)
@@ -767,13 +1019,21 @@ class WUnscrambleMoves(LCDialog.LCDialog):
             self.answer_checked = True
             for button in self.move_buttons.values():
                 button.setEnabled(False)
+            if self.task_mode:
+                self.task_result = True
+                self.accept()
+                return
             self.update_toolbar("correct")
         else:
             wrong_moves = correct.count(False)
             self.errors += wrong_moves
             self.level_errors += wrong_moves
             self.update_error_labels()
-            if self.errors > self.MAX_ERRORS:
+            if self.errors > self.max_errors:
+                if self.task_mode:
+                    self.task_result = False
+                    self.accept()
+                    return
                 self.finish_run_exceeded()
                 return
             self.update_toolbar("playing")
@@ -781,6 +1041,18 @@ class WUnscrambleMoves(LCDialog.LCDialog):
     def continue_training(self):
         if not self.answer_checked or self.result_saved:
             return
+        if self.mode == "game":
+            self.blocks_done += 1
+            next_block = self.block_index + 1
+            if next_block >= len(self.blocks):
+                self.finish_game()
+                return
+            self.block_index = next_block
+            self.level = next_block + 1
+            self.level_errors = 0
+            self.load_game(self.blocks.fragment(next_block))
+            return
+
         next_level = self.level + 1
         game, _error = self.choose_game(next_level)
         if game is None:
@@ -790,9 +1062,28 @@ class WUnscrambleMoves(LCDialog.LCDialog):
         self.level_errors = 0
         self.load_game(game)
 
+    def finish_game(self):
+        """The whole game has been unscrambled: the run is stored and the training ends."""
+        self._finish_run(_("The game has been completed."))
+
     def new_training(self):
         """Stores the run that ends here and starts another one."""
         self.save_result()
+        if self.mode == "game":
+            full_game, error = self.choose_full_game()
+            if full_game is None:
+                QTMessages.message_error(self, error)
+                return
+            self.blocks = GameBlocks(full_game, self.blocks.block_size)
+            self.block_index = 0
+            self.blocks_done = 0
+            self.level = 1
+            self.errors = 0
+            self.level_errors = 0
+            self.result_saved = False
+            self.load_game(self.blocks.fragment(0))
+            return
+
         game, error = self.choose_game(self.STARTING_LEVEL)
         if game is None:
             QTMessages.message_error(self, error)
@@ -806,7 +1097,7 @@ class WUnscrambleMoves(LCDialog.LCDialog):
 
     def load_game(self, game, saved_state=None):
         self.game = game
-        self.lb_level.set_text(f"{_('Level')} {self.level}")
+        self.lb_level.set_text(self.level_label())
         self.lb_game.set_text(self.game_label())
         self.update_error_labels()
         self.update_boards()
@@ -831,8 +1122,9 @@ class WUnscrambleMoves(LCDialog.LCDialog):
         self.update_verify_action()
 
     def update_error_labels(self):
-        self.lb_total_errors.set_text(f"{_('Errors')}: {self.errors}/{self.MAX_ERRORS}")
-        self.lb_level_errors.set_text(f"{_('Level')}: {self.level_errors} {_('Errors')}")
+        self.lb_total_errors.set_text(f"{_('Errors')}: {self.errors}/{self.max_errors}")
+        block_or_level = _("Block") if self.mode == "game" else _("Level")
+        self.lb_level_errors.set_text(f"{block_or_level}: {self.level_errors} {_('Errors')}")
 
     def deal_moves(self, move_order=None):
         """Shuffles the moves of the current game again and empties the sequence."""
@@ -875,17 +1167,25 @@ class WUnscrambleMoves(LCDialog.LCDialog):
         """Stores the level that was being played and how many wrong distributions the run has accumulated."""
         if self.result_saved:
             return
-        if self.level > 1:
+        if self.mode == "game":
+            # One record per game: the moves that were unscrambled before giving up or finishing it.
+            if self.blocks_done > 0:
+                HistoryUnscrambleMoves.save_result(
+                    datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                    self.blocks.moves_done(self.blocks_done),
+                    self.errors,
+                )
+        elif self.level > 1:
             HistoryUnscrambleMoves.save_result(
                 datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
                 self.level - 1,
                 self.errors - self.level_errors,
             )
         self.result_saved = True
-        Path(self.configuration.paths.file_unscramble_moves_state()).unlink(missing_ok=True)
+        Path(self.state_path(self.mode)).unlink(missing_ok=True)
 
     def save_progress(self):
-        if self.result_saved:
+        if self.result_saved or self.task_mode:
             return
         move_count = len(self.game)
         pile_order = sorted(self.shuffled_positions, key=self.shuffled_positions.__getitem__)
@@ -899,26 +1199,57 @@ class WUnscrambleMoves(LCDialog.LCDialog):
             "answer_checked": self.answer_checked,
             "move_count": move_count,
         }
-        Util.save_pickle(self.configuration.paths.file_unscramble_moves_state(), state)
+        if self.mode == "game" and self.blocks is not None:
+            state["full_game"] = self.blocks.game.save()
+            state["block_index"] = self.block_index
+            state["block_size"] = self.blocks.block_size
+        Util.save_pickle(self.state_path(self.mode), state)
 
     def show_history(self):
         HistoryUnscrambleMoves.show_history(self)
 
-    @staticmethod
-    def help():
-        webbrowser.open("https://lucaschess.blogspot.com/2026/10/unscramble-moves.html")
+    def help(self):
+        help_path = Code.help_resource("UnscrambleMoves")
+        QtGui.QDesktopServices.openUrl(QtCore.QUrl.fromLocalFile(help_path))
 
     def finalize(self):
+        if self.task_mode:
+            self.accept()
+            return
         self.clear_results()
         self.save_progress()
         self.accept()
 
+    def done(self, result):
+        # accept()/reject() destroy the dialog (WA_DeleteOnClose) without closeEvent:
+        # the app-wide event filter installed by show_results must go before that.
+        self.clear_results()
+        super().done(result)
+
     def closeEvent(self, event):
+        if self.task_mode:
+            self.clear_results()
+            self.save_video()
+            event.accept()
+            return
         self.clear_results()
         self.save_progress()
         self.save_video()
         event.accept()
 
+    def _close_task(self):
+        if self.task_closed:
+            return
+        self.task_closed = True
+        on_result = self.on_task_result
+        self.on_task_result = None
+        if on_result:
+            on_result(self.task_result)
+        on_close = self.on_task_close
+        self.on_task_close = None
+        if on_close:
+            on_close()
 
-def start_training(parent):
-    WUnscrambleMoves.start_training(parent)
+
+def start_training(parent, mode="random"):
+    WUnscrambleMoves.start_training(parent, mode)

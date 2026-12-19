@@ -399,6 +399,8 @@ class Tournament:
                 # Se añade a los motores afectados el resultado
                 eng_white = self.db_engines.get(game.hwhite)
                 eng_black = self.db_engines.get(game.hblack)
+                if eng_white is None or eng_black is None:
+                    return  # motores eliminados mientras se jugaba la partida
                 eng_white.add_result(game)
                 eng_black.add_result(game)
                 self.save_engine(eng_white)  # reemplaza

@@ -1,4 +1,3 @@
-import FasterCode
 from PySide6 import QtCore, QtWidgets
 
 import Code
@@ -390,7 +389,9 @@ class WAnalisisGraph(LCDialog.LCDialog):
         is_book = OpeningsStd.ap.is_book_fenm2(fenm2)
         book = "O" if is_book else None
 
-        return move.position_before.pgn(from_sq, to_sq, promotion), color, txt, book, None
+        pgn = move.pgn_figurines() if Code.configuration.x_pgn_withfigurines else move.pgn_translated()
+        st_nags = set(move.li_nags)
+        return pgn, color, txt, book, st_nags
 
     @staticmethod
     def _grid_dato_dif(move):

@@ -237,6 +237,9 @@ class WTrainBMT(LCDialog.LCDialog):
 
         self.show_controls(False)
 
+        self.last_from_sq = None
+        self.last_to_sq = None
+
     def show_controls(self, si):
         for control in (
             self.lbJuegan,
@@ -747,6 +750,18 @@ class WTrainBMT(LCDialog.LCDialog):
             self.init_time()
             self.continue_human()
 
+        self.last_from_sq = None
+        self.last_to_sq = None
+        if bmt_uno.cl_game:
+            txt_game = self.bmt_lista.dic_games[self.bmt_uno.cl_game]
+            self.game.restore(txt_game)
+            for move in self.game.li_moves:
+                if move.position.fenm2() == self.position.fenm2():
+                    self.last_from_sq = move.from_sq
+                    self.last_to_sq = move.to_sq
+                    self.put_arrow_sc(self.last_from_sq, self.last_to_sq)
+                    break
+
     def player_has_moved_dispatcher(self, from_sq, to_sq, promotion=""):
         self.stop_human()
 
@@ -787,6 +802,8 @@ class WTrainBMT(LCDialog.LCDialog):
         self.board.set_side_indicator(si_w)
         self.board.activate_side(si_w)
         self.lbJuegan.set_text(_("White to play") if si_w else _("Black to play"))
+        if self.last_from_sq is not None:
+            self.put_arrow_sc(self.last_from_sq, self.last_to_sq)
 
     def set_clock(self):
         self.timer = QtCore.QTimer(self)

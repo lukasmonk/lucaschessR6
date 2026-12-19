@@ -354,8 +354,8 @@ class ManagerGM(Manager.Manager):
         is_valid = self.engine_gm.is_valid_move(movimiento)
         same_move = user_move == gm_move
 
-        show_adjudicator = self.with_adjudicator and self.modo != GM.ShowOption.NEVER and not book_moves
-        if show_adjudicator and self.modo == GM.ShowOption.WHEN_DIFFERENT:
+        show_adjudicator = self.with_adjudicator and self.mostrar != GM.ShowOption.NEVER and not book_moves
+        if show_adjudicator and self.mostrar == GM.ShowOption.WHEN_DIFFERENT:
             show_adjudicator = not same_move
 
         position = self.game.last_position
@@ -380,7 +380,7 @@ class ManagerGM(Manager.Manager):
                     rm_gm,
                     rm_user,
                     analysis,
-                    is_competitive=self.show_evals != GM.ShowOption.WHEN_DIFFERENT,
+                    is_competitive=not self.show_evals,
                     continue_tt=self.adjudicator.is_analysing(),
                 )
                 w.exec()

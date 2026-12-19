@@ -35,6 +35,7 @@ class TrainMenu(BaseMenu.RootMenu):
 
         submenu_longterm.new("transsiberian", _("Transsiberian Railway"), Iconos.Train())
         submenu_longterm.new("everest", _("Expeditions to the Everest"), Iconos.Trekking())
+        submenu_longterm.new("path_to_2000", _("Path to 2000"), Iconos.PathTo2000())
         submenu_longterm.new("washing_machine", _("The Washing Machine"), Iconos.WashingMachine())
 
     def openings(self):
@@ -62,7 +63,9 @@ class TrainMenu(BaseMenu.RootMenu):
 
         submenu_games.new("counts", _("Count moves"), Iconos.Count())
 
-        submenu_games.new("unscramble_moves", _("Unscramble the moves"), Iconos.UnscrambleMoves())
+        submenu_unscramble = submenu_games.new_submenu(_("Unscramble the moves"), Iconos.UnscrambleMoves())
+        submenu_unscramble.new("unscramble_moves", _("Random"), Iconos.PuntoAzul())
+        submenu_unscramble.new("unscramble_moves_game", _("Game"), Iconos.PuntoVerde())
 
         submenu_resistence = submenu_games.new_submenu(_("Resistance Test"), Iconos.Resistencia())
         nico = Util.Rondo(Iconos.Verde(), Iconos.Azul(), Iconos.Amarillo(), Iconos.Naranja())

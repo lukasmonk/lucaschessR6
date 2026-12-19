@@ -412,7 +412,15 @@ class ManagerPlayHuman(Manager.Manager):
         move = self.check_human_move(from_sq, to_sq, promotion)
         if not move:
             return False
-        tc = self.tc_white if self.game.last_position.is_white else self.tc_black
+        is_white = self.game.last_position.is_white
+        tc = self.tc_white if is_white else self.tc_black
+        if self.timed and tc.time_is_consumed():
+            # La bandera cayó antes de completar la jugada: se juzga ya, no en el turno siguiente
+            self.game.set_termination(TERMINATION_WIN_ON_TIME, RESULT_WIN_BLACK if is_white else RESULT_WIN_WHITE)
+            self.state = ST_ENDGAME  # necesario que esté antes de stop_clock para no entrar en bucle
+            self.stop_clock(is_white)
+            self.show_result()
+            return False
         time_s = tc.stop()
         tc.set_labels()
 

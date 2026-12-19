@@ -1,7 +1,7 @@
 import Code
+from Code.Albums import Albums
 from Code.QT import Iconos, QTDialogs, QTMessages
 from Code.Z import Util
-from Code.Albums import Albums, ManagerAlbum, WindowAlbumes
 
 
 class RemoveResults:

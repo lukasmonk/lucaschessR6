@@ -59,7 +59,7 @@ class WColors(LCDialog.LCDialog):
             "Messages in the middle of some boards (coordinate training/captures/...)": _(
                 "Messages in the middle of some boards (coordinate training/captures/...)"
             ),
-            "Engines that change of division": _("Engines that change of division"),
+            # "Engines that change of division": _("Engines that change of division"),
             "Configuration, selected engines, 1st division": _("Configuration, selected engines, 1st division"),
             "Configuration, selected engines, 2nd division": _("Configuration, selected engines, 2nd division"),
             "Configuration, selected engines, 3rd division": _("Configuration, selected engines, 3rd division"),

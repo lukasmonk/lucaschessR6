@@ -50,22 +50,45 @@ class ManagerPlayGame(Manager.Manager):
     mrm_tutor = None
     initial_time = None
     adjudicator: Adjudicator.Adjudicator
+    replay_result_callback = None
+    replay_close_callback = None
+    path_to_2000_mode = False
 
     def start(self, recno, is_white, is_black, close_on_exit=False):
+        self.replay_result_callback = None
+        self.replay_close_callback = None
+        self.path_to_2000_mode = False
+        db = WindowPlayGame.DBPlayGame(self.configuration.paths.file_play_game())
+        reg = db.read_record(recno)
+        game_obj = Game.Game()
+        game_obj.restore(reg["GAME"])
+        label = db.label(recno)
+        db.close()
+
+        self._start(game_obj, recno, is_white, is_black, close_on_exit, label)
+
+    def start_replay(self, game_obj, is_white, on_result, on_close):
+        self.replay_result_callback = on_result
+        self.replay_close_callback = on_close
+        self.path_to_2000_mode = True
+        self.is_competitive = True
+        self._start(
+            game_obj,
+            None,
+            is_white,
+            not is_white,
+            False,
+            f'{game_obj.get_tag("WHITE")}-{game_obj.get_tag("BLACK")}',
+        )
+
+    def _start(self, game_obj, recno, is_white, is_black, close_on_exit, label):
         self.game_type = GT_LEARN_PLAY
 
         self.close_on_exit = close_on_exit
 
-        db = WindowPlayGame.DBPlayGame(self.configuration.paths.file_play_game())
-        reg = db.read_record(recno)
-        db.close()
-
-        game_obj = Game.Game()
-        game_obj.restore(reg["GAME"])
         self.game.set_position(game_obj.first_position)
         self.name_obj_white = game_obj.get_tag("WHITE")
         self.name_obj_black = game_obj.get_tag("BLACK")
-        label = db.label(recno)
 
         self.recno = recno
         self.resultado = None
@@ -95,7 +118,11 @@ class ManagerPlayGame(Manager.Manager):
 
         self.book = Opening.OpeningPol(999)
 
-        self.set_toolbar((TB_CANCEL, TB_REINIT, TB_CONFIG, TB_UTILITIES, TB_ADJUDICATOR))
+        if self.path_to_2000_mode:
+            li_tools = (TB_CANCEL, TB_CONFIG, TB_UTILITIES)
+        else:
+            li_tools = (TB_CANCEL, TB_REINIT, TB_CONFIG, TB_UTILITIES, TB_ADJUDICATOR)
+        self.set_toolbar(li_tools)
 
         self.main_window.active_game(True, False)
         self.remove_hints(True, True)
@@ -139,14 +166,18 @@ class ManagerPlayGame(Manager.Manager):
 
     def run_action(self, key):
         if key == TB_CLOSE:
-            if self.close_on_exit:
+            if self.replay_close_callback:
+                self.close_replay()
+            elif self.close_on_exit:
                 self.procesador.run_action(TB_QUIT)
             else:
                 self.procesador.start()
                 self.procesador.play_game_show(self.recno)
 
         elif key == TB_CANCEL:
-            if self.close_on_exit:
+            if self.replay_close_callback:
+                self.close_replay()
+            elif self.close_on_exit:
                 self.run_action(TB_QUIT)
             else:
                 self.cancelar()
@@ -170,9 +201,22 @@ class ManagerPlayGame(Manager.Manager):
             self.routine_default(key)
 
     def final_x(self):
+        if self.replay_close_callback:
+            self.close_replay()
+            return False
         return self.cancelar()
 
+    def close_replay(self):
+        callback = self.replay_close_callback
+        self.replay_close_callback = None
+        self.adjudicator.close()
+        if callback:
+            callback()
+
     def cancelar(self):
+        if self.replay_close_callback:
+            self.close_replay()
+            return False
         self.puntos = -999
         self.adjudicator.close()
         self.procesador.start()
@@ -366,7 +410,8 @@ class ManagerPlayGame(Manager.Manager):
 
         self.state = ST_ENDGAME
 
-        if self.puntos < 0:
+        has_lost = self.puntos <= 0 if self.replay_result_callback else self.puntos < 0
+        if has_lost:
             mensaje = _("Unfortunately you have lost.")
             quien = RS_WIN_OPPONENT
         else:
@@ -378,8 +423,14 @@ class ManagerPlayGame(Manager.Manager):
         self.message_on_pgn(mensaje)
         self.set_end_game()
         self.guardar()
+        if self.replay_result_callback:
+            callback = self.replay_result_callback
+            self.replay_result_callback = None
+            callback(self.puntos)
 
     def guardar(self):
+        if self.recno is None:
+            return
         db = WindowPlayGame.DBPlayGame(self.configuration.paths.file_play_game())
         reg = db.read_record(self.recno)
 

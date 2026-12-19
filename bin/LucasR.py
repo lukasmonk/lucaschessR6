@@ -5,10 +5,11 @@
 # Blog : https://lucaschess.blogspot.com
 # Licence : GPL 3.0
 # ==============================================================================
-import sys
 import os
-
+import sys
 import warnings
+
+os.environ.setdefault("QT_LOGGING_RULES", "*.debug=false;qt.multimedia.*=false")
 
 warnings.simplefilter("ignore")
 
@@ -67,4 +68,3 @@ elif n_args >= 2:
 
     elif arg == "-healthcheck":
         sys.exit(0)
-

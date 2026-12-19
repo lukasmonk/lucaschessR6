@@ -24,8 +24,12 @@ class KillBoxMate(CheckTheme.CheckTheme):
         position_before: Position.Position = move.position_before
         position: Position.Position = position_before.copia()
         li_pv = rm.pv.split(" ")
-        for pos, pv in enumerate(li_pv):
+        for _pos, pv in enumerate(li_pv):
             position.play_pv(pv)
+
+        # Conservador: la posición final tras la PV debe ser realmente mate
+        if not position.is_mate():
+            return False
 
         # Posición rey
         cr_king_rival = position.get_pos_king(not is_white)

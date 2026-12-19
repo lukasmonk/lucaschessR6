@@ -2,6 +2,8 @@ import os
 import shutil
 import time
 
+from PySide6 import QtCore, QtGui
+
 import Code
 from Code.QT import Colocacion, Columnas, Grid, Iconos, LCDialog, QTDialogs, QTMessages
 from Code.Swiss import Swiss, WSwiss, WSwissConfig
@@ -35,6 +37,8 @@ class WSwisses(LCDialog.LCDialog):
             (_("Copy"), Iconos.Copiar(), self.copiar),
             None,
             (_("Remove"), Iconos.Borrar(), self.borrar),
+            None,
+            (_("Help"), Iconos.AyudaGR(), self.help),
             None,
         )
         tb = QTDialogs.LCTB(self, li_acciones)
@@ -117,6 +121,10 @@ class WSwisses(LCDialog.LCDialog):
     def finalize(self):
         self.save_video()
         self.accept()
+
+    def help(self):
+        help_path = Code.help_resource("Swiss")
+        QtGui.QDesktopServices.openUrl(QtCore.QUrl.fromLocalFile(help_path))
 
     def get_swiss(self, row):
         filename, tmc, tmm = self.list_swisses[row]

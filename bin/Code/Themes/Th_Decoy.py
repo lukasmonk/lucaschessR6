@@ -34,6 +34,12 @@ class Decoy(CheckTheme.CheckTheme):
 
         position: Position.Position = move.position.copia()
 
+        # Conservador: además del balance tras nuestro movimiento, la secuencia
+        # debe terminar ganando material respecto a la posición anterior a
+        # nuestra jugada (nunca un resultado neto negativo)
+        position_before: Position.Position = move.position_before
+        dif_before = position_before.valor_material_side(is_white) - position_before.valor_material_side(not is_white)
+
         # Que se capture el señuelo
         resp_rival = li_pv[1]
         if resp_rival[2:4] != move.to_sq:
@@ -54,14 +60,14 @@ class Decoy(CheckTheme.CheckTheme):
             position.play_pv(pv)
         dif_material_final = position.valor_material_side(is_white) - position.valor_material_side(not is_white)
 
-        if dif_material_final <= dif_material_inicial:
+        if dif_material_final <= dif_material_inicial or dif_material_final <= dif_before:
             return False
 
         for pv in li_pv[5:]:
             position.play_pv(pv)
         dif_material_final = position.valor_material_side(is_white) - position.valor_material_side(not is_white)
 
-        if dif_material_final <= dif_material_inicial:
+        if dif_material_final <= dif_material_inicial or dif_material_final <= dif_before:
             return False
 
         return True

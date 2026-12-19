@@ -15,7 +15,8 @@ from Code.Base.Constantes import (
     MENU_PLAY_BOTH,
     MENU_PLAY_YOUNG_PLAYERS,
     NOTATION_ALGEBRAIC,
-    NOTATION_DESCRIPTIVE,
+    NOTATION_DESCRIPTIVE_ENGLISH,
+    NOTATION_DESCRIPTIVE_SPANISH,
     NOTATION_LONGALGEBRAIC,
 )
 from Code.Competitions import ManagerMaia
@@ -270,7 +271,8 @@ def options(parent, configuration):
     li_notations = (
         (f"{_('Algebraic')} ({_('By default')})", NOTATION_ALGEBRAIC),
         (_("Long algebraic"), NOTATION_LONGALGEBRAIC),
-        (_("Descriptive"), NOTATION_DESCRIPTIVE),
+        (_("Descriptive") + " ", NOTATION_DESCRIPTIVE_ENGLISH),
+        (_("Spanish descriptive"), NOTATION_DESCRIPTIVE_SPANISH),
     )
     form.combobox(_("Notation Style"), li_notations, configuration.x_notation_style)
     form.separador()

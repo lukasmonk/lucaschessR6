@@ -12,6 +12,7 @@ class MainWindow(LCDialog.LCDialog):
     signal_notify = QtCore.Signal()
     signal_routine_connected = None
     dato_notify = None
+    sizes_splitter: list
 
     def __init__(self, manager, owner=None, extparam=None):
         self.manager = manager
@@ -616,3 +617,17 @@ class MainWindow(LCDialog.LCDialog):
 
     def update_figurines(self):
         self.base.update_figurines()
+
+    def save_splitter_sizes(self):
+        self.sizes_splitter = self.splitter.sizes()
+
+    def restore_right_splitter_size(self):
+        self.update()
+
+        def _restore_right():
+            new_sizes = self.splitter.sizes()
+            self.splitter.setSizes([new_sizes[0], self.sizes_splitter[1]])
+            self._adjust_tamh()
+
+        if self.sizes_splitter[1]:
+            QtCore.QTimer.singleShot(0, _restore_right)

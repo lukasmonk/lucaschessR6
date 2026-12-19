@@ -1,5 +1,4 @@
 import copy
-import sys
 import time
 from collections import deque
 from typing import Any
@@ -279,10 +278,10 @@ class CPU:
         should_send = False
 
         if (
-            npos >= n_moves
-            or n_moves <= 20
-            or (npos - self._last_progress_npos) >= self._progress_delta
-            or (now - self._last_progress_time) >= self._progress_interval
+                npos >= n_moves
+                or n_moves <= 20
+                or (npos - self._last_progress_npos) >= self._progress_delta
+                or (now - self._last_progress_time) >= self._progress_interval
         ):
             should_send = True
 
@@ -890,9 +889,9 @@ class AnalyzeGame:
                     fen = move.position_before.fen()
 
                     if (
-                        self.with_variations
-                        and allow_add_variations
-                        and not move.analysis_to_variations(self.alm, self.delete_previous)
+                            self.with_variations
+                            and allow_add_variations
+                            and not move.analysis_to_variations(self.alm, self.delete_previous)
                     ):
                         move.remove_all_variations()
 

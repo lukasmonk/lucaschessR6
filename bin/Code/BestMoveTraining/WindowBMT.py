@@ -18,6 +18,7 @@ from Code.QT import (
     LCDialog,
     QTDialogs,
     QTMessages,
+    QTProgressBars,
     QTUtils,
     SelectFiles,
 )
@@ -486,7 +487,7 @@ class WBMT(LCDialog.LCDialog):
         tam_lista = len(bmt_lista.li_bmt_uno)
 
         mensaje = _("Analyzing the move....")
-        tmp_bp = QTMessages.ProgressBarSimple(self.procesador.main_window, name, mensaje, tam_lista).mostrar()
+        tmp_bp = QTProgressBars.ProgressBarSimple(self.procesador.main_window, name, mensaje, tam_lista).mostrar()
 
         cp = Position.Position()
         _is_canceled = False
@@ -1052,7 +1053,7 @@ class WBMT(LCDialog.LCDialog):
         )
 
         mensaje = _("Analyzing the move....")
-        tmp_bp = QTMessages.ProgressBarSimple(self.procesador.main_window, name, mensaje, n_dh).mostrar()
+        tmp_bp = QTProgressBars.ProgressBarSimple(self.procesador.main_window, name, mensaje, n_dh).mostrar()
 
         cp = Position.Position()
         is_canceled = False

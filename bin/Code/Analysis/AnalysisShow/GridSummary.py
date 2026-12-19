@@ -1,4 +1,3 @@
-import FasterCode
 from PySide6 import QtWidgets
 
 import Code

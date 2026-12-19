@@ -24,6 +24,7 @@ from Code.QT import (
     LCDialog,
     QTDialogs,
     QTMessages,
+    QTProgressBars,
     QTUtils,
     ScreenUtils,
     SelectFiles,
@@ -846,7 +847,7 @@ class WTournament(LCDialog.LCDialog):
                 tr += 2
 
         tt = rounds * tr
-        pb = QTMessages.ProgressBarWithTime(self, _("Games"), show_time=tt > 20)
+        pb = QTProgressBars.ProgressBarWithTime(self, _("Games"), show_time=tt > 20)
         pb.set_total(tt)
         pb.mostrar()
         pos = 0

@@ -24,9 +24,11 @@ class WTurnOnLights(LCDialog.LCDialog):
     num_theme: int
     num_block: int
 
-    def __init__(self, procesador, name, title, icono, folder, li_tam_blocks, one_line):
-        self.one_line = one_line
-        if one_line:
+    def __init__(self, procesador, name, title, icono, folder, li_tam_blocks, one_line, tol=None):
+        self.one_line = one_line and tol is None
+        if tol is not None:
+            self.tol = tol
+        elif one_line:
             self.tol = TurnOnLights.read_oneline_tol()
         else:
             self.tol = TurnOnLights.read_tol(name, title, folder, li_tam_blocks)
@@ -316,9 +318,9 @@ class WTurnOnLights(LCDialog.LCDialog):
         menu.lanza()
 
 
-def window_turn_on_ligths(procesador, name, title, icono, folder, li_tam_blocks, one_line):
+def window_turn_on_lights(procesador, name, title, icono, folder, li_tam_blocks, one_line, tol=None):
     while True:
-        w = WTurnOnLights(procesador, name, title, icono, folder, li_tam_blocks, one_line)
+        w = WTurnOnLights(procesador, name, title, icono, folder, li_tam_blocks, one_line, tol=tol)
         if w.exec():
             if not w.reinit:
                 return w.num_theme, w.num_block, w.tol

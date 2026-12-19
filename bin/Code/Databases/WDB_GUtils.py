@@ -54,7 +54,10 @@ class WOptionsDatabase(QtWidgets.QDialog):
         valid_rx = r'^[^<>:;,?"*|/\\]+'
 
         lb_name = Controles.LB2P(self, _("Name"))
-        self.ed_name = Controles.ED(self, d_str("NAME", name)).controlrx(valid_rx)
+        cname = d_str("NAME", name)
+        if cname and cname.endswith(".lcdb"):
+            cname = cname[:-5]
+        self.ed_name = Controles.ED(self, cname).controlrx(valid_rx)
 
         ly_name = Colocacion.H().control(lb_name).control(self.ed_name)
 

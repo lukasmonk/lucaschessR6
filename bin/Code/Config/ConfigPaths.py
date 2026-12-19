@@ -257,7 +257,10 @@ class ConfigPaths:
     def file_unscramble_moves(self):
         return self._to_results("UnscrambleMoves.db")
 
-    def file_unscramble_moves_state(self):
+    def file_unscramble_moves_state(self, mode="random"):
+        # Cada modo tiene su propio progreso, así que empezar uno no tira el del otro.
+        if mode == "game":
+            return self._to_results("UnscrambleMoves.game.state")
         return self._to_results("UnscrambleMoves.state")
 
     def file_power(self):
@@ -393,3 +396,8 @@ class ConfigPaths:
 
     def path_in_userdata(self, path: str) -> str:
         return os.path.join(self.folder_userdata(), path)
+
+    # ------------------------------------------------------------------------------------ PATHTO2000
+
+    def file_pathto2000(self):
+        return self._to_results("PathTo2000.sqlite")

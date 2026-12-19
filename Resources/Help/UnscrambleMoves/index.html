@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unscramble the moves - Help</title>
+<style>
+  :root {
+    --bg: #f5f2ec;
+    --ink: #1f2a30;
+    --muted: #5d6b72;
+    --card: #ffffff;
+    --line: #e4ddd1;
+    --accent: #0f766e;
+    --accent-dark: #115e59;
+    --accent-soft: #e6f4f1;
+    --gold: #a8730b;
+    --gold-soft: #fdf3dc;
+    --blue: #2f6db0;
+    --blue-soft: #e9f1fb;
+    --warn: #b8540b;
+    --warn-soft: #fdf0e3;
+    --radius: 14px;
+    --shadow: 0 10px 30px rgba(35, 45, 50, 0.08);
+    --font: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 17px;
+    line-height: 1.65;
+  }
+
+  .page {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 28px 22px 70px;
+  }
+
+  /* ---------------------------------------------------------------- hero */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 22px;
+    padding: 46px 44px 40px;
+    color: #fff;
+    background:
+      radial-gradient(circle at 88% 12%, rgba(255, 255, 255, 0.18), transparent 42%),
+      linear-gradient(135deg, #06322f 0%, #0b5c55 48%, #0f766e 100%);
+    box-shadow: var(--shadow);
+  }
+
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(45deg, rgba(255,255,255,.045) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.045) 75%),
+      linear-gradient(45deg, rgba(255,255,255,.045) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.045) 75%);
+    background-size: 68px 68px;
+    background-position: 0 0, 34px 34px;
+    pointer-events: none;
+  }
+
+  .hero > * { position: relative; z-index: 1; }
+
+  .eyebrow {
+    margin: 0 0 12px;
+    font-size: 0.78rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #c8ebe6;
+    font-weight: 700;
+  }
+
+  .hero h1 {
+    margin: 0;
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  .hero .lead {
+    margin: 16px 0 0;
+    max-width: 660px;
+    font-size: 1.12rem;
+    color: #e2f3f1;
+  }
+
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 26px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .badges li {
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+
+  /* ------------------------------------------------------------- layout */
+  section { margin-top: 42px; }
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 18px;
+    font-size: 1.65rem;
+    letter-spacing: -0.01em;
+  }
+
+  h2 .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  h3 {
+    margin: 26px 0 10px;
+    font-size: 1.18rem;
+  }
+
+  p { margin: 0 0 14px; }
+
+  a { color: var(--accent-dark); }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 24px 26px;
+    box-shadow: var(--shadow);
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  /* ------------------------------------------------------------ quick start */
+  .quick {
+    margin-top: 22px;
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 20px;
+  }
+
+  .quick .card { padding: 26px 28px; }
+
+  .quick h2 { margin: 0 0 12px; font-size: 1.1rem; }
+  .quick h2 .num { width: 0; height: 0; display: none; }
+
+  .checklist {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: quick;
+  }
+
+  .checklist li {
+    position: relative;
+    counter-increment: quick;
+    padding: 8px 0 8px 42px;
+    border-bottom: 1px dashed var(--line);
+  }
+
+  .checklist li:last-child { border-bottom: 0; }
+
+  .checklist li::before {
+    content: counter(quick);
+    position: absolute;
+    left: 0;
+    top: 9px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    border: 1px solid #c2e3de;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  .toc {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    columns: 2;
+    column-gap: 22px;
+  }
+
+  .toc li { margin: 0 0 8px; break-inside: avoid; }
+
+  .toc a {
+    display: inline-block;
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 600;
+    border-bottom: 1px solid transparent;
+  }
+
+  .toc a:hover { color: var(--accent-dark); border-bottom-color: var(--accent); }
+
+  /* ---------------------------------------------------------------- callouts */
+  .callout {
+    border-left: 5px solid var(--accent);
+    background: var(--accent-soft);
+    border-radius: 0 10px 10px 0;
+    padding: 14px 18px;
+    margin: 18px 0;
+  }
+
+  .callout strong { color: var(--accent-dark); }
+
+  .callout.tip { border-color: var(--gold); background: var(--gold-soft); }
+  .callout.tip strong { color: var(--gold); }
+
+  .callout.note { border-color: var(--blue); background: var(--blue-soft); }
+  .callout.note strong { color: var(--blue); }
+
+  .callout.warning { border-color: var(--warn); background: var(--warn-soft); }
+  .callout.warning strong { color: var(--warn); }
+
+  /* ---------------------------------------------------------------- tables */
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--card);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 560px;
+    font-size: 0.95rem;
+  }
+
+  th, td {
+    padding: 11px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+
+  th {
+    background: #f0ede6;
+    color: #37454c;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:nth-child(even) { background: #fbfaf7; }
+
+  .center { text-align: center; }
+
+  /* ------------------------------------------------------------- icon legend */
+  .icon-figure {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+
+  .icon-figure img { width: 62px; height: 62px; flex: 0 0 62px; object-fit: contain; }
+
+  /* ------------------------------------------------------------- step cards */
+  .step-card {
+    display: grid;
+    grid-template-columns: 66px minmax(0, 1fr);
+    gap: 16px;
+    padding: 20px 22px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+
+  .step-card + .step-card { margin-top: 14px; }
+
+  .step-card .icon {
+    width: 66px;
+    height: 66px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f7f4ee;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: var(--accent-dark);
+  }
+
+  .step-card h3 { margin: 0 0 4px; font-size: 1.12rem; }
+
+  .step-card .objective {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin: 0 0 8px;
+  }
+
+  .step-card ul { margin: 0; padding-left: 20px; }
+  .step-card li { margin: 2px 0; }
+
+  .pill {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    font-size: 0.78rem;
+    font-weight: 700;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  .pill.blue { background: var(--blue-soft); color: var(--blue); }
+  .pill.gold { background: var(--gold-soft); color: var(--gold); }
+
+  code {
+    background: #f1ede5;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 1px 6px;
+    font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+    font-size: 0.9em;
+  }
+
+  /* ------------------------------------------------------------------- faq */
+  details {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 0 18px;
+    margin-bottom: 10px;
+  }
+
+  details[open] { box-shadow: var(--shadow); }
+
+  summary {
+    cursor: pointer;
+    padding: 15px 0;
+    font-weight: 700;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  summary::-webkit-details-marker { display: none; }
+
+  summary::before {
+    content: "+";
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    font-weight: 800;
+    flex: 0 0 24px;
+  }
+
+  details[open] summary::before { content: "-"; }
+
+  details .answer { padding: 0 0 16px 36px; color: #3a474e; }
+
+  /* ----------------------------------------------------------------- footer */
+  .footer {
+    margin-top: 52px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.86rem;
+    text-align: center;
+  }
+
+  .back-top {
+    display: inline-block;
+    margin-top: 10px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  /* -------------------------------------------------------------- responsive */
+  @media (max-width: 820px) {
+    .quick { grid-template-columns: 1fr; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .toc { columns: 1; }
+    .hero { padding: 34px 26px 32px; }
+    .page { padding: 18px 14px 50px; }
+    .card { padding: 20px; }
+    .step-card { grid-template-columns: 1fr; }
+  }
+
+  @media print {
+    body { background: #fff; font-size: 12pt; }
+    .hero { box-shadow: none; }
+    .card, .step-card, .table-wrap, details { box-shadow: none; }
+    .toc { display: none; }
+    section { break-inside: avoid-page; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ============================================================ HERO -->
+  <header class="hero" id="top">
+    <p class="eyebrow">Lucas Chess &middot; Training</p>
+    <h1>Unscramble the moves</h1>
+    <p class="lead">
+      Rebuild the exact move order of a real game. You are shown the initial and the final
+      position of a fragment, together with all of its moves shuffled; your task is to put
+      those moves back in the correct order.
+    </p>
+    <ul class="badges">
+      <li>Two modes: Random and Game</li>
+      <li>Real games from the database</li>
+      <li>16 errors maximum</li>
+      <li>Automatic saving</li>
+    </ul>
+  </header>
+
+  <!-- ========================================================= QUICK START -->
+  <div class="quick">
+    <div class="card">
+      <h2>Start here: the short version</h2>
+      <ol class="checklist">
+        <li>Open <strong>Training &rsaquo; Games &rsaquo; Unscramble the moves</strong> and pick <strong>Random</strong> or <strong>Game</strong>.</li>
+        <li>Compare the <strong>initial</strong> and <strong>final</strong> positions: they are the two ends of the fragment.</li>
+        <li><strong>Click</strong> or <strong>drag</strong> the shuffled moves into the sequence on the right.</li>
+        <li>Press <strong>Verify</strong> once every slot is filled.</li>
+        <li>Fix the wrong moves, then press <strong>Continue</strong> for the next level or block.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>Contents</h2>
+      <ul class="toc">
+        <li><a href="#overview">What is Unscramble the moves?</a></li>
+        <li><a href="#modes">1. The two modes</a></li>
+        <li><a href="#window">2. What you see</a></li>
+        <li><a href="#placing">3. Placing the moves</a></li>
+        <li><a href="#buttons">4. The buttons</a></li>
+        <li><a href="#verify">5. Verification</a></li>
+        <li><a href="#levels">6. Levels, errors and the end</a></li>
+        <li><a href="#game">7. Game mode, block by block</a></li>
+        <li><a href="#save">8. Saving your progress and history</a></li>
+        <li><a href="#pathto2000">9. In Path to 2000</a></li>
+        <li><a href="#tips">Tips</a></li>
+        <li><a href="#faq">Questions and answers</a></li>
+        <li><a href="#reference">Quick reference</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ============================================================ OVERVIEW -->
+  <section id="overview">
+    <h2><span class="num">?</span> What is Unscramble the moves?</h2>
+    <div class="card">
+      <p>
+        <strong>Unscramble the moves</strong> is a training exercise in which you must
+        reconstruct the exact move order of a real game. You are shown the position at the
+        start of a fragment and the position at the end of it, together with every move of
+        that fragment shuffled into a pile. Arrange them in the right order and you have
+        understood how the game really went.
+      </p>
+      <p>
+        It is a memory and calculation exercise at the same time: the two boards tell you
+        <em>where</em> the fragment begins and ends, but only you can decide which move
+        connects one with the other.
+      </p>
+
+      <div class="icon-figure">
+        <img src="../../IntFiles/Routes/PathTo2000/svg/unscramblemoves.svg" alt="Unscramble the moves icon">
+        <div>
+          <p style="margin:0">
+            Open it from <strong>Training &rsaquo; Games &rsaquo; Unscramble the moves</strong>.
+            The entry opens a small submenu with the two available modes:
+            <span class="pill">Random</span> and <span class="pill">Game</span>.
+          </p>
+        </div>
+      </div>
+
+      <div class="callout note">
+        <strong>Good news:</strong> progress is saved automatically. Close the window,
+        come back later, and you will continue exactly where you left off. Each mode keeps
+        its own progress, so starting one never throws the other one away.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================== MODES -->
+  <section id="modes">
+    <h2><span class="num">1</span> The two modes</h2>
+    <div class="card">
+      <p>
+        The submenu of the training offers two ways of playing. They share the window, the
+        moves, the verification and the error limit; they differ in how the exercise is built
+        and in how the run ends.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Mode</th>
+              <th>Menu entry</th>
+              <th>What you are given</th>
+              <th>How the run ends</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Random</strong></td>
+              <td>Random <span class="pill">blue dot</span></td>
+              <td>One fragment per level: <strong>level N has N+1 moves</strong>, taken from a different game each time.</td>
+              <td>More than 16 errors, or no more suitable games available.</td>
+            </tr>
+            <tr>
+              <td><strong>Game</strong></td>
+              <td>Game <span class="pill">green dot</span></td>
+              <td>One whole game, split into <strong>blocks of the size you choose</strong>, unscrambled one after another.</td>
+              <td>More than 16 errors, or the last block is completed.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>What they have in common</h3>
+      <ul>
+        <li>The moves of every exercise always come from a <strong>real game</strong> of the program's games database.</li>
+        <li>The shuffle is random, but it is <strong>never</strong> the order of the solution: the exercise is never born solved.</li>
+        <li>The <strong>Errors</strong> counter starts at <code>0/16</code> and the run ends when it goes over the limit.</li>
+        <li>Closing the window saves the run, and <strong>History</strong> keeps the results of finished runs.</li>
+      </ul>
+
+      <div class="callout tip">
+        <strong>Which one to choose?</strong> <strong>Random</strong> is the classic training:
+        short fragments that grow level by level. <strong>Game</strong> is a longer, deeper
+        exercise: you follow a single game from beginning to end and see how the blocks
+        connect to each other.
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================================== WINDOW -->
+  <section id="window">
+    <h2><span class="num">2</span> What you see</h2>
+    <div class="card">
+      <p>The window is divided into two halves:</p>
+      <ul>
+        <li><strong>Left: Shuffled moves</strong>, under the <strong>Initial position</strong> board.</li>
+        <li><strong>Right: Moves in order</strong>, under the <strong>Final position</strong> board. This is where the sequence is built.</li>
+      </ul>
+
+      <p>
+        The sequence is laid out as on a scoresheet: white moves in the left column
+        (<code>1.</code>, <code>2.</code>, &hellip;) and black moves in the right one
+        (<code>1...</code>, <code>2...</code>). If the fragment starts with a black move, the
+        first cell of its row is left empty.
+      </p>
+
+      <h3>The header</h3>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Left: level or block</h3>
+          <p>
+            In <strong>Random</strong> mode you read <em>Level 3</em>. In <strong>Game</strong>
+            mode you read <em>Block 2/10 &middot; Moves 5-8</em>, that is, which block of the
+            game you are on and which moves it contains.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Centre: the game</h3>
+          <p>
+            The players and the event of the game the moves come from, for example
+            <em>Kasparov - Karpov</em> over <em>London 1986</em>.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Right: total errors</h3>
+          <p>
+            The counter of the whole run, <code>Errors: 0/16</code>. It never resets between
+            levels or blocks.
+          </p>
+        </div>
+      </div>
+
+      <h3>The two boards</h3>
+      <ul>
+        <li>The <strong>initial position</strong> is the position <em>previous</em> to the first move of the fragment.</li>
+        <li>The <strong>final position</strong> is the position <em>after</em> the last move of the fragment.</li>
+        <li>In <strong>Game</strong> mode both boards show the position before and after the <strong>current block</strong>, not the whole game.</li>
+        <li>Both boards are always drawn from the same side, so you never have to flip your head.</li>
+      </ul>
+
+      <div class="callout note">
+        <strong>Reading the boards is half the exercise:</strong> a piece that has disappeared,
+        a pawn that has advanced or a castling that has been undone tells you which move must
+        have happened inside the fragment.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================= PLACING -->
+  <section id="placing">
+    <h2><span class="num">3</span> Placing the moves</h2>
+    <div class="card">
+      <p>You can place a move with two gestures:</p>
+      <ul>
+        <li><strong>Click</strong> a move of the shuffled list: it goes into the first empty slot of the sequence.</li>
+        <li><strong>Drag and drop</strong> it into the slot you want.</li>
+      </ul>
+
+      <p>When you drop a move on a slot that is already occupied:</p>
+      <ul>
+        <li>A move coming from the shuffled list <strong>replaces</strong> the move in the slot, and the displaced move returns to the list.</li>
+        <li>Two moves of the sequence <strong>swap</strong> their positions.</li>
+      </ul>
+
+      <ul>
+        <li>To take a move out of the sequence, <strong>drag it back</strong> to the shuffled area.</li>
+        <li><strong>Clicking a move that is already in the sequence does nothing</strong>: use a drag to move it.</li>
+        <li>Once the solution has been verified as correct, all the moves are locked and can no longer be moved.</li>
+      </ul>
+
+      <p>
+        Moves are shown in standard algebraic notation, for example <code>e4</code>,
+        <code>Nf3</code>, <code>O-O</code>.
+      </p>
+
+      <div class="callout tip">
+        <strong>Tip:</strong> you do not have to fill the sequence in order. Place the moves
+        you are sure about first and leave the doubtful slots empty; the empty slots are
+        exactly the places where you still have to think.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================== BUTTONS -->
+  <section id="buttons">
+    <h2><span class="num">4</span> The buttons</h2>
+    <div class="card">
+      <p>There are two toolbars in the window, plus the Help button at the top right.</p>
+
+      <h3>Main toolbar (top left)</h3>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Close</h3>
+          <p>Exit the training. Your progress is saved automatically.</p>
+        </div>
+        <div class="card">
+          <h3>History</h3>
+          <p>Show the results of your previous runs, best ones first. Records can be deleted from there.</p>
+        </div>
+        <div class="card">
+          <h3>New</h3>
+          <p>
+            Save the current run and start a new one from level 1. In <strong>Game</strong>
+            mode it picks a new game, keeping the block size you chose.
+          </p>
+        </div>
+      </div>
+
+      <h3>Toolbar of the sequence</h3>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Verify</h3>
+          <p>Check your sequence. It is only <strong>enabled when every slot is filled</strong>.</p>
+        </div>
+        <div class="card">
+          <h3>Restart</h3>
+          <p>Shuffle the moves of this fragment again. Level or block and errors are kept.</p>
+        </div>
+        <div class="card">
+          <h3>Continue</h3>
+          <p>
+            Go to the next level or the next block. It only appears after a correct
+            verification.
+          </p>
+        </div>
+      </div>
+
+      <h3>Help button (top right)</h3>
+      <p>Opens this guide in your browser.</p>
+
+      <h3>Which buttons are visible</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Situation</th>
+              <th>Main toolbar</th>
+              <th>Sequence toolbar</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>While you are working on the level or block</td>
+              <td>Close &middot; History &middot; New</td>
+              <td>Verify &middot; Restart</td>
+            </tr>
+            <tr>
+              <td>Right after a correct verification</td>
+              <td>Close &middot; History</td>
+              <td>Continue</td>
+            </tr>
+            <tr>
+              <td>After the run has ended</td>
+              <td>Close &middot; History &middot; New</td>
+              <td>&mdash;</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout note">
+        <strong>Close and New are not the same.</strong> <strong>Close</strong> keeps the run
+        so you can resume it later. <strong>New</strong> finishes the run, writes it into the
+        History and begins another one from the start.
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================== VERIFICATION -->
+  <section id="verify">
+    <h2><span class="num">5</span> Verification</h2>
+    <div class="card">
+      <p>Press <strong>Verify</strong> when the sequence is complete:</p>
+      <ul>
+        <li>A <strong>green check</strong> marks each move in its right place, a <strong>red cross</strong> each wrong one.</li>
+        <li>The marks disappear as soon as you press the mouse, so you can correct the sequence in place.</li>
+        <li>If everything is right, the moves are locked and <strong>Continue</strong> appears.</li>
+        <li>
+          If something is wrong, each wrong slot counts as <strong>one error</strong>, and you
+          can keep correcting and verifying as many times as you need.
+        </li>
+      </ul>
+
+      <div class="callout warning">
+        <strong>Careful:</strong> one bad verification can cost you several errors at once,
+        because every wrong slot is counted. It is usually better to leave a slot empty and
+        think, than to fill it with a guess and press Verify.
+      </div>
+
+      <p>
+        The counter on the right of the sequence toolbar shows the errors of the
+        <strong>current level or block</strong>, while the one in the header shows the total of
+        the whole run.
+      </p>
+    </div>
+  </section>
+
+  <!-- =============================================================== LEVELS -->
+  <section id="levels">
+    <h2><span class="num">6</span> Levels, errors and the end</h2>
+    <div class="card">
+      <h3>Random mode</h3>
+      <ul>
+        <li>Each level is a longer game fragment: <strong>level N has N+1 moves</strong>, so level 1 has 2 moves, level 2 has 3, and so on.</li>
+        <li>Every level comes from a <strong>different game</strong>, and the fragment may start at any point of it, not necessarily at the beginning.</li>
+        <li>Completing a level with <strong>Continue</strong> loads a new game for the next level.</li>
+        <li>When there is no game left with enough moves, the run ends with <em>&ldquo;No more suitable games are available.&rdquo;</em></li>
+      </ul>
+
+      <h3>Game mode</h3>
+      <ul>
+        <li>The <strong>level</strong> of the header is the block you are unscrambling: <em>Block 3/8 &middot; Moves 9-12</em>.</li>
+        <li>The errors of the run are <strong>shared by the whole game</strong>: the total counter does not reset between blocks.</li>
+        <li>The counter of the sequence toolbar <strong>does reset</strong> at the beginning of each block, so you can see how each block went.</li>
+        <li>Completing the last block ends the run with <em>&ldquo;The game has been completed.&rdquo;</em></li>
+      </ul>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="center">Limit</th>
+              <th>Random</th>
+              <th>Game</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="center">Maximum errors</td>
+              <td>16 for the whole run</td>
+              <td>16 for the whole game</td>
+            </tr>
+            <tr>
+              <td class="center">Errors of the current exercise</td>
+              <td>Reset at each level</td>
+              <td>Reset at each block</td>
+            </tr>
+            <tr>
+              <td class="center">Normal end</td>
+              <td>No more suitable games</td>
+              <td>The game has been completed</td>
+            </tr>
+            <tr>
+              <td class="center">Abnormal end</td>
+              <td colspan="2" class="center">The maximum number of errors has been exceeded</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        In both cases the message ends with <em>&ldquo;The training has ended.&rdquo;</em>,
+        the moves are locked, and the buttons <strong>Close</strong>, <strong>History</strong>
+        and <strong>New</strong> remain so you can see the result or start again.
+      </p>
+    </div>
+  </section>
+
+  <!-- ================================================================ GAME -->
+  <section id="game">
+    <h2><span class="num">7</span> Game mode, block by block</h2>
+    <div class="card">
+      <p>
+        <strong>Game</strong> mode turns a whole game into a sequence of exercises. This is
+        how a run goes, step by step.
+      </p>
+
+      <div class="step-card">
+        <div class="icon">1</div>
+        <div>
+          <h3>Choose the block size</h3>
+          <p class="objective">The only question the mode asks you before starting.</p>
+          <ul>
+            <li>The dialog <strong>&ldquo;Moves in each block&rdquo;</strong> offers a spinbox from <strong>2 to 50</strong>, with <strong>4</strong> as the default value.</li>
+            <li>Cancel the dialog and the training simply does not start.</li>
+            <li>The size you choose is kept for the whole run, and also when you press <strong>New</strong>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="icon">2</div>
+        <div>
+          <h3>A whole game is taken</h3>
+          <p class="objective">One random game of the database, from its first move to its last.</p>
+          <ul>
+            <li>Unlike Random mode, here the game is taken <strong>as a whole</strong>: no fragment, no minimum number of pieces.</li>
+            <li>The players and the event in the header are those of that game.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="icon">3</div>
+        <div>
+          <h3>The game is split into blocks</h3>
+          <p class="objective">Consecutive groups of the size you asked for.</p>
+          <ul>
+            <li>The blocks follow each other: the first one covers the first moves, the second the following ones, and so on.</li>
+            <li>
+              The last block is <strong>joined to the previous one</strong> when it has fewer
+              moves than the block size, so the training never ends with a block that is too
+              small.
+            </li>
+            <li>Example with a block size of <strong>4</strong> on a 10-move game: blocks of 4, 4 and 2 &rarr; the last two are joined &rarr; blocks of <strong>4 and 6</strong>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="icon">4</div>
+        <div>
+          <h3>Unscramble the first block</h3>
+          <p class="objective">The boards show the position before and after that block.</p>
+          <ul>
+            <li>The header reads <em>Block 1/N &middot; Moves A-B</em>.</li>
+            <li>Place the moves, press <strong>Verify</strong>, correct the mistakes.</li>
+            <li>When everything is right, <strong>Continue</strong> appears.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="icon">5</div>
+        <div>
+          <h3>Go on block after block</h3>
+          <p class="objective">Each Continue loads the next group of moves of the same game.</p>
+          <ul>
+            <li>The block counter of the sequence toolbar returns to zero, the total one keeps growing.</li>
+            <li>The board is always the same game, so the final position of a block is the initial position of the next one.</li>
+            <li>Use <strong>Restart</strong> at any moment to reshuffle the current block; the block you are on and the errors are kept.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="icon">6</div>
+        <div>
+          <h3>Finish the game</h3>
+          <p class="objective">The run ends after the last block.</p>
+          <ul>
+            <li>You will see <em>&ldquo;The game has been completed.&rdquo;</em> followed by <em>&ldquo;The training has ended.&rdquo;</em></li>
+            <li>The result goes into the <strong>History</strong>, and <strong>New</strong> starts a different game.</li>
+            <li>If you pass 16 errors before that, the run ends early with <em>&ldquo;The maximum number of errors has been exceeded.&rdquo;</em></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout tip">
+        <strong>Tip:</strong> a small block size gives you many short exercises and a quick
+        sense of progress; a large one makes you hold a longer sequence in your head. A value
+        around <strong>6 to 10</strong> is a good compromise once you know the mode.
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================================== SAVING -->
+  <section id="save">
+    <h2><span class="num">8</span> Saving your progress and history</h2>
+    <div class="card">
+      <h3>Saving the run in progress</h3>
+      <ul>
+        <li>
+          <strong>Closing the window saves your progress</strong>: the game, the level or
+          block, the errors, the position of every move and the order of the shuffled pile.
+        </li>
+        <li>Reopening the training resumes exactly where you left off, including a sequence already verified as correct.</li>
+        <li>
+          <strong>Each mode keeps its own saved progress</strong>, so leaving a Game run half
+          done and starting a Random run does not damage either of them.
+        </li>
+      </ul>
+
+      <div class="callout note">
+        <strong>There is no manual save button.</strong> Saving happens when you close the
+        window or leave the application.
+      </div>
+
+      <h3>The History</h3>
+      <p>
+        <strong>New</strong>, or the natural end of a run, stores the result in the
+        <strong>History</strong> with these columns:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Column</th>
+              <th>Random mode</th>
+              <th>Game mode</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Date</strong></td>
+              <td colspan="2" class="center">Date and time the run finished</td>
+            </tr>
+            <tr>
+              <td><strong>Level</strong></td>
+              <td>Levels completed during the run.</td>
+              <td>Moves already unscrambled when the run ended.</td>
+            </tr>
+            <tr>
+              <td><strong>Errors</strong></td>
+              <td>Errors of the completed levels.</td>
+              <td>All the errors of the game.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>Records are shown <strong>best first</strong>: more levels, then fewer errors.</li>
+        <li>You can <strong>delete</strong> any record from the History window.</li>
+        <li>
+          A run that never got past the first level in Random mode, or that never completed a
+          block in Game mode, <strong>is not recorded</strong>.
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========================================================= PATH TO 2000 -->
+  <section id="pathto2000">
+    <h2><span class="num">9</span> In Path to 2000</h2>
+    <div class="card">
+      <p>
+        The same exercise also appears as a training cell of the
+        <strong>Path to 2000</strong> campaign, with its own icon on the expedition board. It
+        is the same window and the same rules, with three differences:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th></th>
+              <th>Standalone training</th>
+              <th>Path to 2000 cell</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Number of moves</strong></td>
+              <td>Random: level+1 &middot; Game: your block size</td>
+              <td>Fixed by the level: level+1 moves</td>
+            </tr>
+            <tr>
+              <td><strong>Allowed errors</strong></td>
+              <td>16 for the whole run</td>
+              <td><strong>1 + level</strong>; exceeding it fails the cell</td>
+            </tr>
+            <tr>
+              <td><strong>Buttons</strong></td>
+              <td>Close, History, New, Verify, Restart, Continue</td>
+              <td><strong>Close, Verify and Restart only</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Result</strong></td>
+              <td>Saved in the History</td>
+              <td>Clears the cell of the campaign</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout note">
+        <strong>Good to know:</strong> the campaign cell is a single exercise, so there is no
+        Continue. Solve it, close the window, and you are back on the expedition board.
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================= TIPS -->
+  <section id="tips">
+    <h2><span class="num">*</span> Tips</h2>
+    <div class="card">
+      <ul>
+        <li><strong>Start with the moves that cannot be anything else:</strong> captures of hanging pieces, recaptures, obvious checks.</li>
+        <li><strong>Compare the pieces with the final board:</strong> a piece that disappears, a pawn that advances or a castling that is undone tells you where it moved.</li>
+        <li><strong>Castling and en passant</strong> are usually easy to locate, because very few moves can produce them.</li>
+        <li><strong>Use the move numbers as a skeleton.</strong> The white move of a numbered row always comes before the black one of the same row, so you never have to guess between them.</li>
+        <li><strong>There is no time limit.</strong> Use <strong>Restart</strong> when you feel stuck: a fresh shuffle can help more than staring at the same pile.</li>
+        <li><strong>Do not press Verify to explore.</strong> Every wrong slot is an error, so verify when you have a real answer, not to see what happens.</li>
+        <li><strong>In Game mode, read the block header</strong> before starting: knowing which moves you are looking for (<em>Moves 17-20</em>) keeps you focused on the fragment.</li>
+        <li><strong>In Game mode, the blocks connect.</strong> The final position of one block is the initial position of the next, so finishing a block teaches you the start of the following one.</li>
+        <li><strong>Short sessions work well.</strong> Clear a couple of levels or blocks, then stop. The exercise rewards calm, not speed.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================================================================== FAQ -->
+  <section id="faq">
+    <h2><span class="num">?</span> Questions and answers</h2>
+
+    <details>
+      <summary>What is the difference between Random and Game?</summary>
+      <div class="answer">
+        <strong>Random</strong> gives you a fresh fragment on every level, longer as you climb
+        levels, always from a different game. <strong>Game</strong> gives you one whole game
+        divided into blocks of the size you choose, and you unscramble them in order until the
+        game is finished.
+      </div>
+    </details>
+
+    <details>
+      <summary>Do the two modes share their progress?</summary>
+      <div class="answer">
+        No. Each mode saves its own state, so you can leave a Game run half done, play some
+        Random levels, and come back to the Game exactly where you were.
+      </div>
+    </details>
+
+    <details>
+      <summary>How many moves does each level have?</summary>
+      <div class="answer">
+        In Random mode, <strong>level N has N+1 moves</strong>: 2 moves at level 1, 3 at level
+        2, and so on. In Game mode there are no levels of that kind: the number of moves of
+        each exercise is the block size you chose.
+      </div>
+    </details>
+
+    <details>
+      <summary>Why did the last block of my game end up being longer than the others?</summary>
+      <div class="answer">
+        Because the last block is joined to the previous one whenever it would be shorter than
+        the block size. It avoids finishing a long game with a two-move block that is over in a
+        second.
+      </div>
+    </details>
+
+    <details>
+      <summary>I pressed Verify with a wrong sequence. Did I lose the run?</summary>
+      <div class="answer">
+        No. Each wrong slot simply adds one error to the counters. Keep correcting the
+        sequence and verify again as many times as you need; the run only ends when the total
+        goes over 16.
+      </div>
+    </details>
+
+    <details>
+      <summary>The green checks and red crosses vanished. Is that a bug?</summary>
+      <div class="answer">
+        No, it is by design. The marks are only a glance: they disappear on the first mouse
+        press so that you can correct the sequence in place without anything in the way.
+      </div>
+    </details>
+
+    <details>
+      <summary>Verify does nothing. What is wrong?</summary>
+      <div class="answer">
+        Verify is only enabled when <strong>every slot of the sequence is filled</strong>.
+        Place the missing moves first. If it is enabled but nothing happens, check that you
+        have not already verified a correct solution, because then the moves are locked.
+      </div>
+    </details>
+
+    <details>
+      <summary>Can I change the block size of a Game run?</summary>
+      <div class="answer">
+        Not while the run is going on: the blocks are built from that size. Press <strong>New</strong>
+        to finish the current run and you will be asked for the size again.
+      </div>
+    </details>
+
+    <details>
+      <summary>I ran out of games. Can I continue anyway?</summary>
+      <div class="answer">
+        Not in that run. Random mode ends with <em>&ldquo;No more suitable games are
+        available&rdquo;</em> when there is no game with enough moves left. Press
+        <strong>New</strong> to start again from level 1.
+      </div>
+    </details>
+
+    <details>
+      <summary>Can I stop in the middle of a level or a block?</summary>
+      <div class="answer">
+        Yes. Just close the window: the game, the level or block, the errors and every move
+        already placed are saved, and the training resumes exactly there next time.
+      </div>
+    </details>
+
+    <details>
+      <summary>Do my results appear in the History if I just close the window?</summary>
+      <div class="answer">
+        Closing the window saves the run but does <strong>not</strong> write a History record.
+        A record is written by <strong>New</strong> or by the natural end of the run, and only
+        if something worth recording was achieved.
+      </div>
+    </details>
+
+    <details>
+      <summary>Is this the same exercise as the Path to 2000 cell?</summary>
+      <div class="answer">
+        Yes, the same one. The difference is that the cell fixes the number of moves by the
+        level, allows only <strong>1 + level</strong> errors and offers only Close, Verify and
+        Restart.
+      </div>
+    </details>
+  </section>
+
+  <!-- ============================================================ REFERENCE -->
+  <section id="reference">
+    <h2><span class="num">#</span> Quick reference</h2>
+
+    <h3>How the exercise is built</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="center">Level</th>
+            <th class="center">Random: moves in the fragment</th>
+            <th class="center">Random: minimum pieces at the start</th>
+            <th>Game mode</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="center">1</td><td class="center">2</td><td class="center">10</td><td rowspan="6" style="vertical-align:middle">Blocks of the chosen size, from 2 to 50 moves, default 4.<br>The last block is joined to the previous one when it is too short.</td></tr>
+          <tr><td class="center">2</td><td class="center">3</td><td class="center">10</td></tr>
+          <tr><td class="center">3</td><td class="center">4</td><td class="center">10</td></tr>
+          <tr><td class="center">4</td><td class="center">5</td><td class="center">10</td></tr>
+          <tr><td class="center">5</td><td class="center">6</td><td class="center">10</td></tr>
+          <tr><td class="center">6</td><td class="center">7</td><td class="center">10</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Key numbers</h3>
+    <div class="grid-3">
+      <div class="card">
+        <h3>Errors</h3>
+        <p>Maximum per run: <strong>16</strong>.</p>
+        <p>Each wrong slot: <strong>1</strong> error.</p>
+        <p>Counters: total in the header, current exercise on the sequence toolbar.</p>
+      </div>
+      <div class="card">
+        <h3>Blocks</h3>
+        <p>Size range: <strong>2 to 50</strong> moves.</p>
+        <p>Default size: <strong>4</strong>.</p>
+        <p>The last block is merged when it is shorter than the size.</p>
+      </div>
+      <div class="card">
+        <h3>Buttons</h3>
+        <p>Playing: <strong>Verify</strong> and <strong>Restart</strong>.</p>
+        <p>Solved: <strong>Continue</strong>.</p>
+        <p>Always: <strong>Close</strong>, <strong>History</strong>, <strong>Help</strong>.</p>
+      </div>
+    </div>
+
+    <h3>Messages at the end of a run</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Message</th>
+            <th>When</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><em>The maximum number of errors has been exceeded.</em></td>
+            <td>The total counter goes over 16, in either mode.</td>
+          </tr>
+          <tr>
+            <td><em>No more suitable games are available.</em></td>
+            <td>Random mode: no game with enough moves left.</td>
+          </tr>
+          <tr>
+            <td><em>The game has been completed.</em></td>
+            <td>Game mode: the last block has been unscrambled.</td>
+          </tr>
+          <tr>
+            <td><em>The training has ended.</em></td>
+            <td>Always appended to the message above.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout note">
+      <strong>Remember:</strong> Unscramble the moves is not a race. The boards give you the
+      beginning and the end; the work is in the moves between them. Take your time, verify
+      when you are sure, and let the errors counter stay low.
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>
+      Unscramble the moves is part of Lucas Chess. This guide opens from the <strong>Help</strong>
+      button in the training window.
+    </p>
+    <a class="back-top" href="#top">Back to top</a>
+  </footer>
+
+</div>
+</body>
+</html>

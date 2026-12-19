@@ -6,7 +6,8 @@ import Code
 from Code.Base import Game
 from Code.Databases import WDB_Analysis
 from Code.Openings import OpeningsStd
-from Code.QT import Colocacion, Columnas, Controles, Delegados, FormLayout, Grid, Iconos, QTDialogs, QTMessages
+from Code.QT import (Colocacion, Columnas, Controles, Delegados, FormLayout, Grid, Iconos,
+                     QTDialogs, QTMessages, QTProgressBars)
 
 
 class WSummary(QtWidgets.QWidget):
@@ -301,7 +302,7 @@ class WSummary(QtWidgets.QWidget):
 
         self.reccount = 0
 
-        bp_tmp = QTMessages.ProgressBarWithTime(self, _("Rebuilding"))
+        bp_tmp = QTProgressBars.ProgressBarWithTime(self, _("Rebuilding"))
         bp_tmp.mostrar()
 
         def dispatch(recno, reccount):

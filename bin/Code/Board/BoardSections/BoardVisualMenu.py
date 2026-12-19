@@ -1,3 +1,6 @@
+import random
+
+import chess
 from PySide6 import QtCore, QtWidgets
 
 import Code
@@ -6,6 +9,7 @@ from Code.QT import (
     Colocacion,
     Controles,
     Iconos,
+    LCDialog,
     QTDialogs,
 )
 from Code.Z import Util
@@ -90,20 +94,9 @@ class BoardVisualMenu:
                     self._set_colors(li_temas, resp)
 
         elif resp == "pieces":
-            menup = QTDialogs.LCMenu(board)
-            li = []
-            for x in Util.listdir(Code.path_resource("Pieces")):
-                try:
-                    if x.is_dir():
-                        ico = Code.all_pieces.icono("K", x.name)
-                        li.append((x.name, ico))
-                except:
-                    pass
-            li.sort(key=lambda rx: rx[0])
-            for x, ico in li:
-                menup.opcion(x, x, ico)
-            if resp := menup.lanza():
-                board.change_the_pieces(resp)
+            w = WChoosePieces(board, board.config_board.nomPiezas())
+            if w.exec() == QtWidgets.QDialog.DialogCode.Accepted and w.nom_elegida:
+                board.change_the_pieces(w.nom_elegida)
 
         elif resp == "size":
             self._change_size()
@@ -292,3 +285,109 @@ class WTamBoard(QtWidgets.QDialog):
             self.dispatch()
         if self.config_board.is_base:
             self.board.allowed_extern_resize(self.config_board.is_base)
+
+
+class WChoosePieces(LCDialog.LCDialog):
+    """
+    Selector visual de juegos de piezas: lista con tira de muestra por conjunto y
+    tablero de previsualización (sin menu visual, para no abrir otro selector
+    desde aqui) mostrando una posicion FEN aleatoria.
+    """
+
+    LISTA = "K"  # mini-tira mostrada en cada fila de la lista
+    CELDA_LISTA = 22
+    ANCHO_LISTA = len(LISTA) * CELDA_LISTA + 150
+
+    def __init__(self, board, actual):
+        from Code.Base import Position
+        from Code.Board import Board2
+
+        LCDialog.LCDialog.__init__(self, board.parent(), _("Pieces"), Iconos.EditarColores(), "WChoosePieces")
+        self.nom_elegida = actual
+
+        # Lista de conjuntos, cada uno con su tira de muestra
+        self.lista = QtWidgets.QListWidget(self)
+        self.lista.setViewMode(QtWidgets.QListView.ViewMode.ListMode)
+        self.lista.setUniformItemSizes(True)
+        self.lista.setAlternatingRowColors(True)
+        self.lista.setIconSize(QtCore.QSize(len(self.LISTA) * self.CELDA_LISTA, self.CELDA_LISTA))
+        self.lista.setFixedWidth(self.ANCHO_LISTA)
+
+        li = [x.name for x in Util.listdir(Code.path_resource("Pieces")) if x.is_dir()]
+        li.sort(key=lambda rx: rx.lower())
+        for name in li:
+            ico = Code.all_pieces.strip_icono(name, self.LISTA, self.CELDA_LISTA)
+            self.lista.addItem(QtWidgets.QListWidgetItem(ico, name))
+
+        # Panel de previsualizacion: tablero con copia de la configuracion actual,
+        # para que el cambio de piezas no toque la configuracion real hasta aceptar.
+        self.lb_nombre = Controles.LB(self, actual or "").align_center().set_font_type(puntos=14, peso=75)
+
+        geo = self.screen().availableGeometry()
+        ancho = min(int(geo.width() * 0.72), 1000)
+        width_piece = max(24, min(64, (geo.height() - 340) // 9))
+
+        conf = board.config_board.copia(board.config_board.id())
+        conf.width_piece(width_piece)
+        self.preview = Board2.BoardEstatico(self, conf, with_menu_visual=False, with_director=False)
+        self.preview.allowed_extern_resize(False)
+        self.preview.disable_hard_focus()
+        self._pos = Position.Position().read_fen(self._fen_aleatoria())
+        self._set_preview_pieces(actual)
+
+        ly_dcha = (
+            Colocacion.V()
+            .control(self.lb_nombre)
+            .espacio(6)
+            .otro(Colocacion.H().relleno().control(self.preview).relleno())
+            .relleno()
+        )
+        ly_cuerpo = Colocacion.H().control(self.lista).otro(ly_dcha).margen(6)
+
+        li_acciones = [
+            (_("Accept"), Iconos.Aceptar(), self.aceptar),
+            None,
+            (_("Cancel"), Iconos.Cancelar(), self.cancelar),
+            None,
+        ]
+        self.tb = QTDialogs.LCTB(self, li_acciones)
+
+        self.setLayout(Colocacion.V().control(self.tb).otro(ly_cuerpo).margen(3))
+
+        self.lista.currentRowChanged.connect(self._cambia_preview)
+        self.lista.itemDoubleClicked.connect(lambda *_: self.aceptar())
+        self.lista.setCurrentRow(li.index(actual) if actual in li else 0)
+
+        self.restore_video(
+            default_width=ancho,
+            default_height=width_piece * 9 + 180,
+        )
+
+    @staticmethod
+    def _fen_aleatoria():
+        board = chess.Board()
+        for _ in range(random.randint(8, 20)):
+            if board.is_game_over():
+                break
+            board.push(random.choice(list(board.legal_moves)))
+        return board.fen()
+
+    def _set_preview_pieces(self, name):
+        if name:
+            self.preview.config_board.change_the_pieces(name)
+        self.preview.draw_window()
+        self.preview.set_position(self._pos)
+
+    def _cambia_preview(self, row):
+        item = self.lista.item(row)
+        if item is not None:
+            self.nom_elegida = name = item.text()
+            self.lb_nombre.setText(name)
+            self._set_preview_pieces(name)
+
+    def aceptar(self):
+        self.accept()
+
+    def cancelar(self):
+        self.nom_elegida = None
+        self.reject()

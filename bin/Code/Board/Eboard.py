@@ -302,6 +302,7 @@ class Eboard:
         driver._DGTDLL_ShowDialog(ctypes.c_int(1))
 
         self.driver = driver
+        self.setup = True
         return True
 
     def deactivate(self):

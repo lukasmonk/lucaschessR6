@@ -3,7 +3,7 @@ import time
 
 import Code
 from Code.Base.Constantes import FEN_INITIAL
-from Code.QT import FormLayout, Iconos, QTMessages
+from Code.QT import FormLayout, Iconos, QTMessages, QTProgressBars
 from Code.Z import Util
 
 
@@ -104,7 +104,7 @@ def create_tactics(wowner, li_registros_selected, li_registros_total, rutina_dat
     # Se crea el file con los puzzles
     f = open(nom_fns, "wt", encoding="utf-8", errors="ignore")
 
-    tmp_bp = QTMessages.ProgressBarSimple(wowner, menuname, "%s: %d" % (_("Games"), nregs), nregs)
+    tmp_bp = QTProgressBars.ProgressBarSimple(wowner, menuname, "%s: %d" % (_("Games"), nregs), nregs)
     tmp_bp.mostrar()
 
     fen0 = FEN_INITIAL
@@ -289,7 +289,7 @@ def create_training_positions(wowner, li_registros_selected, li_registros_total,
     # Se crea el file con los puzzles
     f = open(nom_fns, "wt", encoding="utf-8", errors="ignore")
 
-    tmp_bp = QTMessages.ProgressBarWithTime(wowner, menuname, show_time=True)
+    tmp_bp = QTProgressBars.ProgressBarWithTime(wowner, menuname, show_time=True)
     tmp_bp.mostrar()
     tmp_bp.set_total(nregs)
 

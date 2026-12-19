@@ -78,7 +78,7 @@ class SelectedGameThemeAnalyzer:
         self.themes = Code.get_themes()
         self._is_canceled = False
 
-        for n, recno in enumerate(li_sel):
+        for _n, recno in enumerate(li_sel):
             if um.is_canceled():
                 self._is_canceled = True
                 return
@@ -86,7 +86,7 @@ class SelectedGameThemeAnalyzer:
             game_has_themes = False
             themes_in_game = []
             my_game: Game.Game = w_parent.db_games.read_game_recno(recno)
-            for move_num, move in enumerate(my_game.li_moves):
+            for _move_num, move in enumerate(my_game.li_moves):
                 if um.is_canceled():
                     self._is_canceled = True
                     return
@@ -125,17 +125,12 @@ class SelectedGameThemeAnalyzer:
             )
 
         if len(self.li_games_missing_themes):
-            self.missing_tags_output = " -  %s: %s" % (
-                _("Games without themes"),
-                " ,".join(self.li_games_missing_themes),
-            )
+            missing_themes = " ,".join(self.li_games_missing_themes)
+            self.missing_tags_output = f" -  {_('Games without themes')}: {missing_themes}"
 
-        self.title = "%s - %d %s  (%d %s)" % (
-            _("Statistics on tactical themes"),
-            self.game_count,
-            _("games analysed"),
-            self.tag_count,
-            _("tags found"),
+        self.title = (
+            f"{_('Statistics on tactical themes')} - {self.game_count} {_('games analysed')}  "
+            f"({self.tag_count} {_('tags found')})"
         )
 
     def is_canceled(self):

@@ -698,7 +698,7 @@ class WGames(QtWidgets.QWidget):
             resp()
 
     def generate_positions_file(self):
-        pb = QTMessages.ProgressBarWithTime(self, _("Indexing..."), formato1="%p%", show_time=True)
+        pb = QTProgressBars.ProgressBarWithTime(self, _("Indexing..."), formato1="%p%", show_time=True)
         pb.mostrar()
         pb.set_total(self.db_games.reccount())
         fp = DBgamesMov.DBgamesMov(self.db_games)
@@ -709,7 +709,7 @@ class WGames(QtWidgets.QWidget):
     def update_positions_file(self):
         fp = DBgamesMov.DBgamesMov(self.db_games)
         total = fp.pending()
-        pb = QTMessages.ProgressBarWithTime(self, _("Indexing..."), formato1="%p%", show_time=True)
+        pb = QTProgressBars.ProgressBarWithTime(self, _("Indexing..."), formato1="%p%", show_time=True)
         pb.mostrar()
         pb.set_total(total)
         resp = fp.update(pb)
@@ -1351,7 +1351,7 @@ class WGames(QtWidgets.QWidget):
                 li_selected = range(self.db_games.reccount())
             nregs = len(li_selected)
             mensaje = f"{_('Game')}  %d/{nregs!s}"
-            tmp_bp = QTMessages.ProgressBarSimple(self, title, "", nregs).mostrar()
+            tmp_bp = QTProgressBars.ProgressBarSimple(self, title, "", nregs).mostrar()
 
             for n, recno in enumerate(li_selected):
                 if tmp_bp.is_canceled():
@@ -1529,7 +1529,7 @@ class WGames(QtWidgets.QWidget):
 
             rem_themes = w.rem.rem_themes if self.db_games.has_field(TACTICTHEMES) else False
 
-            pb = QTMessages.ProgressBarWithTime(self, _("Remove comments and variations"), show_time=True)
+            pb = QTProgressBars.ProgressBarWithTime(self, _("Remove comments and variations"), show_time=True)
             pb.set_total(len(li_regs))
             pb.mostrar()
             for pos, recno in enumerate(li_regs):
@@ -1637,7 +1637,7 @@ class WGames(QtWidgets.QWidget):
             with_seventags = dic_result["SEVENTAGS"]
             ws = WindowSavePGN.FileSavePGN(self, dic_result)
             if ws.open():
-                pb = QTMessages.ProgressBarWithTime(self, _("Saving..."), formato1="%v/%m (%p%)")
+                pb = QTProgressBars.ProgressBarWithTime(self, _("Saving..."), formato1="%v/%m (%p%)")
                 pb.mostrar()
                 if only_selected:
                     li_sel = self.grid.list_selected_recnos()
@@ -1687,7 +1687,7 @@ class WGames(QtWidgets.QWidget):
             path_csv = f"{path_csv.strip()}.csv"
         dic_csv["FOLDER"] = os.path.dirname(path_csv)
         self.configuration.write_variables("CSV", dic_csv)
-        pb = QTMessages.ProgressBarWithTime(self, _("Saving..."))
+        pb = QTProgressBars.ProgressBarWithTime(self, _("Saving..."))
         pb.setFixedWidth(360)
         pb.mostrar()
         if only_selected:
@@ -1748,7 +1748,7 @@ class WGames(QtWidgets.QWidget):
             with_seventags = dic_result["SEVENTAGS"]
             ws = WindowSavePGN.FileSavePGN(self, dic_result)
             if ws.open():
-                pb = QTMessages.ProgressBarWithTime(self, _("Saving..."), formato1="%v/%m (%p%)")
+                pb = QTProgressBars.ProgressBarWithTime(self, _("Saving..."), formato1="%v/%m (%p%)")
                 pb.mostrar()
                 pb.set_total(len(lista))
                 for n, recno in enumerate(lista):
@@ -1794,7 +1794,7 @@ class WGames(QtWidgets.QWidget):
             path_csv = f"{path_csv.strip()}.csv"
         dic_csv["FOLDER"] = os.path.dirname(path_csv)
         self.configuration.write_variables("CSV", dic_csv)
-        pb = QTMessages.ProgressBarWithTime(self, _("Saving..."))
+        pb = QTProgressBars.ProgressBarWithTime(self, _("Saving..."))
         pb.setFixedWidth(360)
         pb.mostrar()
         pb.set_total(len(lista))
@@ -1971,7 +1971,7 @@ class WGames(QtWidgets.QWidget):
             return key
 
         with open(path, "r") as f:
-            pb = QTMessages.ProgressBarWithTime(self, _("Importing"), formato1="%p%", show_time=False)
+            pb = QTProgressBars.ProgressBarWithTime(self, _("Importing"), formato1="%p%", show_time=False)
             pb.setFocus()
             pb.set_total(tam)
             pb.show()

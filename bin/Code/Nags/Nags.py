@@ -241,7 +241,6 @@ def dic_text_nags(num_nag):
 
 
 def nag_color(num_nag):
-    global xdic_colors
     if not xdic_colors:
         xdic_colors[GOOD_MOVE] = Code.dic_colors["GOOD_MOVE"]
         xdic_colors[MISTAKE] = Code.dic_colors["MISTAKE"]

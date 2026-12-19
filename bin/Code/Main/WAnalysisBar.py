@@ -75,7 +75,11 @@ class AnalysisBar(QtWidgets.QWidget):
         if ok is None:
             ok = False
         self.activated = ok
+        if Code.main_window:
+            Code.main_window.save_splitter_sizes()
         self.setVisible(ok)
+        if not ok and Code.main_window:
+            Code.main_window.restore_right_splitter_size()
         if ok:
             if self.engine_manager is None:
                 self.engine_manager = Code.procesador.analyzer_refresh_clone(0, 0, 0, 1)
@@ -109,6 +113,9 @@ class AnalysisBar(QtWidgets.QWidget):
 
     def set_game(self, game):
         if self.engine_manager:
+            if self.isVisible():
+                self.show_score("")
+                self.setToolTip("")
             self.game = game
             self.xpv = game.xpv()
             self.engine_manager.run_engine_params = self.get_config_play()

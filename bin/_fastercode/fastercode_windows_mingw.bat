@@ -83,7 +83,7 @@ if exist "FasterCode.cp%PYTHON_VERSION%-win_amd64.pyd" (
 echo.
 echo === Copying FasterCode to its destination folder ===
 echo.
-copy /Y *.pyd ..\..\OS\windows
+copy /Y *.pyd ..\..\OS\win32
 
 echo.
 echo ============================================

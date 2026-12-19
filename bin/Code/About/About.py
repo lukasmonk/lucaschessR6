@@ -221,7 +221,7 @@ class WAbout(QtWidgets.QDialog):
 #                     exec(cod_linux, namespace)
 #
 #                     # Ejecutar la función
-#                     dic = namespace['read_engines'](".")
+#                     dic = namespace['read_engines'](r"h:\lucaschessR6\bin\OS\linux\Engines")
 #                     for key, engine in dic.items():
 #                         name = engine.name
 #                         autor = engine.autor

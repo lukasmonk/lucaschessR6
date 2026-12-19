@@ -5,7 +5,6 @@ import subprocess
 import threading
 
 import Code
-from Code import Engines
 from Code.Base.Constantes import BOOK_BEST_MOVE, ENG_EXTERNAL, MULTIPV_BYDEFAULT, MULTIPV_MAXIMIZE
 from Code.QT import QTDialogs
 from Code.SQL import UtilSQL
@@ -706,4 +705,3 @@ class Uci:
                     engine.set_multipv(valor, op.maximo)
 
         return li_uci_options
-
