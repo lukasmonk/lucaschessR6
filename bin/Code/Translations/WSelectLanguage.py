@@ -4,7 +4,7 @@ from PySide6 import QtWidgets
 
 import Code
 from Code.Base.Constantes import ExitProgram
-from Code.QT import Colocacion, Controles, Iconos, LCDialog, QTDialogs, QTUtils, ScreenUtils
+from Code.QT import Colocacion, Controles, Iconos, LCDialog, QTDialogs, QTUtils
 
 
 class WSelectLanguage(LCDialog.LCDialog):
@@ -265,8 +265,7 @@ QGroupBox::title {
         desc_text = f"<h2>{_('Translation Help Mode')}</h2>Enable this mode if you want to help improve translations:"
         self.desc_label.set_text(desc_text)
         self.chb_use_local.setText(_("Use locally translated content for everyday operations"))
-
-        ScreenUtils.shrink(self)
+        self.show()
 
     def accept_selection(self):
         configuration = Code.configuration

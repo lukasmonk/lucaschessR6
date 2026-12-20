@@ -95,8 +95,6 @@ def _level_content(campaign) -> _LevelContent:
     unscramble_count = UNSCRAMBLE_MOVES_TASKS_BY_LEVEL[level]
     ending = Endgames.select_for_level(level, campaign.seed)
 
-    if not campaign.ensure_tactics_selected():
-        raise ValueError(f"No tactics available for level {level}")
     tol_count = TURN_ON_LIGHTS_TASKS_PER_LEVEL[level]
     tol_positions = TURN_ON_LIGHTS_POSITIONS_PER_TASK[level]
     tactic_ids = list(campaign.tactic_ids)
@@ -117,8 +115,6 @@ def _level_content(campaign) -> _LevelContent:
             - tol_count
     )
     plays = Data2000.get_level(level).get_list_plays(plays_count)
-    if len(plays) != plays_count:
-        raise ValueError(f"Expected {plays_count} plays, got {len(plays)}")
 
     tamer = tamer_specs_for(level)
     miniature = Miniatures.select_for_level(level, campaign.seed)

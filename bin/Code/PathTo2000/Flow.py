@@ -251,6 +251,7 @@ def _handle_exit_finished(parent, level, context, won, event, db):
 
 def _load_campaign_for_level(level: int, db):
     from Code.PathTo2000 import Campaign
+    from Code.PathTo2000.Patches import apply_campaign_patches
 
     data = db.get_campaign_data()
     campaign = None
@@ -260,6 +261,10 @@ def _load_campaign_for_level(level: int, db):
             campaign = None
     if campaign is None:
         campaign = Campaign.Campaign(level_index=level)
+    saved_version = getattr(campaign, "pathto2000_version", None)
+    apply_campaign_patches(campaign)
+    if getattr(campaign, "pathto2000_version", None) != saved_version:
+        db.set_campaign_data(campaign.to_dict())
     if campaign.ensure_tactics_selected():
         db.set_campaign_data(campaign.to_dict())
     return campaign
@@ -856,6 +861,7 @@ def launch_path_to_2000(parent):
     found = db.find_adjourn()
     if found is not None:
         level, dic = found
+        _load_campaign_for_level(level, db)
         context = dic.get("CONTEXT") or {"situation": "mid", "level": level}
         _start_game(parent, context, adjourn=dic)
         return

@@ -135,7 +135,10 @@ class ManagerWritingDown(Manager.Manager):
         self.board.show_coordinates(True)
         self.main_window.active_game(True, False)
         self.remove_hints()
-        self.set_toolbar((TB_CLOSE, TB_REINIT, TB_CONFIG, TB_UTILITIES))
+        if self.is_competitive:
+            self.set_toolbar((TB_CLOSE, TB_CONFIG, TB_UTILITIES))
+        else:
+            self.set_toolbar((TB_CLOSE, TB_REINIT, TB_CONFIG, TB_UTILITIES))
         if self.canceled:
             self.game = self.game_objetivo
         self.goto_end()

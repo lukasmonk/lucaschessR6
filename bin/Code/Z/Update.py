@@ -139,6 +139,7 @@ def update(main_window):
                 li = act.split(b" ")
                 if len(li) == 4 and li[3].isdigit():
                     base, version, urlfichero, tam = li
+                    tam = tam.replace(".", "")
                     if base == base_version:
                         if current_version < version:
                             if not update_file(_X(_("version %1"), version.decode()), urlfichero.decode(), int(tam)):

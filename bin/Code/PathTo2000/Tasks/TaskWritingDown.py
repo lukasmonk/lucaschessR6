@@ -1,7 +1,6 @@
 from __future__ import annotations
 
-from Code.Base import Game
-from Code.Base.Constantes import TB_CANCEL, TB_CLOSE, TB_REINIT
+from Code.Base.Constantes import TB_CANCEL, TB_CLOSE
 from Code.WritingDown.ManagerWritingDown import ManagerWritingDown
 
 
@@ -19,6 +18,7 @@ class ManagerTaskWritingDown(ManagerWritingDown):
         self.on_task_close = on_close
         self.task_result = None
         self.task_closed = False
+        self.is_competitive = True
 
     def finalizar(self):
         super().finalizar()
@@ -26,11 +26,7 @@ class ManagerTaskWritingDown(ManagerWritingDown):
         self.task_result = writing_down_task_result(completed, self.errores, self.max_errors)
 
     def run_action(self, key: str):
-        if key == TB_REINIT:
-            self.task_result = None
-            self.game = Game.Game(first_position=self.game_objetivo.first_position)
-            super().start(self.game_objetivo, self.si_blancas_abajo)
-        elif key in (TB_CANCEL, TB_CLOSE):
+        if key in (TB_CANCEL, TB_CLOSE):
             self._close_task()
         else:
             super().run_action(key)

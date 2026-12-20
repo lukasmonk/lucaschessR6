@@ -34,20 +34,20 @@ def dic_keys():
 
 class WaitingMessage(QtWidgets.QWidget):
     def __init__(
-        self,
-        parent,
-        mensaje,
-        with_cancel=False,
-        opacity=0.91,
-        physical_pos="c",
-        fixed_size=None,
-        tit_cancel=None,
-        background=None,
-        pm_image=None,
-        puntos=None,
-        with_image=True,
-        if_parent_none=False,
-        with_progressbar=False,
+            self,
+            parent,
+            mensaje,
+            with_cancel=False,
+            opacity=0.91,
+            physical_pos="c",
+            fixed_size=None,
+            tit_cancel=None,
+            background=None,
+            pm_image=None,
+            puntos=None,
+            with_image=True,
+            if_parent_none=False,
+            with_progressbar=False,
     ):
         # No se indica parent cuando le afecta el disable general, cuando se analiza posicion por ejemplo
         super().__init__(None if if_parent_none else parent)
@@ -277,17 +277,17 @@ def analizando(owner, with_cancel=False):
 
 
 def temporary_message(
-    main_window,
-    mensaje,
-    seconds,
-    background=None,
-    pm_image=None,
-    physical_pos="c",
-    fixed_size=None,
-    with_cancel=None,
-    tit_cancel=None,
-    puntos=None,
-    with_image=True,
+        main_window,
+        mensaje,
+        seconds,
+        background=None,
+        pm_image=None,
+        physical_pos="c",
+        fixed_size=None,
+        with_cancel=None,
+        tit_cancel=None,
+        puntos=None,
+        with_image=True,
 ):
     if with_cancel is None:
         with_cancel = seconds > 3.0
@@ -362,69 +362,98 @@ def combobox_lb(parent, li_options, valor, etiqueta=None):
         return cb
 
 
+def _text_width_px(text: str, font: QtGui.QFont) -> int:
+    if not text:
+        return 0
+    # Si hay HTML/etiquetas, medimos texto plano como aproximación segura
+    doc = QtGui.QTextDocument()
+    doc.setDefaultFont(font)
+    if QtCore.Qt.TextFormat.AutoText and "<" in text and ">" in text:
+        doc.setHtml(text)
+    else:
+        doc.setPlainText(text)
+    doc.setTextWidth(-1)
+    return int(round(doc.idealWidth()))
+
+
 def message(
-    owner,
-    texto,
-    explanation=None,
-    titulo=None,
-    pixmap=None,
-    px=None,
-    py=None,
-    si_bold=False,
-    delayed=False,
-    adjust_to_text=True,
+        owner,
+        texto,
+        explanation=None,
+        titulo=None,
+        pixmap=None,
+        px=None,
+        py=None,
+        si_bold=False,
+        delayed=False,
+        adjust_to_text=True,
 ):
     def send():
         msg = QtWidgets.QMessageBox(owner)
         if adjust_to_text:
             msg.setOption(QtWidgets.QMessageBox.Option.DontUseNativeDialog)
-        if pixmap is None:
-            msg.setIconPixmap(Iconos.pmMensInfo())
-        else:
-            msg.setIconPixmap(pixmap)
+
+        msg.setIconPixmap(Iconos.pmMensInfo() if pixmap is None else pixmap)
         msg.setText(texto)
-        msg.setFont(
-            Controles.FontType(
-                puntos=Code.configuration.x_sizefont_messages,
-                peso=300 if si_bold else 50,
-            )
+
+        font = Controles.FontType(
+            puntos=Code.configuration.x_sizefont_messages,
+            peso=300 if si_bold else 50,
         )
+        msg.setFont(font)
+
         if explanation:
             msg.setInformativeText(explanation)
+
         msg.setWindowTitle(_("Message") if titulo is None else titulo)
-        if px is not None:
-            msg.move(px, py)  # topright: owner.x() + owner.width() - msg.width() - 46, owner.y()+4)
         msg.addButton(_("Continue"), QtWidgets.QMessageBox.ButtonRole.ActionRole)
+
+        # Forzar creación de widgets internos y layout antes de medir/mover
+        msg.ensurePolished()
+        if msg.layout() is not None:
+            msg.layout().activate()
+
+        screen = None
+        if px is not None and py is not None:
+            screen = QtGui.QGuiApplication.screenAt(QtCore.QPoint(px, py))
+        if screen is None:
+            screen = ScreenUtils.get_screen(owner) if owner else ScreenUtils.primary_screen()
+        avail = screen.availableGeometry()
+
         if adjust_to_text:
-            screen = None
-            if px is not None and py is not None:
-                screen = QtGui.QGuiApplication.screenAt(QtCore.QPoint(px, py))
-            if screen is None:
-                screen = ScreenUtils.get_screen(owner) if owner else ScreenUtils.primary_screen()
-            screen_size = screen.availableGeometry().size()
-            content_labels = [
-                label for label in msg.findChildren(QtWidgets.QLabel) if label.wordWrap() and label.text()
-            ]
-            word_wraps = [label.wordWrap() for label in content_labels]
-            for label in content_labels:
-                label.setWordWrap(False)
-            message_width = msg.sizeHint().width()
-            content_width = max((label.sizeHint().width() for label in content_labels), default=0)
-            for label, word_wrap in zip(content_labels, word_wraps, strict=True):
-                label.setWordWrap(word_wrap)
-            msg.setMaximumSize(screen_size)
-            if content_labels:
-                extra_width = max(0, message_width - content_width)
-                target_content_width = min(
-                    round(content_width * 1.1),
-                    max(0, screen_size.width() - extra_width),
+            text_w = _text_width_px(texto, font)
+            expl_w = _text_width_px(explanation or "", font)
+            content_w = max(text_w, expl_w)
+
+            # Margen aproximado para icono + márgenes + botones del QMessageBox
+            chrome_w = 140
+            target_w = min(
+                max(int(round(content_w)) + chrome_w, 280),
+                max(320, avail.width() - 40),
+            )
+
+            # Truco clásico de Qt para que QMessageBox respete el ancho deseado
+            grid = msg.layout()
+            if isinstance(grid, QtWidgets.QGridLayout):
+                spacer = QtWidgets.QSpacerItem(
+                    target_w,
+                    0,
+                    QtWidgets.QSizePolicy.Policy.Minimum,
+                    QtWidgets.QSizePolicy.Policy.Expanding,
                 )
-                for label in content_labels:
-                    label.setMinimumWidth(target_content_width)
-            else:
-                msg.setMinimumWidth(min(round(message_width * 1.1), screen_size.width()))
+                grid.addItem(spacer, grid.rowCount(), 0, 1, grid.columnCount())
+
+            msg.setMaximumSize(avail.size())
+            msg.adjustSize()
         else:
-            msg.setFixedWidth(800)
+            msg.setMinimumWidth(min(800, avail.width() - 40))
+            msg.adjustSize()
+
+        if px is not None and py is not None:
+            # Clamp dentro de la pantalla destino para no dejarlo fuera
+            x = max(avail.left(), min(px, avail.right() - msg.width()))
+            y = max(avail.top(), min(py, avail.bottom() - msg.height()))
+            msg.move(x, y)
 
         msg.exec()
 
@@ -572,7 +601,7 @@ def message_menu(owner, main, the_message, delayed, zzpos=True, dont_show=False)
                 continue
             for i in range(tb.layout().lineCount()):
                 line = tb.layout().lineAt(i)
-                ret.append(block_text[line.textStart() : line.textStart() + line.textLength()])
+                ret.append(block_text[line.textStart(): line.textStart() + line.textLength()])
             tb = tb.next()
 
         for linea in ret:
@@ -663,14 +692,14 @@ class SimpleWindow(QtWidgets.QDialog):
 
 
 def read_simple(
-    owner,
-    title,
-    label,
-    value,
-    mas_info=None,
-    width=None,
-    in_cursor=False,
-    li_values=None,
+        owner,
+        title,
+        label,
+        value,
+        mas_info=None,
+        width=None,
+        in_cursor=False,
+        li_values=None,
 ):
     v = SimpleWindow(owner, title, label, value, mas_info, width, in_cursor, li_values)
     if v.exec():
@@ -724,17 +753,17 @@ def message_with_links(title: str, text: str, detailed_text: str, type_icon: str
 
 
 def _show_persisted_dialog(
-    parent: QtWidgets.QWidget,
-    title: str,
-    header: str,
-    information: str,
-    key: str,
-    config_section: str,
-    icon_type: QtWidgets.QStyle.StandardPixmap,
-    buttons_builder: Callable[[QtWidgets.QDialog], list[tuple[str, bool, Callable[[], None]]]],
-    checkbox_text: str,
-    get_remembered_val: Callable[[dict], tuple[bool, Any]],
-    save_config_val: Callable[[bool, bool, dict], Any],
+        parent: QtWidgets.QWidget,
+        title: str,
+        header: str,
+        information: str,
+        key: str,
+        config_section: str,
+        icon_type: QtWidgets.QStyle.StandardPixmap,
+        buttons_builder: Callable[[QtWidgets.QDialog], list[tuple[str, bool, Callable[[], None]]]],
+        checkbox_text: str,
+        get_remembered_val: Callable[[dict], tuple[bool, Any]],
+        save_config_val: Callable[[bool, bool, dict], Any],
 ) -> Any:
     dic = Code.configuration.read_variables(config_section)
     should_skip, default_value = get_remembered_val(dic)

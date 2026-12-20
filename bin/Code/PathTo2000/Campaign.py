@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from Code.PathTo2000 import Data2000, Miniatures
 from Code.PathTo2000.CellState import CellState
 from Code.PathTo2000.TransportInventory import TransportInventory
+from Code.PathTo2000.Patches import PATHTO2000_VERSION
 
 BOARD_CELLS = 64
 TOTAL_TASKS = BOARD_CELLS
@@ -79,6 +80,7 @@ TAMER_LEVEL_SETTINGS = {
 class Campaign:
     level_index: int = 1
     seed: int = 0
+    pathto2000_version: str | None = None
     current_elo: int = 0
     min_elo: int = 0
     max_elo: int = 0
@@ -101,6 +103,8 @@ class Campaign:
             import secrets
 
             self.seed = secrets.randbits(32)
+        if not self.tasks:
+            self.pathto2000_version = PATHTO2000_VERSION
         level = self.band_for_level(self.level_index)
         self.min_elo, self.max_elo = level
         if not self.current_elo:
@@ -214,6 +218,7 @@ class Campaign:
         return {
             "level_index": self.level_index,
             "seed": self.seed,
+            "pathto2000_version": self.pathto2000_version,
             "current_elo": self.current_elo,
             "min_elo": self.min_elo,
             "max_elo": self.max_elo,
@@ -251,6 +256,7 @@ class Campaign:
         campaign = cls(
             level_index=int(data.get("level_index", 1) or 1),
             seed=int(data.get("seed", 0) or 0),
+            pathto2000_version=data.get("pathto2000_version"),
             current_elo=int(data.get("current_elo", 0) or 0),
             min_elo=int(data.get("min_elo", 0) or 0),
             max_elo=int(data.get("max_elo", 0) or 0),

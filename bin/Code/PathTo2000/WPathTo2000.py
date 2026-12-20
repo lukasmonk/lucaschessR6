@@ -189,7 +189,8 @@ class WPathTo2000(LCDialog.LCDialog):
         menu = QTDialogs.LCMenu(self, _("Config"))
         menu.opcion("exam", _("Placement exam"), Iconos.Aceptar())
         menu.separador()
-        menu.opcion("reinit", _("Reinit"), Iconos.Reiniciar())
+        mens_reinit = f'{_("Reinit")} - {TrListas.level(self.campaign.level_index)}'
+        menu.opcion("reinit", mens_reinit, Iconos.Reiniciar())
         key = menu.lanza()
         if key == "exam":
             if QTMessages.pregunta(self, f'{_("Placement exam")}:<br><br>{_("The current expedition progress will be lost. Continue?")}'):
@@ -224,7 +225,9 @@ class WPathTo2000(LCDialog.LCDialog):
         self.refresh()
 
     def reset_level(self):
-        if not QTMessages.pregunta(self, _("The current expedition progress will be lost. Continue?")):
+        mens = (f'{_("Reinit")} - {TrListas.level(self.campaign.level_index)}:<br><br>'
+                f'{_("The current expedition progress will be lost. Continue?")}')
+        if not QTMessages.pregunta(self, mens):
             return
         self.campaign.build_default()
         self.board_state.current_cell = self.campaign.current_position

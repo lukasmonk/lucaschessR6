@@ -68,3 +68,4 @@ elif n_args >= 2:
 
     elif arg == "-healthcheck":
         sys.exit(0)
+
