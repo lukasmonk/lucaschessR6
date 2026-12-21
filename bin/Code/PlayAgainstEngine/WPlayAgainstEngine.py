@@ -1,6 +1,6 @@
 import os
 
-from PySide6 import QtCore, QtWidgets
+from PySide6 import QtCore, QtGui, QtWidgets
 
 import Code
 from Code.Base import Game, Position
@@ -152,6 +152,7 @@ class WPlayAgainstEngine(LCDialog.LCDialog):
             self.tb.new(_("Restore"), Iconos.Engine2(), self.restore_configuration)
         self.tb.new(_("Engines configuration"), Iconos.ConfEngines(), self.conf_engines)
         self.tb.new(_("External engines"), Iconos.Engine(), self.external_engines)
+        self.tb.new(_("Help"), Iconos.AyudaGR(), self.help)
 
     def _init_tab_general(self):
         font = self.font_dialog
@@ -759,6 +760,10 @@ class WPlayAgainstEngine(LCDialog.LCDialog):
         w = WExternalEngines.WExternalEngines(self)
         w.exec()
         self.changed_strength()
+
+    def help(self):
+        help_path = Code.help_resource("PlayAgainstEngine")
+        QtGui.QDesktopServices.openUrl(QtCore.QUrl.fromLocalFile(help_path))
 
     def grid_num_datos(self, _grid):
         return len(self.rival.li_uci_options_editable()) if self.tab_advanced_active else 0

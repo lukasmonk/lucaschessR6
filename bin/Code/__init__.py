@@ -4,7 +4,7 @@ import sys
 
 from Code.Z import Util
 
-VERSION = "R 6.3.1"
+VERSION = "R 6.3.2"
 BASE_VERSION = "C"  # HAY QUE CAMBIARLO CADA VEZ QUE SEA NECESARIO UNA INSTALACION COMPLETA
 
 Util.randomize()

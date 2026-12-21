@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play against an engine - Help</title>
+<style>
+  :root {
+    --bg: #f5f2ec;
+    --ink: #1f2a30;
+    --muted: #5d6b72;
+    --card: #ffffff;
+    --line: #e4ddd1;
+    --accent: #2e7d32;
+    --accent-dark: #1b5e20;
+    --accent-soft: #e8f3e9;
+    --gold: #a8730b;
+    --gold-soft: #fdf3dc;
+    --blue: #2f6db0;
+    --blue-soft: #e9f1fb;
+    --warn: #b8540b;
+    --warn-soft: #fdf0e3;
+    --radius: 14px;
+    --shadow: 0 10px 30px rgba(35, 45, 50, 0.08);
+    --font: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 17px;
+    line-height: 1.65;
+  }
+
+  .page {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 28px 22px 70px;
+  }
+
+  /* ---------------------------------------------------------------- hero */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 22px;
+    padding: 46px 44px 40px;
+    color: #fff;
+    background:
+      radial-gradient(circle at 88% 12%, rgba(255, 255, 255, 0.18), transparent 42%),
+      linear-gradient(135deg, #10371a 0%, #1d5a28 48%, #2e7d32 100%);
+    box-shadow: var(--shadow);
+  }
+
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(45deg, rgba(255,255,255,.045) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.045) 75%),
+      linear-gradient(45deg, rgba(255,255,255,.045) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.045) 75%);
+    background-size: 68px 68px;
+    background-position: 0 0, 34px 34px;
+    pointer-events: none;
+  }
+
+  .hero > * { position: relative; z-index: 1; }
+
+  .eyebrow {
+    margin: 0 0 12px;
+    font-size: 0.78rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #cfe8cf;
+    font-weight: 700;
+  }
+
+  .hero h1 {
+    margin: 0;
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  .hero .lead {
+    margin: 16px 0 0;
+    max-width: 640px;
+    font-size: 1.12rem;
+    color: #e7f3e7;
+  }
+
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 26px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .badges li {
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+
+  /* ------------------------------------------------------------- layout */
+  section { margin-top: 42px; }
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 18px;
+    font-size: 1.65rem;
+    letter-spacing: -0.01em;
+  }
+
+  h2 .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    min-width: 38px;
+    height: 38px;
+    padding: 0 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  h3 {
+    margin: 26px 0 10px;
+    font-size: 1.18rem;
+  }
+
+  p { margin: 0 0 14px; }
+
+  a { color: var(--accent-dark); }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 24px 26px;
+    box-shadow: var(--shadow);
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  /* ------------------------------------------------------------ quick start */
+  .quick {
+    margin-top: 22px;
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 20px;
+  }
+
+  .quick .card { padding: 26px 28px; }
+
+  .quick h2 { margin: 0 0 12px; font-size: 1.1rem; }
+  .quick h2 .num { width: 0; height: 0; display: none; }
+
+  .checklist {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: quick;
+  }
+
+  .checklist li {
+    position: relative;
+    counter-increment: quick;
+    padding: 8px 0 8px 42px;
+    border-bottom: 1px dashed var(--line);
+  }
+
+  .checklist li:last-child { border-bottom: 0; }
+
+  .checklist li::before {
+    content: counter(quick);
+    position: absolute;
+    left: 0;
+    top: 9px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    border: 1px solid #c9e3cb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  .toc {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    columns: 2;
+    column-gap: 22px;
+  }
+
+  .toc li { margin: 0 0 8px; break-inside: avoid; }
+
+  .toc a {
+    display: inline-block;
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 600;
+    border-bottom: 1px solid transparent;
+  }
+
+  .toc a:hover { color: var(--accent-dark); border-bottom-color: var(--accent); }
+
+  /* ---------------------------------------------------------------- callouts */
+  .callout {
+    border-left: 5px solid var(--accent);
+    background: var(--accent-soft);
+    border-radius: 0 10px 10px 0;
+    padding: 14px 18px;
+    margin: 18px 0;
+  }
+
+  .callout strong { color: var(--accent-dark); }
+
+  .callout.tip { border-color: var(--gold); background: var(--gold-soft); }
+  .callout.tip strong { color: var(--gold); }
+
+  .callout.note { border-color: var(--blue); background: var(--blue-soft); }
+  .callout.note strong { color: var(--blue); }
+
+  .callout.warning { border-color: var(--warn); background: var(--warn-soft); }
+  .callout.warning strong { color: var(--warn); }
+
+  /* ---------------------------------------------------------------- tables */
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--card);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 560px;
+    font-size: 0.95rem;
+  }
+
+  th, td {
+    padding: 11px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+
+  th {
+    background: #f0ede6;
+    color: #37454c;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:nth-child(even) { background: #fbfaf7; }
+
+  .center { text-align: center; }
+
+  /* ------------------------------------------------------------------ tabs */
+  .tab-card {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: var(--shadow);
+    padding: 22px 24px;
+    margin-bottom: 16px;
+  }
+
+  .tab-card h3 {
+    margin: 0 0 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.15rem;
+  }
+
+  .tab-card .where {
+    color: var(--muted);
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin: 0 0 12px;
+  }
+
+  .tab-card ul { margin: 8px 0 0; padding-left: 20px; }
+  .tab-card li { margin: 3px 0; }
+
+  .pill {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    font-size: 0.78rem;
+    font-weight: 700;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  .pill.gold { background: var(--gold-soft); color: var(--gold); }
+  .pill.blue { background: var(--blue-soft); color: var(--blue); }
+  .pill.warn { background: var(--warn-soft); color: var(--warn); }
+
+  /* ------------------------------------------------------------------- faq */
+  details {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 0 18px;
+    margin-bottom: 10px;
+  }
+
+  details[open] { box-shadow: var(--shadow); }
+
+  summary {
+    cursor: pointer;
+    padding: 15px 0;
+    font-weight: 700;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  summary::-webkit-details-marker { display: none; }
+
+  summary::before {
+    content: "+";
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    font-weight: 800;
+    flex: 0 0 24px;
+  }
+
+  details[open] summary::before { content: "-"; }
+
+  details .answer { padding: 0 0 16px 36px; color: #3a474e; }
+
+  /* ----------------------------------------------------------------- footer */
+  .footer {
+    margin-top: 52px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.86rem;
+    text-align: center;
+  }
+
+  .back-top {
+    display: inline-block;
+    margin-top: 10px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  /* -------------------------------------------------------------- responsive */
+  @media (max-width: 820px) {
+    .quick { grid-template-columns: 1fr; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .toc { columns: 1; }
+    .hero { padding: 34px 26px 32px; }
+    .page { padding: 18px 14px 50px; }
+    .card, .tab-card { padding: 20px; }
+  }
+
+  @media print {
+    body { background: #fff; font-size: 12pt; }
+    .hero { box-shadow: none; }
+    .card, .tab-card, .table-wrap, details { box-shadow: none; }
+    .toc { display: none; }
+    section { break-inside: avoid-page; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ============================================================ HERO -->
+  <header class="hero" id="top">
+    <p class="eyebrow">Lucas Chess &middot; Play</p>
+    <h1>Play against an engine</h1>
+    <p class="lead">
+      The complete guide to the most classic mode of Lucas Chess: set up your opponent,
+      your clock and your help, then play a full game on the board.
+    </p>
+    <ul class="badges">
+      <li>5 configuration tabs</li>
+      <li>6 time control modes</li>
+      <li>Tutor help and second chance</li>
+      <li>Saved configurations</li>
+      <li>Internal &amp; external engines</li>
+    </ul>
+  </header>
+
+  <!-- ========================================================= QUICK START -->
+  <div class="quick">
+    <div class="card">
+      <h2>Start here: the short version</h2>
+      <ol class="checklist">
+        <li>Open <strong>Play &rsaquo; Play against an engine</strong>.</li>
+        <li>In <strong>Basic configuration</strong>, choose the opponent and the colour you play with.</li>
+        <li>Optionally activate the <strong>Time</strong> control, the <strong>tutor help</strong> and an <strong>opening</strong>.</li>
+        <li>Press <strong>Accept</strong> to start the game.</li>
+        <li>During the game use <strong>Advice</strong>, <strong>Takeback</strong>, <strong>Pause</strong> or <strong>Adjourn</strong> as you need.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>Contents</h2>
+      <ul class="toc">
+        <li><a href="#open">1. Opening the window</a></li>
+        <li><a href="#toolbar">2. The window toolbar</a></li>
+        <li><a href="#basic">3. Basic configuration</a></li>
+        <li><a href="#time">4. Time control</a></li>
+        <li><a href="#help">5. Help configuration</a></li>
+        <li><a href="#initial">6. Initial moves</a></li>
+        <li><a href="#advanced">7. Advanced</a></li>
+        <li><a href="#game">8. During the game</a></li>
+        <li><a href="#configs">9. Saved configurations</a></li>
+        <li><a href="#tips">Tips</a></li>
+        <li><a href="#faq">Questions and answers</a></li>
+        <li><a href="#reference">Quick reference</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- =============================================================== OPEN -->
+  <section id="open">
+    <h2><span class="num">1</span> Opening the window</h2>
+    <div class="card">
+      <p>
+        Choose <strong>Play &rsaquo; Play against an engine</strong> in the main menu. A
+        configuration window opens with five tabs. Nothing is played yet: you first decide
+        how the game should be, and the game starts when you press <strong>Accept</strong>.
+      </p>
+      <ul>
+        <li>The window <strong>remembers your last settings</strong>, so the next time you open it everything is as you left it.</li>
+        <li>
+          If you have saved configurations (see
+          <a href="#configs">Saved configurations</a>), they can also appear as direct
+          entries at the top of the <strong>Play</strong> menu, starting the game with one
+          click and no window at all.
+        </li>
+        <li>
+          The same window is used by other modes that let you play a position against an
+          engine; in that case some options, such as the starting position, are fixed for
+          you.
+        </li>
+      </ul>
+
+      <div class="callout note">
+        <strong>Language:</strong> every label described here is the English one. If you run
+        Lucas Chess in another language, the texts are translated but the layout and the
+        meaning are exactly the same.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ TOOLBAR -->
+  <section id="toolbar">
+    <h2><span class="num">2</span> The window toolbar</h2>
+    <div class="card">
+      <p>The bar at the top of the window has these buttons:</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Button</th>
+              <th>What it does</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Accept</strong></td>
+              <td>Saves the settings and starts the game.</td>
+            </tr>
+            <tr>
+              <td><strong>Cancel</strong></td>
+              <td>Closes the window without starting a game. The last saved settings are kept.</td>
+            </tr>
+            <tr>
+              <td><strong>Configurations</strong></td>
+              <td>Opens the manager of saved configurations: add or rename, reorder, mark as visible or remove them.</td>
+            </tr>
+            <tr>
+              <td><strong>Restore</strong></td>
+              <td>Loads one of the saved configurations into the window. Only appears when at least one exists.</td>
+            </tr>
+            <tr>
+              <td><strong>Engines configuration</strong></td>
+              <td>Manage the internal engines of the program: strength, elo, multipv, books, etc.</td>
+            </tr>
+            <tr>
+              <td><strong>External engines</strong></td>
+              <td>Register, edit or remove UCI engines installed on your computer.</td>
+            </tr>
+            <tr>
+              <td><strong>Help</strong></td>
+              <td>Opens this guide in your browser.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout tip">
+        <strong>Tip:</strong> if you play the same kind of game every day (same engine, same
+        clock, same help), save it as a configuration once. After that it is one click from
+        the Play menu.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================== BASIC -->
+  <section id="basic">
+    <h2><span class="num">3</span> Basic configuration</h2>
+
+    <div class="tab-card">
+      <p class="where">Tab: Basic configuration</p>
+      <h3>Opponent</h3>
+      <p>
+        The big button with the engine icon selects <strong>who you play against</strong>.
+        The menu groups the internal engines of the program, the external UCI engines you
+        have registered, and special opponents whose strength is limited by the program
+        itself (level-limited engines, predefined personalities, and so on).
+      </p>
+      <p>
+        Below the button you set how hard that opponent thinks:
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Limit</th>
+              <th>Meaning</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Fixed time in seconds</strong></td>
+              <td>The engine has that many seconds for each move. If a depth or a node limit is also set, the label becomes <em>Maximum time in seconds</em>: the engine stops earlier when it reaches the depth or the nodes.</td>
+            </tr>
+            <tr>
+              <td><strong>Fixed depth</strong></td>
+              <td>The engine searches to that depth. Combined with a time limit, the depth is attempted and the time becomes a maximum.</td>
+            </tr>
+            <tr>
+              <td><strong>Fixed nodes</strong></td>
+              <td>The engine searches that number of nodes. Only shown for engines that support it (for example Maia). Combined with a time limit, the nodes are attempted and the time becomes a maximum.</td>
+            </tr>
+            <tr>
+              <td><strong>The engine's thinking has no limit, select its response</strong></td>
+              <td>Appears only when time, depth and nodes are all zero and there is no clock. It decides how long the engine may take for a reply: Very slow (60&nbsp;s), Slow (30&nbsp;s), Normal (10&nbsp;s), Fast (3&nbsp;s), Very fast (1&nbsp;s).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout note">
+        <strong>Not every field is always visible.</strong> Opponents with a fixed strength
+        hide the thinking limits, because their strength is already fixed by the program.
+        Each field has a small <strong>X</strong> button next to it to clear its value.
+      </div>
+
+      <h3>Side you play with</h3>
+      <ul>
+        <li><strong>White</strong> or <strong>Black</strong>: the colour you will move.</li>
+        <li><strong>Random</strong>: the colour is drawn when the game starts.</li>
+      </ul>
+
+      <h3>Extra options</h3>
+      <ul>
+        <li>
+          <strong>Activate e-board:</strong> appears only when an electronic board is
+          configured. Moves are then read from the physical board.
+        </li>
+        <li>
+          <strong>To humanize the time it takes for the engine to respond:</strong> delays the
+          engine's replies so they look more human. Values:
+          <span class="pill">Disable</span> <span class="pill">Normal</span>
+          <span class="pill">Fast</span> <span class="pill">Very fast</span>
+          <span class="pill">Slow</span> <span class="pill">Very slow</span>
+          <span class="pill">Very slow x2</span> <span class="pill">Very slow x4</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- =============================================================== TIME -->
+  <section id="time">
+    <h2><span class="num">4</span> Time control</h2>
+    <div class="card">
+      <p>
+        Everything in this tab is inside the <strong>Activate the time control</strong>
+        group. If you leave it unchecked the game is played without clocks: nobody loses on
+        time and you can think as long as you want.
+      </p>
+      <p>
+        When it is active, choose the <strong>Mode</strong>. The rest of the fields change
+        automatically to show only what that mode needs.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Mode</th>
+              <th>How the clock works</th>
+              <th class="center">Extra fields</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Sudden Death</strong></td>
+              <td>Each player has the total minutes. When they are gone, the flag falls.</td>
+              <td class="center">Total minutes</td>
+            </tr>
+            <tr>
+              <td><strong>Fischer</strong></td>
+              <td>Total minutes, plus a fixed number of seconds added after every move you play.</td>
+              <td class="center">Total minutes, seconds added per move</td>
+            </tr>
+            <tr>
+              <td><strong>Bronstein</strong></td>
+              <td>Total minutes. Each move receives the delay, but only the part you actually used is added back.</td>
+              <td class="center">Total minutes, delay (seconds)</td>
+            </tr>
+            <tr>
+              <td><strong>Simple Delay</strong></td>
+              <td>At the start of each move you have the delay to think for free. What you do not use is lost.</td>
+              <td class="center">Total minutes, delay (seconds)</td>
+            </tr>
+            <tr>
+              <td><strong>Hourglass</strong></td>
+              <td>Each player has their own time and <em>the time you use is transferred to your opponent</em>. Playing fast hurts you twice.</td>
+              <td class="center">Time for each player</td>
+            </tr>
+            <tr>
+              <td><strong>Moves in Time</strong></td>
+              <td>The game is divided into phases: a number of moves must be played within a number of minutes, with a bonus per move. Phase 2 with 0 moves means &ldquo;the rest of phase 2&rdquo;; phase 3 covers the rest of the game.</td>
+              <td class="center">3 phases (moves, minutes, seconds per move)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Options available in most modes</h3>
+      <ul>
+        <li><strong>Extra minutes for the player:</strong> adds time only to your clock. A simple way to balance a stronger opponent.</li>
+        <li><strong>Disable user time control:</strong> hides your clock and gives you plenty of hidden time, so only the engine can run out of time. Not available for Hourglass or Moves in Time.</li>
+        <li><strong>Zeitnot: alarm sounds when remaining seconds:</strong> a warning beep when your clock drops below the given number of seconds.</li>
+      </ul>
+
+      <div class="callout warning">
+        <strong>Careful:</strong> if your flag falls you lose the game, unless at that moment
+        you accept the offer to <strong>add time and keep playing</strong>. The engine never
+        asks for extra time.
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================================== HELP -->
+  <section id="help">
+    <h2><span class="num">5</span> Help configuration</h2>
+    <div class="card">
+      <p>
+        This tab decides how much the program helps you while you play. The two big groups
+        <strong>Activate the tutor's help</strong> and <strong>Play as long as you make no
+        mistakes</strong> are mutually exclusive: checking one unchecks the other.
+      </p>
+
+      <h3>Activate the tutor's help</h3>
+      <ul>
+        <li>
+          <strong>Available hints:</strong> how many times you can ask for advice during the
+          game. <em>Always</em> means unlimited; otherwise you can choose 1 to 20, then 25,
+          30, 35, 40, 45 or 50. Each use of <strong>Advice</strong>, each <strong>Takeback</strong>
+          and each help request from the keyboard costs one hint.
+        </li>
+        <li>
+          <strong>Second chance:</strong> when you make a bad move, instead of simply
+          rejecting it the program offers a menu:
+          <em>Show tutor</em> (see the engine's move), <em>Try again</em> (take the move back
+          and retry) or <em>Select my move</em> (keep it anyway). When it is off, a bad move is
+          just a bad move.
+        </li>
+        <li>
+          <strong>Show:</strong> what the tutor's thinking box displays:
+          <em>Nothing</em>, <em>Score</em>, <em>1 to 4 movements</em> of the variation, or
+          <em>All</em>.
+        </li>
+        <li>
+          <strong>Arrows with the best movements:</strong> number of arrows drawn on the
+          board with the engine's suggestions. Requires at least one hint.
+        </li>
+      </ul>
+
+      <h3>Play as long as you make no mistakes</h3>
+      <ul>
+        <li>The tutor stays on and the game <strong>ends the moment you make a mistake</strong>.</li>
+        <li>
+          <strong>Maximum lost centipawns for having to repeat active game:</strong> the
+          tolerance, in hundredths of a pawn (default <strong>90</strong>). If your move costs
+          more than that, the game is over. The game also ends after playing a bad move.
+        </li>
+        <li>
+          Use it as a strict trainer: it is much harder than a normal game, because a single
+          careless move finishes it.
+        </li>
+      </ul>
+
+      <h3>Opponent's thought information</h3>
+      <ul>
+        <li><strong>Show:</strong> Nothing, Score, 1 to 4 movements, or All &mdash; what you are allowed to see of the engine's own thinking.</li>
+        <li><strong>Arrows to show:</strong> number of arrows drawn with the opponent's best moves.</li>
+      </ul>
+
+      <h3>Other options of the tab</h3>
+      <ul>
+        <li><strong>Height of displaying box:</strong> height in pixels of the thinking box shown next to the board.</li>
+        <li><strong>Save a summary when the game is finished in the main comment:</strong> writes a summary of the game (errors, points, time used) into the main comment of the PGN.</li>
+        <li><strong>Option takeback activated:</strong> shows the <strong>Takeback</strong> button during the game. Remember that each takeback also costs one hint.</li>
+      </ul>
+
+      <div class="callout tip">
+        <strong>Tip:</strong> for serious training, combine a small number of hints (3 to 7),
+        <em>Second chance</em> on, and arrows off. You keep the safety net without seeing the
+        answer before you calculate.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ INITIAL -->
+  <section id="initial">
+    <h2><span class="num">6</span> Initial moves</h2>
+    <div class="card">
+      <p>This tab decides from which position the game really starts.</p>
+
+      <h3>Start position</h3>
+      <ul>
+        <li><strong>Change:</strong> opens the position editor to set any position you like.</li>
+        <li>The button with the <strong>X</strong> clears it and returns to the normal start.</li>
+        <li><strong>Paste FEN position:</strong> takes a FEN from the clipboard.</li>
+        <li>
+          <strong>Variants:</strong> a menu with ready-made positions:
+          <strong>Chess 18</strong> (different arrangements of the pieces on the back rank),
+          <strong>Chess 324</strong> and <strong>Chess 2880</strong> (hundreds of positions,
+          chosen manually or at random), <strong>Without castle</strong>, and
+          <strong>With handicaps</strong>, where one side starts with an advantage:
+          playing first, a knight, a rook, the queen exchanged for a knight, a rook plus a
+          minor piece, or the queen itself.
+        </li>
+      </ul>
+
+      <h3>Opening</h3>
+      <ul>
+        <li><strong>Undetermined:</strong> no forced opening, the game starts from the beginning (or from your chosen position).</li>
+        <li>The main button opens the <strong>openings browser</strong>, where you pick an opening. Its moves then become <strong>mandatory</strong>: both sides must follow them before free play begins.</li>
+        <li>The <strong>star</strong> button lists your favourite openings. Left click selects one, right click removes it from the list. The last ten openings you used are kept there.</li>
+        <li>The <strong>X</strong> button removes the opening.</li>
+        <li><strong>Paste PGN:</strong> takes a game from the clipboard and uses its moves as the opening.</li>
+      </ul>
+
+      <h3>Opening lines</h3>
+      <ul>
+        <li>
+          Selects one of the lines of <em>your own</em> openings. The game must follow that
+          line; if a move goes away from it, the move is not accepted.
+        </li>
+        <li>The <strong>X</strong> button clears the selection.</li>
+      </ul>
+
+      <h3>Books</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Field</th>
+              <th>Meaning</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Activate book: Opponent</strong></td>
+              <td>The engine plays from a polyglot book for the first moves. Check the group to enable it.</td>
+            </tr>
+            <tr>
+              <td><strong>Book selector + (new)</strong></td>
+              <td>Chooses the book file; the <strong>+</strong> button opens the book manager to register more books.</td>
+            </tr>
+            <tr>
+              <td><strong>How the opponent answers</strong></td>
+              <td>Always the highest percentage &middot; Proportional random &middot; Uniform random &middot; Selected by the player.</td>
+            </tr>
+            <tr>
+              <td><strong>Max depth</strong></td>
+              <td>How many plies the book may be used for. 0 means the whole book.</td>
+            </tr>
+            <tr>
+              <td><strong>Activate book: Player</strong></td>
+              <td>The same for you: your moves are suggested from the book. It has no &ldquo;answer&rdquo; mode, only the book and the max depth.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout note">
+        <strong>Order of precedence:</strong> a forced <em>Opening</em> comes first, then the
+        <em>Opening line</em>, and only then the books. If the opponent already has its own
+        book configured in the engines settings, it is used when you do not choose another.
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================== ADVANCED -->
+  <section id="advanced">
+    <h2><span class="num">7</span> Advanced</h2>
+    <div class="card">
+      <h3>Set strength</h3>
+      <p>
+        Decides how well the opponent plays, independently of its own level. The list mixes
+        two ideas:
+      </p>
+      <ul>
+        <li>
+          <strong>Relative to you:</strong> Best move, Somewhat better++ / + / Somewhat
+          better, Similar to the player, Somewhat worse / - / --, Worst move. The engine
+          chooses moves as if it were a bit stronger or a bit weaker than you.
+        </li>
+        <li>
+          <strong>Absolute:</strong> High level, Intermediate level, Low level.
+        </li>
+        <li>
+          <strong>Move selected by the player:</strong> the engine asks you to pick the move
+          it will play &mdash; a useful way to learn an opening or to test an idea.
+        </li>
+        <li>
+          <strong>Your own personalities:</strong> the ones you create with the
+          <strong>Personality</strong> button (name plus a debug file) appear at the end of
+          the list.
+        </li>
+      </ul>
+
+      <div class="callout warning">
+        <strong>Only some engines can do this.</strong> The full list appears for engines that
+        can be used as a tutor (they analyse several lines at once). For the rest, only
+        <em>Best move</em> and <em>Move selected by the player</em> are offered.
+      </div>
+
+      <h3>Resign by engine</h3>
+      <p>How easily the engine gives up when it is losing:</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Option</th><th class="center">Score (centipawns)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Very early</td><td class="center">-100</td></tr>
+            <tr><td>Early</td><td class="center">-300</td></tr>
+            <tr><td>Average</td><td class="center">-500</td></tr>
+            <tr><td>Late</td><td class="center">-800</td></tr>
+            <tr><td>Very late</td><td class="center">-1000</td></tr>
+            <tr><td>Never</td><td class="center">-9999999</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The default is <strong>Late (-800)</strong>: the engine resigns only when the position is clearly lost.</p>
+
+      <h3>UCI options of the opponent</h3>
+      <ul>
+        <li>The path of the engine executable is shown above the table.</li>
+        <li>
+          The table lists the <strong>UCI option</strong>, its <strong>Value</strong>, and the
+          <strong>By default</strong> value. Options whose value differs from the default are
+          shown in <strong>bold</strong>.
+        </li>
+        <li>Double-click a value to change it: a spin button for numbers, a combo for lists, a text box for strings.</li>
+        <li>
+          Right-click a row to <strong>select a file</strong> or a <strong>folder</strong>
+          (useful for paths) or to restore that option <strong>to its default</strong>.
+        </li>
+        <li>
+          The <strong>By default</strong> button under the path restores
+          <em>all</em> the options of the engine after a confirmation.
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- =============================================================== GAME -->
+  <section id="game">
+    <h2><span class="num">8</span> During the game</h2>
+    <div class="card">
+      <p>
+        Press <strong>Accept</strong> and the game starts on the board. The toolbar changes
+        as the game flows: some buttons only appear when it is your turn, when the engine is
+        thinking, or when the game is paused.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Button</th>
+              <th>What it does</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Cancel</strong></td>
+              <td>Leaves the game. Nothing is saved as a game.</td>
+            </tr>
+            <tr>
+              <td><strong>Resign</strong></td>
+              <td>You resign and the game ends.</td>
+            </tr>
+            <tr>
+              <td><strong>Draw</strong></td>
+              <td>Offers a draw; the engine accepts or refuses according to its position.</td>
+            </tr>
+            <tr>
+              <td><strong>Advice</strong></td>
+              <td>Asks the tutor for the best move. The first request marks the origin square, later ones draw an arrow. Costs one hint.</td>
+            </tr>
+            <tr>
+              <td><strong>Takeback</strong></td>
+              <td>Undoes your last move (and the engine's answer) so you can try again. The clock returns to the previous time and it costs one hint. Only appears when it is activated in the help tab.</td>
+            </tr>
+            <tr>
+              <td><strong>Pause / Continue</strong></td>
+              <td>Stops and resumes the clocks.</td>
+            </tr>
+            <tr>
+              <td><strong>Adjourn</strong></td>
+              <td>Saves the game to continue it later (see below).</td>
+            </tr>
+            <tr>
+              <td><strong>Reinit</strong></td>
+              <td>Restarts the game from the beginning with the same settings.</td>
+            </tr>
+            <tr>
+              <td><strong>Config</strong></td>
+              <td>Opens the program options, and during a game also <strong>Change opponent</strong> and <strong>Change opponent move</strong> (to correct a move of the engine).</td>
+            </tr>
+            <tr>
+              <td><strong>Utilities</strong></td>
+              <td>General utilities; while it is your turn you can <strong>Consult a book</strong> and play the suggested move.</td>
+            </tr>
+            <tr>
+              <td><strong>Play now</strong></td>
+              <td>Appears while the engine is thinking: makes it answer immediately.</td>
+            </tr>
+            <tr>
+              <td><strong>Stop</strong></td>
+              <td>Appears while the tutor is analysing: stops the analysis.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Keyboard</h3>
+      <ul>
+        <li><strong>Ctrl+1</strong> &mdash; Play instead of me: the engine plays your move.</li>
+        <li><strong>Ctrl+2</strong> &mdash; Help to move: opens the analysis of the position. Costs one hint.</li>
+      </ul>
+      <p>Both are available while the game is running and you still have hints (or unlimited hints).</p>
+
+      <h3>Second chance and mistakes</h3>
+      <ul>
+        <li>With <strong>Second chance</strong> on, a bad move opens a menu: <em>Show tutor</em>, <em>Try again</em> or <em>Select my move</em>.</li>
+        <li>With <strong>Play as long as you make no mistakes</strong>, the first move beyond your centipawn limit ends the game and shows the arrow of the move you should have played.</li>
+      </ul>
+
+      <h3>Adjourn and resume</h3>
+      <ol>
+        <li>Press <strong>Adjourn</strong> and confirm. The game is stored with all its settings.</li>
+        <li>An <strong>Adjournments</strong> button appears in the main window whenever there is at least one adjourned game.</li>
+        <li>Open it, choose the game, and you continue exactly where you stopped. Removing it from the same menu discards it.</li>
+      </ol>
+
+      <div class="callout note">
+        <strong>Crash protection:</strong> if prevention of crashes is enabled in the
+        configuration, the game is also written continuously, so an unexpected shutdown does
+        not lose the game.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ CONFIGS -->
+  <section id="configs">
+    <h2><span class="num">9</span> Saved configurations</h2>
+    <div class="card">
+      <p>
+        A saved configuration is the <strong>whole window</strong>: engine, colour, clock,
+        help, opening, books, strength, UCI options. Save one and you can replay that exact
+        kind of game without setting anything again.
+      </p>
+
+      <h3>Save one</h3>
+      <ol>
+        <li>Set up the window as you like it.</li>
+        <li>Press <strong>Configurations</strong> in the toolbar.</li>
+        <li>Use <strong>Add/Change</strong> to write a name for the current settings.</li>
+        <li>Optionally untick <strong>Visible</strong> to keep it out of the Play menu, and use <strong>Up</strong> / <strong>Down</strong> to order the list.</li>
+        <li>Press <strong>Close</strong>. The list is stored.</li>
+      </ol>
+
+      <h3>Use one</h3>
+      <ul>
+        <li>From the window: <strong>Restore</strong> and pick the configuration.</li>
+        <li>
+          From the menu: the visible configurations appear as direct entries at the top of
+          <strong>Play</strong>, and start the game immediately. (Depending on your menu
+          preferences, only some of these entries may be shown.)
+        </li>
+      </ul>
+
+      <div class="callout warning">
+        <strong>Removing a configuration</strong> only removes the saved recipe. Your normal
+        settings and your games are not affected.
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================= TIPS -->
+  <section id="tips">
+    <h2><span class="num">*</span> Tips</h2>
+    <div class="card">
+      <ul>
+        <li><strong>Start without a clock.</strong> If you are learning an opening or trying a new opponent, play untimed first; add Fischer once you are comfortable.</li>
+        <li><strong>Match the limits to the opponent.</strong> A fixed depth is very stable, a fixed time is more human. Combining both (depth attempted, time as maximum) is usually the most pleasant.</li>
+        <li><strong>Humanize the replies.</strong> A small delay makes the engine feel like a person instead of a machine that answers instantly.</li>
+        <li><strong>Use hints as a budget.</strong> Five hints in a long game is a good training rule: enough to escape a bad position, few enough to keep calculating.</li>
+        <li><strong>Second chance is not cheating</strong> if you first explain to yourself why the move was bad. It is a free repetition, and repetition is how you learn.</li>
+        <li><strong>Force an opening</strong> when you want to practise a line: choose it in <em>Initial moves</em> and the game will start exactly there, move after move.</li>
+        <li><strong>Books keep the game realistic.</strong> Give both sides a book with a maximum depth of 8 to 12 plies so the game leaves theory naturally.</li>
+        <li><strong>Takeback costs a hint</strong>, which is deliberate: use it to repair a slip, not to browse.</li>
+        <li><strong>Save your favourite recipe.</strong> One configuration for &ldquo;quick warm-up&rdquo;, another for &ldquo;serious training&rdquo; saves a lot of clicks.</li>
+        <li><strong>Change opponent mid-game</strong> from <em>Config</em> when you want a stronger or weaker finish without restarting.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================================================================== FAQ -->
+  <section id="faq">
+    <h2><span class="num">?</span> Questions and answers</h2>
+
+    <details>
+      <summary>The engine answers instantly and I cannot think. What can I do?</summary>
+      <div class="answer">
+        You probably left all the thinking limits at zero. Set a <strong>Fixed time in
+        seconds</strong> (for example 10) or use the <em>no limit</em> selector that appears
+        when nothing else is set. You can also raise the limit while the game runs from
+        <strong>Config</strong>.
+      </div>
+    </details>
+
+    <details>
+      <summary>Some fields of the opponent group are missing. Is it a bug?</summary>
+      <div class="answer">
+        No. Opponents with a fixed strength hide the time, depth and node limits, because
+        their strength is already decided by the program. Choose another type of opponent and
+        the fields come back.
+      </div>
+    </details>
+
+    <details>
+      <summary>I activated the tutor but there is no Advice button.</summary>
+      <div class="answer">
+        The button appears only when the tutor group is checked <em>and</em> you have hints
+        left. Check <strong>Activate the tutor's help</strong> and choose a number of
+        <strong>Available hints</strong> different from zero.
+      </div>
+    </details>
+
+    <details>
+      <summary>Why does the tutor and &ldquo;Play as long as you make no mistakes&rdquo; exclude each other?</summary>
+      <div class="answer">
+        They are two different ways of playing. The tutor helps you during a normal game;
+        the other mode ends the game at the first serious mistake. You can only use one at a
+        time, so ticking one unticks the other.
+      </div>
+    </details>
+
+    <details>
+      <summary>What exactly does Takeback undo?</summary>
+      <div class="answer">
+        Your last move together with the engine's reply, returning both clocks to the time
+        they had before. It costs one hint, and it is only available when
+        <strong>Option takeback activated</strong> is ticked.
+      </div>
+    </details>
+
+    <details>
+      <summary>The engine does not resign even when it is completely lost.</summary>
+      <div class="answer">
+        Set a less patient value in <strong>Resign by engine</strong> (Average or Early), or
+        <strong>Never</strong> if you prefer to play on until mate.
+      </div>
+    </details>
+
+    <details>
+      <summary>Can I play the same opening every day without selecting it again?</summary>
+      <div class="answer">
+        Yes. Set the opening, then save the whole window as a configuration. The
+        configuration appears in the <strong>Play</strong> menu and starts the game directly.
+      </div>
+    </details>
+
+    <details>
+      <summary>My moves are not accepted. Something rejects them.</summary>
+      <div class="answer">
+        You probably selected a mandatory <strong>Opening</strong> or one of your
+        <strong>Opening lines</strong>. Clear them with their <strong>X</strong> buttons to
+        play freely.
+      </div>
+    </details>
+
+    <details>
+      <summary>How do I continue a game I interrupted?</summary>
+      <div class="answer">
+        Use <strong>Adjourn</strong> during the game, then open the <strong>Adjournments</strong>
+        button of the main window and choose it. If the game was not adjourned but crash
+        prevention is active, Lucas Chess offers to restore it at the next start.
+      </div>
+    </details>
+
+    <details>
+      <summary>What is the difference between the tutor's arrows and the opponent's arrows?</summary>
+      <div class="answer">
+        The tutor's arrows come from <strong>Activate the tutor's help</strong> and show the
+        moves suggested to <em>you</em>; they require hints. The opponent's arrows come from
+        <strong>Opponent's thought information</strong> and reveal what the <em>engine</em> is
+        considering while it thinks.
+      </div>
+    </details>
+
+    <details>
+      <summary>Does the color &ldquo;Random&rdquo; really draw every game?</summary>
+      <div class="answer">
+        Yes. The colour is drawn when the game starts, so you cannot choose in advance. Use
+        it to avoid always playing your favourite side.
+      </div>
+    </details>
+  </section>
+
+  <!-- ============================================================ REFERENCE -->
+  <section id="reference">
+    <h2><span class="num">#</span> Quick reference</h2>
+
+    <h3>The five tabs</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Tab</th>
+            <th>What you decide there</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Basic configuration</strong></td><td>Opponent, thinking limits, your colour, e-board, humanized replies.</td></tr>
+          <tr><td><strong>Time</strong></td><td>Clock on or off, mode, base time, extra minutes, zeitnot, phases.</td></tr>
+          <tr><td><strong>Help configuration</strong></td><td>Tutor, hints, second chance, centipawn limit, thinking boxes, summary, takeback.</td></tr>
+          <tr><td><strong>Initial moves</strong></td><td>Starting position, variants and handicaps, opening, opening lines, books.</td></tr>
+          <tr><td><strong>Advanced</strong></td><td>Strength and personalities, engine resignation, UCI options.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Key numbers</h3>
+    <div class="grid-3">
+      <div class="card">
+        <h3>Thinking</h3>
+        <p>Unlimited reply selector: <strong>60 / 30 / 10 / 3 / 1</strong> seconds.</p>
+        <p>Default centipawn limit: <strong>90</strong>.</p>
+        <p>Hints: <strong>Always</strong> or 1&ndash;50.</p>
+      </div>
+      <div class="card">
+        <h3>Time</h3>
+        <p><strong>6</strong> modes: Sudden Death, Fischer, Bronstein, Simple Delay, Hourglass, Moves in Time.</p>
+        <p>Default base time: <strong>10</strong> minutes.</p>
+        <p>Default Fischer increment: <strong>6</strong> seconds.</p>
+      </div>
+      <div class="card">
+        <h3>Game</h3>
+        <p>Takeback: <strong>1</strong> hint each.</p>
+        <p>Advice: <strong>1</strong> hint each.</p>
+        <p>Keyboard: <strong>Ctrl+1</strong> play for me &middot; <strong>Ctrl+2</strong> help.</p>
+      </div>
+    </div>
+
+    <div class="callout note">
+      <strong>Remember:</strong> everything you set here is saved automatically when you press
+      <strong>Accept</strong>, and the window opens again with those values. To keep more than
+      one recipe, use <strong>Configurations</strong>.
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>
+      Play against an engine is part of Lucas Chess. This guide opens from the
+      <strong>Help</strong> button in the configuration window of the mode.
+    </p>
+    <a class="back-top" href="#top">Back to top</a>
+  </footer>
+
+</div>
+</body>
+</html>

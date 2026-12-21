@@ -277,11 +277,27 @@ def _fill_cells(campaign, cells: list[int], content: _LevelContent, activity_by_
     for order, cell_id in enumerate(cells[:REGULAR_TASKS_PER_LEVEL]):
         kind = activity_by_order.get(order)
         if kind is None:
-            task = _new_play(cell_id, order, play_index, next(play_iter), campaign.level_index)
+            try:
+                play = next(play_iter)
+            except StopIteration as exc:
+                raise RuntimeError(
+                    f"Not enough play tasks to fill level {campaign.level_index} "
+                    f"(missing at board order {order})"
+                ) from exc
+            task = _new_play(cell_id, order, play_index, play, campaign.level_index)
             play_index += 1
         else:
             spec_iter = spec_iters.get(kind)
-            spec = next(spec_iter) if spec_iter is not None else None
+            if spec_iter is None:
+                spec = None
+            else:
+                try:
+                    spec = next(spec_iter)
+                except StopIteration as exc:
+                    raise RuntimeError(
+                        f"Not enough {kind} tasks to fill level {campaign.level_index} "
+                        f"(missing at board order {order})"
+                    ) from exc
             task = ACTIVITY_BUILDERS[kind](cell_id, order, spec, campaign.level_index)
         campaign.tasks[cell_id] = task
 
@@ -291,6 +307,10 @@ def build_default(campaign, reset_inventory=True) -> None:
     campaign.level_index = max(1, min(int(campaign.level_index), 6))
     campaign.min_elo, campaign.max_elo = campaign.band_for_level(campaign.level_index)
     campaign.current_elo = campaign.min_elo
+
+    # Turn-on-lights tasks consume tactic IDs while the level content is built.
+    # Select them before creating the default board, including for a new campaign.
+    campaign.ensure_tactics_selected()
 
     if reset_inventory or not isinstance(campaign.inventory, TransportInventory):
         # Créditos de arranque para probar tareas sin pasar por la gasolinera.
