@@ -3,6 +3,7 @@
 Solo crea tareas nuevas. Reparar guardados viejos es cosa de CampaignMigrate.
 Las constantes de niveles y tipos viven en Campaign.py, que es el modelo.
 """
+
 from __future__ import annotations
 
 import random
@@ -102,18 +103,11 @@ def _level_content(campaign) -> _LevelContent:
     rng_tactics.shuffle(tactic_ids)
     turn_on_lights = []
     for start in range(0, tol_count * tol_positions, tol_positions):
-        selected_ids = tactic_ids[start:start + tol_positions]
+        selected_ids = tactic_ids[start : start + tol_positions]
         if len(selected_ids) == tol_positions:
             turn_on_lights.append(selected_ids)
 
-    plays_count = (
-            PLAYS_PER_LEVEL
-            - unscramble_count
-            - coordinates_count
-            - writing_down_count
-            - len(ending)
-            - tol_count
-    )
+    plays_count = PLAYS_PER_LEVEL - unscramble_count - coordinates_count - writing_down_count - len(ending) - tol_count
     plays = Data2000.get_level(level).get_list_plays(plays_count)
 
     tamer = tamer_specs_for(level)
@@ -262,43 +256,55 @@ ACTIVITY_BUILDERS = {
 }
 
 
+class _SpecPool:
+    """Consume especificaciones por tipo y lanza un error claro si faltan."""
+
+    def __init__(self, content: _LevelContent, level: int) -> None:
+        self._level = level
+        self._iters = {
+            "play": iter(content.plays),
+            "tamer": iter(content.tamer),
+            "miniature": iter(content.miniature),
+            "writing_down": iter(content.writing_down),
+            "ending": iter(content.ending),
+            "turn_on_lights": iter(content.turn_on_lights),
+        }
+        self._play_index = 0
+
+    def next_play(self, order: int):
+        spec = self._next("play", order)
+        index = self._play_index
+        self._play_index += 1
+        return index, spec
+
+    def next_activity_spec(self, kind: str, order: int):
+        if kind not in self._iters:
+            return None
+        return self._next(kind, order)
+
+    def _next(self, kind: str, order: int):
+        try:
+            return next(self._iters[kind])
+        except StopIteration as exc:
+            raise RuntimeError(
+                f"Not enough {kind} tasks to fill level {self._level} (missing at board order {order})"
+            ) from exc
+
+
 def _fill_cells(campaign, cells: list[int], content: _LevelContent, activity_by_order: dict) -> None:
-    """Pone una tarea en cada una de las 62 celdas regulares."""
-    spec_iters = {
-        "tamer": iter(content.tamer),
-        "miniature": iter(content.miniature),
-        "writing_down": iter(content.writing_down),
-        "ending": iter(content.ending),
-        "turn_on_lights": iter(content.turn_on_lights),
-    }
-    play_iter = iter(content.plays)
-    play_index = 0
+    """Pone una tarea en cada una de las celdas regulares."""
+    level = campaign.level_index
+    pool = _SpecPool(content, level)
 
     for order, cell_id in enumerate(cells[:REGULAR_TASKS_PER_LEVEL]):
         kind = activity_by_order.get(order)
         if kind is None:
-            try:
-                play = next(play_iter)
-            except StopIteration as exc:
-                raise RuntimeError(
-                    f"Not enough play tasks to fill level {campaign.level_index} "
-                    f"(missing at board order {order})"
-                ) from exc
-            task = _new_play(cell_id, order, play_index, play, campaign.level_index)
-            play_index += 1
+            play_index, play_spec = pool.next_play(order)
+            task = _new_play(cell_id, order, play_index, play_spec, level)
         else:
-            spec_iter = spec_iters.get(kind)
-            if spec_iter is None:
-                spec = None
-            else:
-                try:
-                    spec = next(spec_iter)
-                except StopIteration as exc:
-                    raise RuntimeError(
-                        f"Not enough {kind} tasks to fill level {campaign.level_index} "
-                        f"(missing at board order {order})"
-                    ) from exc
-            task = ACTIVITY_BUILDERS[kind](cell_id, order, spec, campaign.level_index)
+            spec = pool.next_activity_spec(kind, order)
+            task = ACTIVITY_BUILDERS[kind](cell_id, order, spec, level)
+
         campaign.tasks[cell_id] = task
 
 

@@ -12,6 +12,39 @@ import sortedcontainers
 import Code
 from Code.Z import Util
 
+_checked_journals: set[str] = set()
+
+
+def ensure_rollback_journal(path_db: str) -> None:
+    """Convierte una BD que esté en modo WAL a journal de rollback (DELETE).
+
+    En modo WAL, SQLite crea los ficheros laterales -wal/-shm al abrir cualquier conexión, aunque sea de
+    solo lectura. En los ficheros de Resources no queremos que se genere ningún fichero, así que se les
+    cambia el modo (queda grabado en la cabecera de la propia BD, es un cambio una sola vez).
+    """
+    key = os.path.normcase(os.path.realpath(path_db))
+    if key in _checked_journals:
+        return
+    _checked_journals.add(key)
+    try:
+        with open(path_db, "rb") as f:
+            header = f.read(20)
+        if len(header) < 20 or header[:16] != b"SQLite format 3\x00" or header[18] != 2:
+            return
+        conexion = sqlite3.connect(path_db)
+        try:
+            conexion.execute("PRAGMA journal_mode=DELETE")
+        finally:
+            conexion.close()
+    except (OSError, sqlite3.Error):
+        pass
+
+
+def is_in_resources(path_db: str) -> bool:
+    """True cuando el fichero está dentro de la carpeta Resources del programa."""
+    resources = os.path.normcase(os.path.realpath(Code.folder_resources))
+    return os.path.normcase(os.path.realpath(path_db)).startswith(resources + os.sep)
+
 
 class DictSQL:
     def __init__(self, path_db: str, tabla: str = "Data", max_cache: int = 2048):

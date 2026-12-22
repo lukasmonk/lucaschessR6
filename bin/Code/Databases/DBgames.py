@@ -53,6 +53,9 @@ class DBgames:
         self.path_file = os.path.abspath(path_db)
         Util.check_folders_filepath(self.path_file)
 
+        if UtilSQL.is_in_resources(self.path_file):
+            UtilSQL.ensure_rollback_journal(self.path_file)
+
         self.conexion = sqlite3.connect(self.path_file)
         self.conexion.row_factory = sqlite3.Row
         self.conexion.execute("PRAGMA busy_timeout = 5000")

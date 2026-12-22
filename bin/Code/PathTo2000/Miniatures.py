@@ -50,7 +50,12 @@ def select_for_level(level_index: int, seed: int) -> list[dict]:
 
 
 def _database_path() -> str:
-    return Code.path_resource("IntFiles", "Routes", "PathTo2000", "Wall-Bill_minis.lcdb")
+    from Code.SQL import UtilSQL
+
+    path = Code.path_resource("IntFiles", "Routes", "PathTo2000", "Wall-Bill_minis.lcdb")
+    # Se abre también en solo lectura (mode=ro), y en WAL eso crea -wal/-shm igualmente
+    UtilSQL.ensure_rollback_journal(path)
+    return path
 
 
 def _eligible_games(path: str, minimum_moves: int, maximum_moves: int) -> tuple[dict, ...]:
