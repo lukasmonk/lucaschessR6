@@ -92,6 +92,7 @@ class Adjournments:
     @staticmethod
     def si_seguimos(manager) -> bool:
         if QTMessages.pregunta(manager.main_window, _("Do you want to exit Lucas Chess?")):
+            manager.procesador.close_engines()
             manager.main_window.accept()
             return False
         else:

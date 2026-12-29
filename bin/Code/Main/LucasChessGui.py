@@ -113,8 +113,13 @@ def run_gui(procesador):
     Code.garbage_collector = GarbageCollector.GarbageCollector()
     Code.garbage_collector.start()
 
-    resp = app.exec()
-    Code.garbage_collector.stop()
+    try:
+        resp = app.exec()
+    finally:
+        try:
+            procesador.close_engines()
+        finally:
+            Code.garbage_collector.stop()
 
     if resp == ExitProgram.REINIT:
         XRun.run_lucas()
